@@ -1,0 +1,17 @@
+{
+  "category": "bluetooth",
+  "label": "Bluetooth & Accessories",
+  "description": "Bluetooth pairing, reconnection, audio, or accessory recognition problems.",
+  "safe_focus": [
+    "Toggle Bluetooth off and on, and re-pair the device once",
+    "Check range, battery level, and whether the device is in pairing mode",
+    "Restart the computer when a device remains stuck after a prior connection",
+    "Avoid modifying hardware or driver settings beyond safe Windows pairing steps"
+  ],
+  "common_signs": [
+    "Device will not pair",
+    "Keeps disconnecting",
+    "Audio device is not available",
+    "Bluetooth shows a connection error"
+  ]
+}

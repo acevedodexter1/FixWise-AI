@@ -33,6 +33,7 @@
   },
   "n_toggle": {
    "type": "step",
+   "sources": ["ms_wifi_issues"],
    "title": "Check Wi-Fi and Airplane mode",
    "do": "Click the network icon in the taskbar. Make sure Airplane mode is off and Wi-Fi is on. Some laptops also have a Wi-Fi key (Fn plus a key with an antenna icon).",
    "why": "Airplane mode or a switched-off Wi-Fi blocks every wireless connection.",
@@ -42,6 +43,7 @@
   },
   "n_adapter": {
    "type": "step",
+   "tutorial": "restart_wifi_adapter",
    "risk": "medium",
    "caution": "If you disable the adapter, remember to enable it again or you will have no Wi-Fi.",
    "title": "Restart the Wi-Fi adapter",
@@ -73,6 +75,8 @@
   },
   "n_dns": {
    "type": "step",
+   "sources": ["ms_ipconfig"],
+   "tutorial": "flush_dns",
    "title": "Clear your computer's saved website connection information",
    "do": "Click Start, type cmd and press Enter to open Command Prompt. Type ipconfig /flushdns and press Enter.",
    "why": "Your computer remembers where websites are. If a saved entry is wrong, sites will not load even though you are connected.",
@@ -83,6 +87,7 @@
   },
   "n_router": {
    "type": "step",
+   "sources": ["ms_wifi_issues"],
    "title": "Restart your router",
    "do": "Unplug the router (and the modem, if it is separate) for 30 seconds, plug it back in, and wait about 2 minutes for the lights to settle.",
    "why": "Routers can get stuck after running for a long time. Restarting makes them reconnect to your internet provider.",

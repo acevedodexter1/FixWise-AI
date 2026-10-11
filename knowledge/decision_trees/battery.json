@@ -76,6 +76,7 @@
   },
   "c_driver": {
    "type": "step",
+   "tutorial": "driver_reinstall",
    "risk": "medium",
    "caution": "Only uninstall the battery item named in this step. Windows installs it again when you restart.",
    "title": "Reinstall the battery driver",

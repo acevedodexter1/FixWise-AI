@@ -82,6 +82,8 @@
   },
   "w_recovery": {
    "type": "step",
+   "sources": ["ms_recovery_options"],
+   "tutorial": "open_recovery",
    "risk": "medium",
    "caution": "Only do this if the screen is not saying 'Working on updates' or 'Do not turn off your computer'. Keep the laptop charger connected, and do not force the computer off more than three times.",
    "title": "Open the Windows recovery menu",
@@ -94,6 +96,8 @@
   },
   "w_repair": {
    "type": "step",
+   "sources": ["ms_startup_repair"],
+   "tutorial": "startup_repair",
    "risk": "medium",
    "caution": "This can take up to an hour. Keep the charger connected and do not turn the computer off while it says 'Diagnosing your PC' or 'Attempting repairs'.",
    "title": "Run Startup Repair",
@@ -110,6 +114,8 @@
   },
   "w_update": {
    "type": "step",
+   "sources": ["ms_recovery_options"],
+   "tutorial": "uninstall_recovery_update",
    "risk": "medium",
    "caution": "This removes only the latest Windows update. Your personal files and apps stay. Windows may install the update again later, which is normal.",
    "title": "Remove the latest Windows update",
@@ -126,6 +132,8 @@
   },
   "w_restore": {
    "type": "step",
+   "sources": ["ms_recovery_options"],
+   "tutorial": "system_restore_recovery",
    "risk": "medium",
    "caution": "Apps and drivers installed after the restore point will be removed. Your personal files are not deleted. Choose a restore point from a day when the computer worked.",
    "title": "Go back to an earlier restore point",
@@ -142,6 +150,7 @@
   },
   "w_recent": {
    "type": "step",
+   "tutorial": "update_history",
    "risk": "medium",
    "caution": "Uninstall only the one app or update that was added just before the problem began. Do not remove apps you are not sure about.",
    "title": "Look at what changed recently",

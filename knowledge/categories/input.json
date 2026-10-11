@@ -1,0 +1,17 @@
+{
+  "category": "input",
+  "label": "Keyboard, Mouse & Input",
+  "description": "Keys, touchpad, mouse, or keyboard issues that stop input from working or respond incorrectly.",
+  "safe_focus": [
+    "Check a wired connection, pairing, and battery level for wireless devices",
+    "Test the device in a clean environment and check for spill or debris issues",
+    "Switch to a different USB port or reconnect a wireless dongle if it is safe to do so",
+    "Do not disassemble the device unless the user is trained and the problem is clearly hardware-related"
+  ],
+  "common_signs": [
+    "Keyboard not responding",
+    "Touchpad dead",
+    "Mouse jumps or lags",
+    "Keys are sticky or repeating"
+  ]
+}

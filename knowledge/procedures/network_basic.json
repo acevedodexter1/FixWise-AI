@@ -1,0 +1,38 @@
+{
+  "id": "network-basic-checks",
+  "title": "Basic Wi‑Fi and internet checks",
+  "category": "network",
+  "when_to_use": [
+    "browser shows no internet connection",
+    "website cannot be reached",
+    "Wi‑Fi is connected but internet is not working"
+  ],
+  "safety_note": "Only check the device and Wi‑Fi settings. Do not factory-reset the router unless the user explicitly chooses to do so.",
+  "steps": [
+    {
+      "title": "Check the Wi‑Fi connection",
+      "action": "Confirm the device is connected to the correct Wi‑Fi name and airplane mode is off.",
+      "why": "A device can appear connected but still have no working path to the internet."
+    },
+    {
+      "title": "Test another device",
+      "action": "On another phone or laptop, open a website on the same network.",
+      "why": "If other devices fail too, the issue is likely with the modem or router rather than this device."
+    },
+    {
+      "title": "Restart the modem or router",
+      "action": "Power cycle the modem or router and wait 30 to 60 seconds before testing again.",
+      "why": "A brief power cycle clears temporary network problems without changing system files."
+    },
+    {
+      "title": "Check browser and DNS basics",
+      "action": "Restart the browser or clear the DNS cache using a safe system step if the user is comfortable.",
+      "why": "DNS problems often cause website lookup failures even when the network is connected."
+    }
+  ],
+  "escalate_if": [
+    "The issue happens on all devices at the same time",
+    "The modem or router is physically damaged or overheating",
+    "The user is unable to access any network settings due to a lock or admin issue"
+  ]
+}

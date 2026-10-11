@@ -1,0 +1,17 @@
+{
+  "category": "audio",
+  "label": "Audio & Sound",
+  "description": "No sound, speakers or headphones not working, microphone issues, or device switching between outputs.",
+  "safe_focus": [
+    "Check volume, mute status, and the active output device",
+    "Unplug extra audio devices and reconnect them one at a time",
+    "Restart the Windows audio service only if the user is comfortable with admin-level steps",
+    "Reinstall the driver only after confirming the device name and following Windows prompts"
+  ],
+  "common_signs": [
+    "No sound",
+    "Microphone not detected",
+    "Audio comes out of the wrong device",
+    "Volume is muted or app-specific volume is low"
+  ]
+}

@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% block title %}History · FixWise AI{% endblock %}
+{% block title %}History · alalAI{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
 {% block content %}
 <section class="wrap dash">
-  <div class="page-head"><div><p class="eyebrow">Saved sessions</p><h1>My troubleshooting history</h1><p class="lead">Pick up unfinished sessions or review what FixWise suggested before.</p></div><a class="btn btn-primary" href="{{ url_for('home.home') }}">New troubleshooting</a></div>
+  <div class="page-head"><div><p class="eyebrow">Saved sessions</p><h1>My troubleshooting history</h1><p class="lead">Pick up unfinished sessions or review what alalAI suggested before.</p></div><a class="btn btn-primary" href="{{ url_for('home.home') }}">New troubleshooting</a></div>
   {% if rows %}
   <div class="session-list">
     {% for r in rows %}

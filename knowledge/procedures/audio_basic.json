@@ -1,0 +1,38 @@
+{
+  "id": "audio-basic-checks",
+  "title": "Basic sound checks",
+  "category": "audio",
+  "when_to_use": [
+    "There is no sound",
+    "Headphones or speakers are not detected",
+    "The wrong device is playing sound"
+  ],
+  "safety_note": "Only change settings or remove devices. Stop if there is a burning smell, smoke, or damaged connector hardware.",
+  "steps": [
+    {
+      "title": "Check audio output",
+      "action": "Open the sound settings and verify the active output device matches the speakers or headphones being used.",
+      "why": "Windows may still be sending sound to a disconnected or different device."
+    },
+    {
+      "title": "Adjust volume and mute state",
+      "action": "Confirm the app and system volume are not muted or set very low.",
+      "why": "The master volume and per-app volume are independent in Windows."
+    },
+    {
+      "title": "Disconnect extra devices",
+      "action": "Unplug Bluetooth devices, USB speakers, or other audio adapters, then test again.",
+      "why": "Windows sometimes keeps audio directed to a hardware device that is no longer connected."
+    },
+    {
+      "title": "Use the sound troubleshooter",
+      "action": "Run the built-in sound troubleshooter and follow the prompts.",
+      "why": "It checks common configuration and service issues without changing hardware."
+    }
+  ],
+  "escalate_if": [
+    "The user reports smoke, burning smell, or a damaged speaker jack",
+    "Audio issues persist after the safe checks and driver reset",
+    "The device is physically damaged or the hardware is being opened"
+  ]
+}

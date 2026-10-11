@@ -17,10 +17,18 @@ Every step also carries a risk level (optional, "low" when left out):
   "high"   : never a guided step. A step marked "high" risk, or "requires_professional": true,
              is refused when the app starts. That work must be an escalate node instead, so a
              typo can never put a dangerous instruction in front of a user.
+
+A step can also point to a hands-on video guide with "tutorial": "<id>". The ids live in
+knowledge/tutorials.json (see services/tutorial_service.py) and an unknown id is refused at startup.
+
+A step can cite where its guidance comes from with "sources": ["<id>"]. The ids live in
+knowledge/sources.json (see services/source_service.py) and an unknown id is refused at startup.
 """
 import json
 import re
 from pathlib import Path
+
+from services import source_service, tutorial_service
 
 TREE_DIR = Path(__file__).resolve().parent.parent / "knowledge" / "decision_trees"
 SHARED_FILE = "_shared.json"  # nodes not tied to one category, e.g. the safety referrals
@@ -64,6 +72,25 @@ def _validate_risk(node_id, node):
         raise TreeError(f"{node_id}: a medium-risk step needs a 'caution' text")
 
 
+def _validate_tutorial(node_id, node):
+    guide_id = node.get("tutorial")
+    if guide_id is None:
+        return
+    if not isinstance(guide_id, str) or guide_id not in tutorial_service.TUTORIALS:
+        raise TreeError(f"{node_id}: tutorial {guide_id!r} is not in knowledge/tutorials.json")
+
+
+def _validate_sources(node_id, node):
+    ids = node.get("sources")
+    if ids is None:
+        return
+    if not isinstance(ids, list) or not ids or not all(isinstance(i, str) for i in ids):
+        raise TreeError(f"{node_id}: 'sources' must be a non-empty list of source ids")
+    for source_id in ids:
+        if source_id not in source_service.SOURCES:
+            raise TreeError(f"{node_id}: source {source_id!r} is not in knowledge/sources.json")
+
+
 def _validate_nodes(tree):
     for node_id, node in tree.items():
         kind = node.get("type")
@@ -74,6 +101,10 @@ def _validate_nodes(tree):
                 raise TreeError(f"{node_id}: missing '{field}'")
         if kind == "step":
             _validate_risk(node_id, node)
+            _validate_tutorial(node_id, node)
+            _validate_sources(node_id, node)
+        elif "sources" in node:
+            raise TreeError(f"{node_id}: only step nodes can cite 'sources'")
         if kind == "question":
             for option in node["options"]:
                 if not isinstance(option, dict) or not option.get("label") or not option.get("next"):

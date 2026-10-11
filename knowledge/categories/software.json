@@ -1,0 +1,17 @@
+{
+  "category": "software",
+  "label": "Apps & Software",
+  "description": "One app is crashing or freezing, or several programs fail because of a shared system issue.",
+  "safe_focus": [
+    "Restart the app and compare it against the built-in system app or Windows default",
+    "Repair or reinstall the app from an official source",
+    "Install pending Windows updates before deeper troubleshooting",
+    "Stop if the issue is tied to a damaged device, driver conflict, or system-level repair"
+  ],
+  "common_signs": [
+    "App keeps freezing",
+    "Program closes unexpectedly",
+    "Windows apps fail together",
+    "Install or update errors"
+  ]
+}

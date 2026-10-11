@@ -88,6 +88,7 @@
   },
   "r_spooler": {
    "type": "step",
+   "tutorial": "restart_print_spooler",
    "risk": "medium",
    "caution": "This runs a command as administrator. Type it exactly as shown and nothing else.",
    "title": "Restart the print spooler",
@@ -106,6 +107,7 @@
   },
   "r_driver": {
    "type": "step",
+   "tutorial": "reinstall_printer",
    "risk": "medium",
    "caution": "Only download a driver from the printer maker's official website.",
    "title": "Remove and add the printer again",

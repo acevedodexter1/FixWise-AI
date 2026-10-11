@@ -1,0 +1,38 @@
+{
+  "id": "device-safe-checks",
+  "title": "Safe first-pass troubleshooting",
+  "category": "general",
+  "when_to_use": [
+    "The problem is not yet clear",
+    "The user wants a safe baseline before deeper steps",
+    "The complaint is broad and may involve multiple areas"
+  ],
+  "safety_note": "Stop if the device smells burnt, shows smoke, has a swollen battery, or the user is trying to open the case or repair internal hardware.",
+  "steps": [
+    {
+      "title": "Confirm the device is stable",
+      "action": "Check whether the device is overheating, charging normally, or showing any warning lights or battery alerts.",
+      "why": "Power and heat problems can cause many secondary symptoms."
+    },
+    {
+      "title": "Restart the device",
+      "action": "Restart the computer or phone normally before changing settings or uninstalling drivers.",
+      "why": "A clean restart clears temporary state without risking user data."
+    },
+    {
+      "title": "Check for updates or connection changes",
+      "action": "Look for a recent update, new hardware, or a change in network, Bluetooth, or audio devices.",
+      "why": "Many issues appear right after a device change or software update."
+    },
+    {
+      "title": "Document the symptoms",
+      "action": "Record when the issue appears, whether it affects one app or the whole device, and any recent changes.",
+      "why": "Clear symptoms make the right troubleshooting path much more likely."
+    }
+  ],
+  "escalate_if": [
+    "The device shows smoke, burning smell, or battery swelling",
+    "The user is trying to repair or open the internals",
+    "The issue persists after the safe baseline checks"
+  ]
+}

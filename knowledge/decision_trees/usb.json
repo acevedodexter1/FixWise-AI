@@ -79,6 +79,7 @@
   },
   "u_disk": {
    "type": "step",
+   "tutorial": "disk_management_drive",
    "risk": "medium",
    "caution": "Do not format the drive or delete a partition here. That erases everything on it.",
    "title": "Check whether Windows can see the drive",
@@ -109,6 +110,7 @@
   },
   "u_devmgr": {
    "type": "step",
+   "tutorial": "driver_reinstall",
    "risk": "medium",
    "caution": "Only uninstall the device named in this step and leave 'Delete the driver' unticked. Windows installs it again when you restart.",
    "title": "Reinstall the USB driver",

@@ -141,6 +141,7 @@
   },
   "k_driver": {
    "type": "step",
+   "tutorial": "driver_reinstall",
    "risk": "medium",
    "caution": "Only uninstall the device named in this step and leave 'Delete the driver' unticked. Windows installs it again when you restart.",
    "title": "Reinstall the input device driver",

@@ -1,0 +1,33 @@
+{
+  "_help": "Official guidance a step is based on. Steps point here with \"sources\": [\"<id>\"]. Only https links on the hosts allowed in services/source_service.py. Open the page, confirm it supports the step, then set last_reviewed to the date you checked it (YYYY-MM-DD). Never cite a page you have not opened.",
+  "sources": {
+    "ms_recovery_options": {
+      "title": "Recovery options in Windows",
+      "publisher": "Microsoft Support",
+      "url": "https://support.microsoft.com/en-us/windows/recovery-options-in-windows-31ce2444-7de3-818c-d626-e3b5a3024da5",
+      "applies_to": "Windows 10, Windows 11",
+      "last_reviewed": "2026-10-11"
+    },
+    "ms_wifi_issues": {
+      "title": "Fix Wi-Fi connection issues in Windows",
+      "publisher": "Microsoft Support",
+      "url": "https://support.microsoft.com/en-us/help/10741",
+      "applies_to": "Windows 10, Windows 11",
+      "last_reviewed": "2026-10-11"
+    },
+    "ms_ipconfig": {
+      "title": "ipconfig command reference (includes /flushdns)",
+      "publisher": "Microsoft Learn",
+      "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig",
+      "applies_to": "Windows command line",
+      "last_reviewed": "2026-10-11"
+    },
+    "ms_startup_repair": {
+      "title": "Startup Repair",
+      "publisher": "Microsoft Support",
+      "url": "https://support.microsoft.com/en-US/Windows/Experience/Startup-Boot/startup-repair",
+      "applies_to": "Windows 10, Windows 11",
+      "last_reviewed": "2026-10-11"
+    }
+  }
+}

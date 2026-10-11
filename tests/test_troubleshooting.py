@@ -3,6 +3,8 @@ import copy
 import pytest
 
 from conftest import page, start
+from extensions import db
+from models import TroubleshootingAnswer, TroubleshootingSession, TroubleshootingStep, User
 from services import decision_tree_service as tree
 
 
@@ -156,6 +158,105 @@ def test_every_category_can_end_in_a_fix_or_a_referral(category):
 ])
 def test_keyword_detection_for_new_categories(text, expected):
     assert tree.detect_category(text) == expected
+
+
+def test_explicit_usb_detection_routes_to_usb_even_if_ai_says_storage(client, monkeypatch):
+    monkeypatch.setitem(client.application.config, "AI_API_KEY", "test-key")
+    def classify_as_storage(*args, **kwargs):
+        assert args or kwargs
+        return {
+            "category": "storage",
+            "category_confidence": 0.95,
+            "low_confidence": False,
+            "device_type": "computer",
+            "summary": "USB drive is not detected",
+            "symptoms": [],
+            "possible_causes": [],
+            "warning": "",
+        }
+
+    monkeypatch.setattr("routes.troubleshoot.ai_service.analyze_problem", classify_as_storage)
+
+    html = start(client, "my USB drive is not detected")
+
+    assert "<h1>USB devices</h1>" in html
+    with client.session_transaction() as browser_session:
+        assert browser_session["ts"]["category"] == "usb"
+        assert browser_session["ts"]["node"] == "u_start"
+
+
+@pytest.mark.parametrize("text", [
+    "my USB drive is almost full",
+    "my USB drive can't open files",
+    "my laptop is not detected",
+])
+def test_usb_detection_override_requires_usb_device_and_detection_symptom(text):
+    from services import symptom_service
+
+    assert symptom_service.is_usb_detection_problem(text) is False
+
+
+@pytest.mark.parametrize("auth_flow", ["login", "register"])
+def test_guest_completed_session_is_saved_after_auth_before_starting_another(client, auth_flow):
+    start(client, "my USB flash drive is not detected")
+    for _ in range(20):
+        with client.session_transaction() as browser_session:
+            node_id = browser_session["ts"]["node"]
+        node = tree.TREE[node_id]
+        if node["type"] in ("resolved", "escalate"):
+            break
+        choice = "0" if node["type"] == "question" else "fixed"
+        client.post("/troubleshoot/answer", data={"choice": choice})
+    else:
+        raise AssertionError("the USB troubleshooting interview did not finish")
+
+    result = page(client)
+    assert "Log in to save &amp; fix something else" in result
+    response = client.get("/troubleshoot/save-and-restart")
+    assert response.status_code == 302
+    assert response.headers["Location"].startswith("/login?next=")
+    with client.session_transaction() as browser_session:
+        assert browser_session["ts"]["history"]
+
+    next_url = "%2Ftroubleshoot%2Fsave-and-restart"
+    if auth_flow == "login":
+        with client.application.app_context():
+            user = User(name="Test", email="save-session@example.com")
+            user.set_password("password123")
+            db.session.add(user)
+            db.session.commit()
+        failed_login = client.post(
+            f"/login?next={next_url}",
+            data={"email": "save-session@example.com", "password": "wrong-password"},
+        )
+        assert failed_login.status_code == 200
+        with client.session_transaction() as browser_session:
+            assert browser_session["ts"]["history"]
+    response = client.post(
+        f"/{auth_flow}?next={next_url}",
+        data=(
+            {"email": "save-session@example.com", "password": "password123"}
+            if auth_flow == "login"
+            else {
+                "name": "Test",
+                "email": "save-session@example.com",
+                "password": "password123",
+                "confirm": "password123",
+            }
+        ),
+        follow_redirects=True,
+    )
+    assert "Your troubleshooting session and answers were saved" in response.get_data(as_text=True)
+    with client.application.app_context():
+        saved = TroubleshootingSession.query.one()
+        assert saved.status == "RESOLVED"
+        assert saved.problem_description == "my USB flash drive is not detected"
+        assert saved.category == "usb"
+        assert len(saved.answers) + len(saved.steps) > 0
+        assert TroubleshootingAnswer.query.filter_by(session_id=saved.id).count() > 0
+        assert TroubleshootingStep.query.filter_by(session_id=saved.id).count() > 0
+    with client.session_transaction() as browser_session:
+        assert "ts" not in browser_session
 
 
 def test_printer_flow_resolves(client):

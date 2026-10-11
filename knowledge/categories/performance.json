@@ -1,0 +1,17 @@
+{
+  "category": "performance",
+  "label": "Performance & Slowdowns",
+  "description": "Slow startup, freezing, lagging apps, or a system that is no longer responsive.",
+  "safe_focus": [
+    "Check disk space, memory usage, and whether background apps are using too much resources",
+    "Restart the device and make sure updates are not in progress",
+    "Use safe monitoring tools instead of disabling services without understanding them",
+    "Avoid going into BIOS or low-level settings when a simple restart or cleanup is enough"
+  ],
+  "common_signs": [
+    "Computer is slow",
+    "Frequent freezes",
+    "App takes too long to open",
+    "Startup is slow or hangs"
+  ]
+}

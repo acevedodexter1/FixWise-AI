@@ -1,0 +1,17 @@
+{
+  "category": "usb",
+  "label": "USB & External Devices",
+  "description": "USB devices not recognized, disconnecting randomly, or failing when plugged into the computer.",
+  "safe_focus": [
+    "Try another cable or port before blaming the device",
+    "Check whether the port has power and the device is recognized by Windows",
+    "Avoid deleting partitions or formatting removable drives without backup",
+    "Stop if the user sees a warning about a failing device or damaged hardware"
+  ],
+  "common_signs": [
+    "USB device not recognized",
+    "Last USB device malfunctioned",
+    "Drive appears but cannot be accessed",
+    "Device keeps disconnecting"
+  ]
+}

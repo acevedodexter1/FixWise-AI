@@ -1,0 +1,17 @@
+{
+  "category": "battery",
+  "label": "Battery & Power",
+  "description": "Charging, battery drain, overheating, or power-related problems that affect portability or startup.",
+  "safe_focus": [
+    "Check the charger, cable, outlet, and battery charge indicator",
+    "Avoid using damaged chargers or swollen batteries",
+    "Use Windows power settings only; do not open the battery pack or repair hardware at the board level",
+    "Stop if the battery smells hot, puffs up, or shows signs of swelling"
+  ],
+  "common_signs": [
+    "Battery drains too fast",
+    "Laptop not charging",
+    "Battery is hot or swelling",
+    "System powers off at low battery"
+  ]
+}

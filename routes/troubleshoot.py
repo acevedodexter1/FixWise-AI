@@ -1,4 +1,4 @@
-from flask import Blueprint, redirect, render_template, request, session, url_for
+from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 from flask_login import current_user
 
 from services import decision_tree_service as tree
@@ -8,7 +8,9 @@ from services import device_service
 from services import knowledge_service
 from services import learning_service as learning
 from services import safety_service
+from services import source_service
 from services import symptom_service
+from services import tutorial_service
 
 troubleshoot_bp = Blueprint("troubleshoot", __name__, url_prefix="/troubleshoot")
 DEVICE_KINDS = {"laptop": "Laptop", "desktop": "Desktop PC"}  # the home page device cards
@@ -56,6 +58,9 @@ def start():
                 analysis["low_confidence"] = False
             elif known and analysis["category"] == "unknown":
                 analysis["category"] = known["category"]  # a vague message only fills a gap
+            if (not known or known.get("generic")) and symptom_service.is_usb_detection_problem(problem):
+                analysis["category"], analysis["category_confidence"] = "usb", None
+                analysis["low_confidence"] = False
             hint = request.form.get("category_hint", "")  # from the screenshot analyzer
             if analysis["category"] == "unknown" and hint in categories:
                 analysis["category"] = hint  # only used when nothing else could tell
@@ -112,6 +117,8 @@ def interview():
         total=total,
         percent=percent,
         category_label=tree.CATEGORY_LABELS.get(ts["category"], ""),
+        tutorial=tutorial_service.for_node(node),
+        sources=source_service.for_node(node),
     )
 
 
@@ -157,11 +164,40 @@ def answer():
     return redirect(url_for("troubleshoot.interview"))
 
 
-@troubleshoot_bp.route("/restart")
+@troubleshoot_bp.route("/restart", methods=["POST"])  # changes session/DB state, so POST + CSRF only
 def restart():
+    ts = session.get("ts")
+    if ts and not ts.get("db_id") and tree.get_node(ts["node"])["type"] in ("resolved", "escalate"):
+        return save_and_restart()  # a finished, unsaved session is saved (or the guest is sent to log in) first
     ts = session.pop("ts", None)
     if ts and ts.get("db_id") and store.owned_by(ts["db_id"], current_user):
         store.mark_abandoned(ts["db_id"])
+    return _back_home()
+
+
+@troubleshoot_bp.route("/save-and-restart", methods=["GET", "POST"])
+def save_and_restart():
+    # GET never changes anything: it is only where login/register send people back to (?next=).
+    # Saving and clearing the session happens on POST (with CSRF token).
+    ts = session.get("ts")
+    if not ts:
+        return _back_home()
+    if not current_user.is_authenticated:
+        return redirect(url_for("auth.login", next=url_for("troubleshoot.save_and_restart")))
+    if request.method == "GET":
+        if tree.get_node(ts["node"])["type"] in ("resolved", "escalate") and not ts.get("db_id"):
+            flash("You're signed in. Use the button below to save this session and start another.", "ok")
+        return redirect(url_for("troubleshoot.interview"))
+    if ts.get("db_id"):
+        return restart()
+
+    db_id = store.save_guest_session(current_user.id, ts)
+    if not db_id:
+        flash("We couldn't save this session. Your answers are still here; please try again.", "error")
+        return redirect(url_for("troubleshoot.interview"))
+
+    session.pop("ts", None)
+    flash("Your troubleshooting session and answers were saved. You can start another issue now.", "ok")
     return _back_home()
 
 

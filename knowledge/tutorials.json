@@ -1,0 +1,71 @@
+{
+  "_help": "Hands-on guides shown on the harder steps. kind 'video' needs a real YouTube link you have watched. kind 'search' opens a YouTube search for the query, so it never goes dead. To replace a search with a video, change kind to 'video' and give it 'url' (https://www.youtube.com/watch?v=... or https://youtu.be/...). Steps point here with \"tutorial\": \"<id>\".",
+  "tutorials": {
+    "driver_reinstall": {
+      "kind": "video",
+      "title": "Update or reinstall a driver in Device Manager",
+      "source": "Microsoft Support",
+      "url": "https://youtu.be/qzpKGFDmd-Y"
+    },
+    "restart_audio_service": {
+      "kind": "search",
+      "title": "Restart the Windows Audio service",
+      "query": "restart Windows Audio service Windows 11"
+    },
+    "restart_print_spooler": {
+      "kind": "search",
+      "title": "Restart the print spooler",
+      "query": "restart print spooler Windows 11"
+    },
+    "reinstall_printer": {
+      "kind": "search",
+      "title": "Remove and add a printer again",
+      "query": "remove and add printer again Windows 11"
+    },
+    "restart_wifi_adapter": {
+      "kind": "search",
+      "title": "Disable and enable the Wi-Fi adapter",
+      "query": "disable and enable Wi-Fi adapter Windows 11"
+    },
+    "flush_dns": {
+      "kind": "search",
+      "title": "Flush the DNS cache",
+      "query": "ipconfig /flushdns Windows 11"
+    },
+    "disk_management_drive": {
+      "kind": "search",
+      "title": "Check a drive in Disk Management",
+      "query": "drive not showing Disk Management Windows 11"
+    },
+    "free_disk_space": {
+      "kind": "search",
+      "title": "Free up disk space with Storage Sense",
+      "query": "free up disk space Storage Sense Windows 11"
+    },
+    "open_recovery": {
+      "kind": "search",
+      "title": "Open the Windows recovery environment",
+      "query": "open Windows 11 recovery environment advanced startup"
+    },
+    "startup_repair": {
+      "kind": "search",
+      "title": "Run Startup Repair",
+      "query": "Windows 11 Startup Repair"
+    },
+    "uninstall_recovery_update": {
+      "kind": "search",
+      "title": "Uninstall the latest update from recovery",
+      "query": "uninstall latest quality update from Windows recovery environment"
+    },
+    "system_restore_recovery": {
+      "kind": "search",
+      "title": "Use System Restore from recovery",
+      "query": "System Restore from Windows recovery environment Windows 11"
+    },
+    "update_history": {
+      "kind": "search",
+      "title": "Check Windows Update history",
+      "query": "view Windows Update history Windows 11"
+    }
+  }
+}

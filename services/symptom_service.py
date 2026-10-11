@@ -68,6 +68,12 @@ _LOCAL_KEYWORDS = {
              "mi-restart", "restart ng restart"],
     "performance": ["mabagal", "bagal", "hinay", "naghang", "nagfreeze", "nag-freeze"],
 }
+_USB_DETECTION_TERMS = (
+    "not detected", "isn't detected", "is not detected", "not recognized", "isn't recognized",
+    "is not recognized", "doesn't show up", "does not show up", "not showing up",
+    "doesn't appear", "does not appear", "can't see", "cannot see", "can't find",
+    "cannot find", "missing",
+)
 
 
 def detect_devices(text):
@@ -161,3 +167,11 @@ def detect_category(text):
     """Keyword fallback used when the AI is off: the English keywords first, then local words."""
     category = tree.detect_category(text)
     return category if category != UNKNOWN else local_category(text)
+
+
+def is_usb_detection_problem(text):
+    """Whether the user explicitly describes a USB device that Windows cannot see."""
+    text = (text or "").lower()
+    names_usb_device = re.search(r"\b(?:usb|flash[\s-]?drive|flash disk|pen drive|thumb drive)\b", text)
+    cannot_detect = any(re.search(r"\b" + re.escape(term), text) for term in _USB_DETECTION_TERMS)
+    return bool(names_usb_device and cannot_detect)

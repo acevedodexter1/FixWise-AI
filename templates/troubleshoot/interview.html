@@ -1,34 +1,160 @@
 {% extends "base.html" %}
-{% block title %}Troubleshooting · FixWise AI{% endblock %}
+{% block title %}Troubleshooting · alalAI{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/troubleshoot.css') }}">{% endblock %}
+{# While a question or step is on screen the page is one fixed-height chat: the conversation scrolls inside
+   its own box and the answer buttons stay pinned at the bottom, so the user never scrolls the page. #}
+{% block body_class %}{% if node.type in ('question', 'step') %}chat-mode{% endif %}{% endblock %}
+{% block footer %}{% if node.type not in ('question', 'step') %}{{ super() }}{% endif %}{% endblock %}
+
 {% block content %}
-<section class="ts wrap">
-  <div class="ts-top"><div><div class="eyebrow">Guided troubleshooting</div><h1>{{ category_label or 'Troubleshooting' }}</h1><span class="cat">FixWise will move one step at a time.</span></div><a class="back-link" href="{{ url_for('troubleshoot.restart') }}">Start over</a></div>
+{% from "_icons.html" import icon %}
 
-  {% if node.type in ('question', 'step') %}
-  <div class="progress-wrap"><div class="progress-top"><span>Progress</span><strong>{{ done + 1 }} / {{ total }}</strong></div><div class="progress" role="progressbar" aria-valuenow="{{ done + 1 }}" aria-valuemin="1" aria-valuemax="{{ total }}"><div class="progress-fill" style="width: {{ (done + 1) / total * 100 }}%"></div></div></div>
-  {% endif %}
+{% macro restart_btn(label, cls) %}<form class="inline-form" method="post" action="{{ url_for('troubleshoot.restart') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="{{ cls }}">{{ icon('arrow-counterclockwise') }} {{ label }}</button></form>{% endmacro %}
 
+{% macro understood_card(ts) %}
   {% if ts.analysis and ts.analysis.summary %}
-    <div class="understood"><div class="understood-head"><span class="mini-icon">✦</span><div><strong>What FixWise understood</strong><p>{{ ts.analysis.summary }}</p></div></div>{% if ts.analysis.symptoms %}<ul>{% for s in ts.analysis.symptoms %}<li>{{ s }}</li>{% endfor %}</ul>{% endif %}{% if ts.analysis.possible_causes %}<p class="note"><strong>Possible causes:</strong> {{ ts.analysis.possible_causes|join(', ') }}</p>{% endif %}{% if ts.analysis.device_type and ts.analysis.device_type != 'unknown' %}<p class="note"><strong>Device:</strong> {{ ts.analysis.device or (ts.analysis.device_type|replace('_', ' ')|capitalize) }}{% if ts.analysis.device_confidence is not none %} ({{ (ts.analysis.device_confidence * 100)|round|int }}% sure){% endif %}</p>{% endif %}{% if ts.analysis.low_confidence %}<p class="note">I am not sure enough which area this belongs to, so I will ask instead of guessing.</p>{% endif %}{% if ts.analysis.warning %}<p class="note">{{ ts.analysis.warning }}</p>{% endif %}</div>
+  <details class="understood">
+    <summary>
+      <span class="mini-icon">{{ icon('stars') }}</span>
+      <span class="understood-text"><strong>What alalAI understood</strong><small>{{ ts.analysis.summary }}</small></span>
+      <span class="chev">{{ icon('chevron-down') }}</span>
+    </summary>
+    <div class="understood-body">
+      {% if ts.analysis.symptoms %}<ul class="chip-list">{% for s in ts.analysis.symptoms %}<li>{{ s }}</li>{% endfor %}</ul>{% endif %}
+      {% if ts.analysis.possible_causes %}<p class="note"><strong>Possible causes:</strong> {{ ts.analysis.possible_causes|join(', ') }}</p>{% endif %}
+      {% if ts.analysis.device_type and ts.analysis.device_type != 'unknown' %}<p class="note"><strong>Device:</strong> {{ ts.analysis.device or (ts.analysis.device_type|replace('_', ' ')|capitalize) }}{% if ts.analysis.device_confidence is not none %} ({{ (ts.analysis.device_confidence * 100)|round|int }}% sure){% endif %}</p>{% endif %}
+      {% if ts.analysis.low_confidence %}<p class="note">I am not sure enough which area this belongs to, so I will ask instead of guessing.</p>{% endif %}
+      {% if ts.analysis.warning %}<p class="note">{{ ts.analysis.warning }}</p>{% endif %}
+    </div>
+  </details>
   {% endif %}
+{% endmacro %}
 
-  <div class="conversation-card"><div class="conversation-log"><div class="msg user">{{ ts.problem }}</div>{% for h in ts.history %}<div class="msg bot">{{ h.text }}</div><div class="msg user">{{ h.answer }}</div>{% endfor %}</div></div>
+{% if node.type in ('question', 'step') %}
+<section class="chat wrap" aria-label="Guided troubleshooting">
+  <div class="chat-head">
+    <div class="chat-title">
+      <span class="chat-avatar">{{ icon('wrench-adjustable-circle-fill') }}</span>
+      <div><h1>{{ category_label or 'Troubleshooting' }}</h1><p>alalAI moves one step at a time.</p></div>
+    </div>
+    {{ restart_btn('Start over', 'btn btn-ghost btn-sm') }}
+  </div>
 
-  {% if node.type == 'question' %}
-    <div class="current-prompt"><span class="prompt-label">Next question</span><h2>{{ node.text }}</h2>{% if node.why %}<div class="why"><strong>Why we ask:</strong> {{ node.why }}</div>{% endif %}</div>
-    <form class="choices" method="post" action="{{ url_for('troubleshoot.answer') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% for o in node.options %}<button type="submit" class="choice-btn" name="choice" value="{{ loop.index0 }}">{{ o.label }}<span aria-hidden="true">→</span></button>{% endfor %}</form>
+  <div class="chat-progress">
+    <strong>Step {{ done + 1 }} of {{ total }}</strong>
+    <div class="progress" role="progressbar" aria-valuenow="{{ done + 1 }}" aria-valuemin="1" aria-valuemax="{{ total }}"><div class="progress-fill" style="width: {{ (done + 1) / total * 100 }}%"></div></div>
+  </div>
 
-  {% elif node.type == 'step' %}
-    {% set risk = node.risk or 'low' %}<div class="card step-card-main"><span class="prompt-label">Try this step</span><h2>{{ node.title }}</h2><span class="risk-pill risk-{{ risk }}">{{ 'Low risk' if risk == 'low' else 'Take care' }}</span>{% if node.caution %}<div class="caution" role="note"><strong>Before you start:</strong> {{ node.caution }}</div>{% endif %}<div class="step-detail"><div><span class="detail-label">What to do</span><p>{{ node.do }}</p></div>{% if node.command %}<div><span class="detail-label">Command</span><code class="command">{{ node.command }}</code></div>{% endif %}<div><span class="detail-label">Why</span><p>{{ node.why }}</p></div><div><span class="detail-label">What to expect</span><p>{{ node.expect }}</p></div></div>{% if node.technical %}<details><summary>Show technical explanation</summary><p>{{ node.technical }}</p></details>{% endif %}<div class="actions step-actions"><form method="post" action="{{ url_for('troubleshoot.answer') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn btn-primary" name="choice" value="fixed">{{ node.fixed_label or 'It worked' }}</button></form><form method="post" action="{{ url_for('troubleshoot.answer') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn btn-ghost" name="choice" value="not_fixed">Still not working</button></form><form method="post" action="{{ url_for('troubleshoot.answer') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="link-btn" name="choice" value="tried">I already tried this</button></form></div></div>
+  <div class="chat-thread" id="chat-thread" tabindex="0" aria-live="polite" aria-label="Conversation">
+    {{ understood_card(ts) }}
+    <div class="msg user">{{ ts.problem }}</div>
+    {% for h in ts.history %}
+      <div class="msg bot">{{ h.text }}</div>
+      <div class="msg user">{{ h.answer }}</div>
+    {% endfor %}
 
-  {% elif node.type == 'resolved' %}
-    <div class="card card-ok result-card"><div class="result-title"><span class="result-icon">✓</span><div><span class="eyebrow">Resolved</span><h2>Great — it looks like that fixed it.</h2></div></div><dl><dt>Possible cause</dt><dd>{{ node.cause }} <span class="note">This is a likely explanation, not a confirmed finding.</span></dd><dt>What you learned</dt><dd>{{ node.learn }}</dd></dl><div class="actions"><a class="btn btn-primary" href="{{ url_for('troubleshoot.restart') }}">Fix something else</a><a class="btn btn-ghost" href="{{ url_for('reports.current_report') }}">View report</a></div></div>
+    {% if node.type == 'question' %}
+      <article class="msg-latest" id="latest-msg">
+        <span class="prompt-label">{{ icon('chat-left-text') }} Next question</span>
+        <h2>{{ node.text }}</h2>
+        {% if node.why %}<div class="why"><strong>Why we ask:</strong> {{ node.why }}</div>{% endif %}
+      </article>
+    {% else %}
+      {% set risk = node.risk or 'low' %}
+      <article class="msg-latest step-msg" id="latest-msg">
+        <span class="prompt-label">{{ icon('list-check') }} Try this step</span>
+        <h2>{{ node.title }}</h2>
+        <span class="risk-pill risk-{{ risk }}">{% if risk == 'low' %}{{ icon('shield-check') }} Low risk{% else %}{{ icon('exclamation-circle') }} Take care{% endif %}</span>
+        {% if node.caution %}<div class="caution" role="note"><strong>Before you start:</strong> {{ node.caution }}</div>{% endif %}
+        <div class="step-detail">
+          <div><span class="detail-label">{{ icon('list-check') }} What to do</span><p>{{ node.do }}</p></div>
+          {% if node.command %}<div><span class="detail-label">{{ icon('terminal') }} Command</span><code class="command">{{ node.command }}</code></div>{% endif %}
+          <div><span class="detail-label">{{ icon('lightbulb') }} Why</span><p>{{ node.why }}</p></div>
+          <div><span class="detail-label">{{ icon('eye') }} What to expect</span><p>{{ node.expect }}</p></div>
+        </div>
+        {% if tutorial %}
+        <div class="tutorial">
+          <span class="detail-label">{{ icon('play-circle-fill') }} Hands-on guide</span>
+          <a class="tutorial-link" href="{{ tutorial.url }}" target="_blank" rel="noopener noreferrer"><span class="tutorial-play" aria-hidden="true">{{ icon('play-circle-fill') }}</span><span class="tutorial-text"><strong>{{ tutorial.label }}</strong><small>{{ tutorial.title }}{% if tutorial.source %} &middot; {{ tutorial.source }}{% endif %}</small></span></a>
+          <p class="note">Opens YouTube in a new tab. Videos are made by other people, so follow the steps on this page. If a video asks you to open the case or change BIOS settings, stop.</p>
+        </div>
+        {% endif %}
+        {% if sources %}
+        <div class="sources">
+          <span class="detail-label">{{ icon('file-earmark-text') }} Source</span>
+          <ul>{% for s in sources %}<li><a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.title }}</a><small>{{ s.publisher }}{% if s.applies_to %} · {{ s.applies_to }}{% endif %} · last checked {{ s.last_reviewed }}{% if s.stale %} · may be out of date, double-check on the page{% endif %}</small></li>{% endfor %}</ul>
+          <p class="note">The guidance above is based on this official page, in simpler words. If anything differs, follow the source. It opens in a new tab.</p>
+        </div>
+        {% endif %}
+        {% if node.technical %}<details><summary>Show technical explanation</summary><p>{{ node.technical }}</p></details>{% endif %}
+      </article>
+    {% endif %}
+  </div>
+
+  <div class="chat-dock">
+    {% if node.type == 'question' %}
+      {% set short = (node.options|map(attribute='label')|map('length')|max) <= 14 %}
+      <p class="dock-label">{{ icon('chevron-right') }} Choose your answer</p>
+      <form class="choices{% if short %} is-short{% endif %}" method="post" action="{{ url_for('troubleshoot.answer') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% for o in node.options %}<button type="submit" class="choice-btn" name="choice" value="{{ loop.index0 }}"><span>{{ o.label }}</span><span class="go">{{ icon('chevron-right') }}</span></button>{% endfor %}
+      </form>
+    {% else %}
+      <p class="dock-label">{{ icon('chevron-right') }} Did that fix the problem?</p>
+      <form class="dock-actions" method="post" action="{{ url_for('troubleshoot.answer') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-primary" name="choice" value="fixed">{{ icon('hand-thumbs-up') }} {{ node.fixed_label or 'It worked' }}</button>
+        <button type="submit" class="btn btn-ghost" name="choice" value="not_fixed">{{ icon('x-circle') }} Still not working</button>
+        <button type="submit" class="link-btn" name="choice" value="tried">{{ icon('skip-forward') }} I already tried this</button>
+      </form>
+    {% endif %}
+  </div>
+</section>
+
+{% else %}
+<section class="ts wrap">
+  <div class="ts-top">
+    <div><div class="eyebrow">Guided troubleshooting</div><h1>{{ category_label or 'Troubleshooting' }}</h1></div>
+    {{ restart_btn('Start over', 'btn btn-ghost btn-sm') }}
+  </div>
+
+  {% if node.type == 'resolved' %}
+    <div class="card card-ok result-card">
+      <div class="result-title"><span class="result-icon">{{ icon('check-circle-fill') }}</span><div><span class="eyebrow">Resolved</span><h2>Great — it looks like that fixed it.</h2></div></div>
+      <dl><dt>Possible cause</dt><dd>{{ node.cause }} <span class="note">This is a likely explanation, not a confirmed finding.</span></dd><dt>What you learned</dt><dd>{{ node.learn }}</dd></dl>
+      <div class="actions">
+        {% if current_user.is_authenticated %}{{ restart_btn('Fix something else', 'btn btn-primary') }}{% else %}<a class="btn btn-primary" href="{{ url_for('troubleshoot.save_and_restart') }}">{{ icon('box-arrow-in-right') }} Log in to save &amp; fix something else</a>{% endif %}
+        <a class="btn btn-ghost" href="{{ url_for('reports.current_report') }}">{{ icon('file-earmark-text') }} View report</a>
+      </div>
+    </div>
 
   {% elif node.type == 'escalate' %}
-    <div class="card card-warn result-card"><div class="result-title"><span class="result-icon">!</span><div><span class="eyebrow">Safety first</span><h2>Professional assistance is recommended</h2></div></div><p>{{ node.reason }}</p>{% if node.hardware %}<p class="note">For safety, FixWise AI does not provide motherboard-level or electrical repair instructions.</p>{% endif %}<dl><dt>Possible causes</dt><dd><ul>{% for c in node.causes %}<li>{{ c }}</li>{% endfor %}</ul></dd></dl><div class="report-callout"><strong>Bring the report with you.</strong><p>It records the problem and the steps already tried, so a technician does not have to start from zero.</p></div><div class="actions"><a class="btn btn-primary" href="{{ url_for('reports.current_report') }}">View report</a><a class="btn btn-ghost" href="{{ url_for('reports.current_pdf') }}">Download PDF</a><a class="btn btn-ghost" href="{{ url_for('troubleshoot.restart') }}">Start over</a></div></div>
+    <div class="card card-warn result-card">
+      <div class="result-title"><span class="result-icon">{{ icon('exclamation-triangle-fill') }}</span><div><span class="eyebrow">Safety first</span><h2>Professional assistance recommended</h2></div></div>
+      <p>{{ node.reason }}</p>
+      {% if node.hardware %}<p class="note">For safety, alalAI does not provide motherboard-level or electrical repair instructions.</p>{% endif %}
+      <dl><dt>Possible causes</dt><dd><ul>{% for c in node.causes %}<li>{{ c }}</li>{% endfor %}</ul></dd></dl>
+      <div class="report-callout"><strong>{{ icon('file-earmark-text') }} Bring the report with you.</strong><p>It records the problem and the steps already tried, so a technician does not have to start from zero.</p></div>
+      <div class="actions">
+        <a class="btn btn-primary" href="{{ url_for('reports.current_report') }}">{{ icon('file-earmark-text') }} View report</a>
+        <a class="btn btn-ghost" href="{{ url_for('reports.current_pdf') }}">{{ icon('download') }} Download PDF</a>
+        {% if current_user.is_authenticated %}{{ restart_btn('Start another problem', 'btn btn-ghost') }}{% else %}<a class="btn btn-ghost" href="{{ url_for('troubleshoot.save_and_restart') }}">{{ icon('box-arrow-in-right') }} Log in to save &amp; start another</a>{% endif %}
+      </div>
+    </div>
   {% endif %}
 
-  {% if node.type in ('resolved', 'escalate') %}<div class="after-actions"><form method="post" action="{{ url_for('troubleshoot.teach') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="level" value="beginner"><button type="submit" class="btn btn-ghost">Teach me what happened</button></form><p class="hint">{% if ts.db_id %}Saved to your <a href="{{ url_for('history.list_sessions') }}">history</a>.{% else %}Create an account to keep this session and its report.{% endif %}</p></div>{% endif %}
+  <div class="after-actions">
+    <form method="post" action="{{ url_for('troubleshoot.teach') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="level" value="beginner"><button type="submit" class="btn btn-ghost">{{ icon('mortarboard') }} Teach me what happened</button></form>
+    <p class="hint">{% if ts.db_id %}{{ icon('bookmark-plus') }} Saved to your <a href="{{ url_for('history.list_sessions') }}">history</a>.{% else %}Log in or <a href="{{ url_for('auth.register', next=url_for('troubleshoot.save_and_restart')) }}">create an account</a> to save this session.{% endif %}</p>
+  </div>
+
+  {{ understood_card(ts) }}
+  {% if ts.history %}
+  <details class="recap">
+    <summary>{{ icon('clock-history') }} What you tried <span class="count">{{ ts.history|length }}</span><span class="chev">{{ icon('chevron-down') }}</span></summary>
+    <div class="conversation-log"><div class="msg user">{{ ts.problem }}</div>{% for h in ts.history %}<div class="msg bot">{{ h.text }}</div><div class="msg user">{{ h.answer }}</div>{% endfor %}</div>
+  </details>
+  {% endif %}
 </section>
+{% endif %}
 {% endblock %}

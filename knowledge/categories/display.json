@@ -1,0 +1,17 @@
+{
+  "category": "display",
+  "label": "Display & Screen",
+  "description": "Blank screen, flickering, monitor not showing video, or graphics issues that affect the screen.",
+  "safe_focus": [
+    "Check the power cable, monitor cable, and correct input source",
+    "Confirm the computer is awake and not asleep or stuck on a black screen",
+    "Use safe Windows settings only, such as external display selection or reset to default",
+    "Avoid opening the case or touching internal components unless the user is trained"
+  ],
+  "common_signs": [
+    "No signal",
+    "Black screen",
+    "Flickering or distorted image",
+    "Display driver reset"
+  ]
+}

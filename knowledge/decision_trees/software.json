@@ -1,0 +1,102 @@
+{
+ "category": "software",
+ "label": "Apps & software",
+ "prefix": "sw_",
+ "order": 9,
+ "pick_label": "An app is crashing, freezing, or acting strangely",
+ "keywords": [
+  "app",
+  "application",
+  "software",
+  "program",
+  "crash",
+  "freeze",
+  "hang",
+  "stuck",
+  "error"
+ ],
+ "start": "sw_start",
+ "nodes": {
+  "sw_start": {
+   "type": "question",
+   "text": "Is the problem happening in just one app, or across many apps and Windows features?",
+   "why": "If only one program fails, the issue is usually that app. If several apps fail, the device or the system is more likely involved.",
+   "options": [
+    {
+     "label": "It is one app only",
+     "next": "sw_one_app"
+    },
+    {
+     "label": "It affects several apps or Windows itself",
+     "next": "sw_system"
+    }
+   ]
+  },
+  "sw_one_app": {
+   "type": "step",
+   "title": "Close and reopen the app",
+   "do": "Save your work, close the app completely, and open it again. If it still fails, restart the computer before trying anything else.",
+   "why": "A stuck app can leave a bad session behind even when the rest of Windows is fine.",
+   "expect": "The app reopens cleanly or shows a clearer error.",
+   "fixed": "sw_done_one_app",
+   "not_fixed": "sw_reinstall"
+  },
+  "sw_done_one_app": {
+   "type": "resolved",
+   "cause": "A temporary stuck state or stale app session.",
+   "learn": "Apps keep memory, settings and device handles while they run. Closing and reopening them often clears a stale state without touching the system."
+  },
+  "sw_reinstall": {
+   "type": "step",
+   "title": "Reinstall or repair the app",
+   "do": "Open Settings > Apps > Installed apps. Choose the app, and use Repair if it is available. If Repair is not available, uninstall it and install the latest version again from the official source.",
+   "why": "A damaged install can cause crashes, missing files, or repeated errors in a single app.",
+   "expect": "The app opens cleanly and the error stops happening.",
+   "fixed": "sw_done_reinstall",
+   "not_fixed": "sw_update"
+  },
+  "sw_done_reinstall": {
+   "type": "resolved",
+   "cause": "A damaged app installation or missing files.",
+   "learn": "Application files can become corrupted after a failed update or a sudden shutdown. Reinstalling gives it a clean set of files."
+  },
+  "sw_update": {
+   "type": "step",
+   "title": "Check for updates and app compatibility",
+   "do": "Open the app's update tool or the Microsoft Store update page, then install the latest version. If the app is older, check whether it is supported on your current Windows version.",
+   "why": "Outdated or incompatible software is a common cause of crashes.",
+   "expect": "The app updates or starts with fewer errors.",
+   "fixed": "sw_done_update",
+   "not_fixed": "sw_system"
+  },
+  "sw_done_update": {
+   "type": "resolved",
+   "cause": "The app was outdated or incompatible with the current system.",
+   "learn": "Apps need to match both the OS and any supporting libraries. An older app can fail after a Windows update even if the hardware is fine."
+  },
+  "sw_system": {
+   "type": "step",
+   "title": "Check for Windows updates and restart the computer",
+   "do": "Open Settings > Windows Update and install any pending updates. Then restart the computer and test again.",
+   "why": "System-wide problems often happen after a failed update or an unfinished install.",
+   "expect": "Windows updates finish and the system becomes more stable afterwards.",
+   "fixed": "sw_done_system",
+   "not_fixed": "sw_pro_software"
+  },
+  "sw_done_system": {
+   "type": "resolved",
+   "cause": "A pending Windows update or a partially completed update.",
+   "learn": "Windows updates change system files and drivers. If they do not finish properly, more than one app can start failing at once."
+  },
+  "sw_pro_software": {
+   "type": "escalate",
+   "hardware": false,
+   "reason": "The safe app-level and system-level fixes are done. A deeper Windows or driver problem may need official support or a technician to inspect logs and repairs.",
+   "causes": [
+    "Windows system problem",
+    "Driver conflict",
+    "Persistent app or OS corruption"
+   ]
+  }
+ }
+}

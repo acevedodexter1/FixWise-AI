@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% block title %}{% if device %}Edit device{% else %}Add a device{% endif %} · FixWise AI{% endblock %}
+{% block title %}{% if device %}Edit device{% else %}Add a device{% endif %} · alalAI{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
-{% block content %}
+{% block content %}{% from "_icons.html" import icon %}
 <section class="auth wrap device-form-page">
-  <a class="back-link" href="{{ url_for('devices.list_devices') }}">← My devices</a>
+  <a class="back-link" href="{{ url_for('devices.list_devices') }}">{{ icon('arrow-left') }} My devices</a>
   <div class="auth-header"><div class="eyebrow">Device details</div><h1>{% if device %}Edit device{% else %}Add a device{% endif %}</h1><p class="lead">Only add what you know. You can update these details later.</p></div>
   <form method="post" class="auth-form" novalidate>
     {{ form.hidden_tag() }}

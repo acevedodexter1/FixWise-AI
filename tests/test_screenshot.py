@@ -63,9 +63,9 @@ def test_sniff_image_uses_the_real_bytes(data, expected):
 
 def test_page_without_ai_only_offers_typing(client):
     html = page(client, "/troubleshoot/screenshot")
-    assert "Check an error message" in html
+    assert "Check an error" in html
     assert 'type="file"' not in html
-    assert "AI feature, which is off" in html
+    assert "Screenshot reading is off" in html
 
 
 def test_page_with_ai_offers_upload_and_privacy_note(client):
@@ -112,8 +112,8 @@ def test_typed_known_error_is_recognised_and_prefilled(client):
 
 def test_unknown_error_still_lets_the_user_continue(client):
     html = _upload(client, data=None, text="Something odd happened 0xDEADBEEF").get_data(as_text=True)
-    assert "do not recognise this error yet" in html
-    assert "Start troubleshooting" in html
+    assert "do not recognise this exact message yet" in html
+    assert "Start guided troubleshooting" in html
 
 
 def test_image_without_ai_explains_and_does_not_crash(client):
@@ -182,8 +182,16 @@ def test_vague_known_error_defers_to_the_ai(client, monkeypatch):
 
 # ---------- handing over to the normal flow ----------
 
+NO_KEYWORD_TEXT = "Strange code 0xDEADBEEF showed up"
+
+
+def test_the_hint_tests_use_text_no_category_keyword_matches():
+    # If this fails, a new keyword now matches the sample text: pick another sentence.
+    assert tree.detect_category(NO_KEYWORD_TEXT) == "unknown"
+
+
 def test_category_hint_is_used_only_when_nothing_else_knows(client):
-    client.post("/troubleshoot", data={"problem": "Error 0xDEADBEEF appeared", "category_hint": "network"})
+    client.post("/troubleshoot", data={"problem": NO_KEYWORD_TEXT, "category_hint": "network"})
     with client.session_transaction() as s:
         assert s["ts"]["category"] == "network"
 
@@ -195,7 +203,7 @@ def test_category_hint_does_not_override_a_clear_problem(client):
 
 
 def test_forged_category_hint_is_ignored(client):
-    client.post("/troubleshoot", data={"problem": "Error 0xDEADBEEF appeared", "category_hint": "../../etc"})
+    client.post("/troubleshoot", data={"problem": NO_KEYWORD_TEXT, "category_hint": "../../etc"})
     with client.session_transaction() as s:
         assert s["ts"]["category"] == "unknown"
 

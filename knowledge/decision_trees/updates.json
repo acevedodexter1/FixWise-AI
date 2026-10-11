@@ -1,0 +1,116 @@
+{
+ "category": "updates",
+ "label": "Windows update & install",
+ "prefix": "up_",
+ "order": 10,
+ "pick_label": "Windows update or installation is failing",
+ "keywords": [
+  "windows update",
+  "update failed",
+  "install failed",
+  "pending updates",
+  "stuck updating",
+  "installing updates",
+  "failed update",
+  "failed install"
+ ],
+ "start": "up_start",
+ "nodes": {
+  "up_start": {
+   "type": "question",
+   "text": "Did the problem start right after a Windows update, upgrade, or installation attempt?",
+   "why": "Update problems have a different pattern than an older issue that just happens to be noticed now.",
+   "options": [
+    {
+     "label": "Yes, it started after an update or install",
+     "next": "up_recent"
+    },
+    {
+     "label": "No, it is not tied to an update",
+     "next": "up_check"
+    }
+   ]
+  },
+  "up_recent": {
+   "type": "step",
+   "title": "Check whether updates are still running",
+   "do": "Open Settings > Windows Update and look for a message that updates are pending, in progress, or failed. If the system shows a restart is still needed, save your work and restart the computer.",
+   "why": "A Windows update should finish cleanly. If it is stuck or interrupted, the install may still be active or partially applied.",
+   "expect": "Windows either finishes the update or tells you what needs attention.",
+   "fixed": "up_done_recent",
+   "not_fixed": "up_retry"
+  },
+  "up_done_recent": {
+   "type": "resolved",
+   "cause": "An update or installation was still in progress or had not completed correctly.",
+   "learn": "Windows updates can leave the system half-finished if the device is restarted during the install or if the update is stuck. Completing or retrying the update usually fixes it."
+  },
+  "up_retry": {
+   "type": "step",
+   "title": "Retry the update after a normal restart",
+   "do": "Use Start > Power > Restart, then open Settings > Windows Update and choose Check for updates again. If it still fails, look for a specific error code and note it before trying anything else.",
+   "why": "A clean restart clears temporary state and can let the update continue without repeating the partial install.",
+   "expect": "The update can continue or show a clear failure message that can be checked safely.",
+   "fixed": "up_done_retry",
+   "not_fixed": "up_space"
+  },
+  "up_done_retry": {
+   "type": "resolved",
+   "cause": "A temporary update or installation state.",
+   "learn": "Some update problems are temporary. A normal restart gives Windows a chance to finish or clean up the partial state before the next attempt."
+  },
+  "up_space": {
+   "type": "question",
+   "text": "Does the computer say there is not enough free space, or is the system drive nearly full?",
+   "why": "Windows needs enough room to download, unpack, and verify an update.",
+   "options": [
+    {
+     "label": "Yes, it is low on space",
+     "next": "up_disk"
+    },
+    {
+     "label": "No, it has plenty of space",
+     "next": "up_check"
+    }
+   ]
+  },
+  "up_disk": {
+   "type": "step",
+   "title": "Free up storage space",
+   "do": "Open Settings > System > Storage and remove temporary files or old downloads you no longer need. Leave personal files alone unless the user is sure they can delete them.",
+   "why": "Windows update files need free space to download and unpack safely.",
+   "expect": "The system drive has more free space and the update can proceed.",
+   "fixed": "up_done_disk",
+   "not_fixed": "up_check"
+  },
+  "up_done_disk": {
+   "type": "resolved",
+   "cause": "The system drive was too full to complete the update.",
+   "learn": "Windows needs some free space for the update package itself, temporary files, and rollback data. A nearly full drive can block updates even when the rest of the system is fine."
+  },
+  "up_check": {
+   "type": "step",
+   "title": "Run the built-in Windows Update troubleshooter",
+   "do": "Open Settings > System > Troubleshoot > Other troubleshooters and run the Windows Update troubleshooter if it is available.",
+   "why": "It checks the update service itself, temporary files and common update problems without changing hardware.",
+   "expect": "Windows reports what it found or fixed, and the update may resume.",
+   "fixed": "up_done_check",
+   "not_fixed": "up_pro_update"
+  },
+  "up_done_check": {
+   "type": "resolved",
+   "cause": "A Windows Update service or temporary configuration issue.",
+   "learn": "The built-in troubleshooter checks the update service, temporary cache and common setup problems. It is a safe first step before deeper support."
+  },
+  "up_pro_update": {
+   "type": "escalate",
+   "hardware": false,
+   "reason": "The safe Windows Update checks are done. The issue may need official update support or deeper system repair, especially if the computer is stuck, repeatedly rolling back, or failing to finish installation.",
+   "causes": [
+    "Windows Update service problem",
+    "Corrupted update files",
+    "Failed installation or rollback issue"
+   ]
+  }
+ }
+}

@@ -1,28 +1,83 @@
 {% extends "base.html" %}
-{% block title %}Check an error · FixWise AI{% endblock %}
+{% block title %}Check an error · alalAI{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/troubleshoot.css') }}">{% endblock %}
 {% block content %}
+{% from "_icons.html" import icon %}
 <section class="ts wrap">
-  <div class="ts-top"><div><div class="eyebrow">Error helper</div><h1>Check an error</h1><span class="cat">Upload a screenshot or type the message you see.</span></div><a class="back-link" href="{{ url_for('home.home') }}">← Home</a></div>
+  <div class="ts-top">
+    <div><div class="eyebrow">Error helper</div><h1>Check an error</h1><span class="cat">Upload a screenshot or type the message you see.</span></div>
+    <a class="back-link" href="{{ url_for('home.home') }}">{{ icon('arrow-left') }} Home</a>
+  </div>
 
   {% if result %}
-    {% if result.notice %}<p class="shot-notice" role="status">{{ result.notice }}</p>{% endif %}
+    {% if result.notice %}<p class="shot-notice" role="status">{{ icon('info-circle') }} <span>{{ result.notice }}</span></p>{% endif %}
     {% if result.problem %}
-    <div class="card card-found"><div class="result-title"><span class="result-icon">✓</span><div><span class="eyebrow">Analysis ready</span><h2>Here’s what I found</h2></div></div>
-      <dl>{% if result.transcript %}<dt>Error on the screen</dt><dd><blockquote class="shot-quote">{{ result.transcript }}</blockquote></dd>{% endif %}{% if result.match %}<dt>{{ result.match.title }}</dt><dd>{{ result.match.meaning }}</dd><dt>Possible causes</dt><dd><ul>{% for c in result.match.causes %}<li>{{ c }}</li>{% endfor %}</ul></dd>{% else %}<dt>Known error</dt><dd>I do not recognise this exact message yet. You can still continue with guided troubleshooting.</dd>{% endif %}{% if result.category_label %}<dt>Closest area</dt><dd>{{ result.category_label }}</dd>{% endif %}</dl>
-      <p class="note">Check the text below before starting. You can correct it when needed.</p>
-      <form method="post" action="{{ url_for('troubleshoot.start') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="category_hint" value="{{ result.category }}"><div class="field"><label for="problem">Problem description</label><textarea id="problem" name="problem" rows="4" maxlength="1000" required>{{ result.problem }}</textarea></div>{% include "_device_select.html" %}<div class="actions"><button type="submit" class="btn btn-primary">Start guided troubleshooting</button></div></form>
+    <div class="card card-found">
+      <div class="result-title"><span class="result-icon">{{ icon('check-circle-fill') }}</span><div><span class="eyebrow">Analysis ready</span><h2>Here’s what I found</h2></div></div>
+      <div class="found-grid">
+        {% if result.transcript %}<div class="found-block"><span class="detail-label">{{ icon('chat-quote') }} Error on the screen</span><blockquote class="shot-quote">{{ result.transcript }}</blockquote></div>{% endif %}
+        {% if result.match %}
+          <div class="found-block"><span class="detail-label">{{ icon('lightbulb') }} {{ result.match.title }}</span><p>{{ result.match.meaning }}</p></div>
+          <div class="found-block"><span class="detail-label">{{ icon('list-check') }} Possible causes (not confirmed)</span><ul class="cause-list">{% for c in result.match.causes %}<li>{{ c }}</li>{% endfor %}</ul></div>
+        {% else %}
+          <div class="found-block"><span class="detail-label">{{ icon('info-circle') }} Known error</span><p>I do not recognise this exact message yet. You can still continue with guided troubleshooting.</p></div>
+        {% endif %}
+        {% if result.category_label %}<div class="found-block"><span class="detail-label">{{ icon('diagram-3') }} Closest area</span><span class="pill">{{ result.category_label }}</span></div>{% endif %}
+      </div>
+
+      <form class="found-start" method="post" action="{{ url_for('troubleshoot.start') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="category_hint" value="{{ result.category }}">
+        <h3>Check the text, then start</h3>
+        <p class="note">You can correct the description before alalAI starts asking questions.</p>
+        <div class="field"><label for="problem">Problem description</label><textarea id="problem" name="problem" rows="4" maxlength="1000" required>{{ result.problem }}</textarea></div>
+        {% include "_device_select.html" %}
+        <div class="actions"><button type="submit" class="btn btn-primary btn-lg">Start guided troubleshooting {{ icon('arrow-right') }}</button></div>
+      </form>
     </div>
     {% endif %}
   {% endif %}
 
   <div class="card shot-card">
-    <div class="section-heading"><div class="eyebrow">Optional screenshot</div><h2>{% if result %}Check another error{% else %}Show me the error{% endif %}</h2><p>Use a screenshot when the message is hard to copy.</p></div>
+    <div class="shot-head">
+      <span class="shot-badge">{{ icon('bug') }}</span>
+      <div><h2>{% if result %}Check another error{% else %}Show me the error{% endif %}</h2><p>Add a screenshot, type the message, or do both.</p></div>
+    </div>
+
     <form method="post" action="{{ url_for('ai.screenshot') }}" enctype="multipart/form-data" id="shot-form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      {% if ai_enabled %}<div class="upload-box"><div class="upload-icon" aria-hidden="true">↑</div><div><label for="screenshot">Choose screenshot</label><p class="hint">PNG, JPG or WebP, up to 5 MB.</p></div><input type="file" id="screenshot" name="screenshot" accept="image/png,image/jpeg,image/webp"></div><p class="hint">Before uploading, cover passwords and other private information.</p><p class="field-error" id="shot-error" role="alert" hidden></p><img id="shot-preview" class="shot-preview" alt="Preview of the chosen screenshot" hidden>{% else %}<p class="note">Screenshot reading is off right now. Type the error message below instead.</p>{% endif %}
-      <div class="field"><label for="error_text">Error message {% if ai_enabled %}<span class="optional">(optional with a screenshot)</span>{% endif %}</label><textarea id="error_text" name="error_text" rows="3" maxlength="500" placeholder="Example: DNS_PROBE_FINISHED_NO_INTERNET"></textarea></div>
-      <div class="actions"><button type="submit" class="btn btn-primary" id="shot-submit">Check error</button></div>
+      <div class="shot-grid">
+        <div class="shot-col">
+          <div class="step-label"><span class="num">1</span> Add a screenshot <span class="optional">(optional)</span></div>
+          {% if ai_enabled %}
+            <label class="dropzone" id="dropzone" for="screenshot">
+              <input class="dropzone-input" type="file" id="screenshot" name="screenshot" accept="image/png,image/jpeg,image/webp">
+              <span class="dz-icon">{{ icon('cloud-arrow-up') }}</span>
+              <span class="dz-title">Drop a screenshot here, or <u>browse</u></span>
+              <span class="dz-hint">PNG, JPG or WebP &middot; up to 5 MB</span>
+              <span class="dz-tip">{{ icon('clipboard-check') }} Tip: press Windows + Shift + S, then Ctrl + V here</span>
+            </label>
+            <div class="file-chip" id="file-chip" hidden>
+              <img id="shot-preview" alt="Preview of the chosen screenshot">
+              <div><strong id="file-name"></strong><small id="file-size"></small></div>
+              <button type="button" class="file-remove" id="file-remove" aria-label="Remove screenshot">{{ icon('x-lg') }}</button>
+            </div>
+            <p class="field-error" id="shot-error" role="alert" hidden></p>
+          {% else %}
+            <p class="note off-note">{{ icon('info-circle') }} Screenshot reading is off right now. Type the error message instead.</p>
+          {% endif %}
+        </div>
+
+        <div class="shot-or" aria-hidden="true"><span>or</span></div>
+
+        <div class="shot-col">
+          <div class="step-label"><span class="num">2</span> Type the error message {% if ai_enabled %}<span class="optional">(optional with a screenshot)</span>{% endif %}</div>
+          <textarea id="error_text" name="error_text" rows="6" maxlength="500" placeholder="Example: DNS_PROBE_FINISHED_NO_INTERNET"></textarea>
+        </div>
+      </div>
+
+      {% if ai_enabled %}<p class="privacy">{{ icon('shield-lock') }}<span>Before uploading, cover passwords and other private information. The screenshot is sent to an AI service to read the error and is not saved on this site.</span></p>{% endif %}
+      <button type="submit" class="btn btn-primary btn-lg shot-submit" id="shot-submit">{{ icon('search') }} <span class="btn-label">Check error</span></button>
     </form>
   </div>
 </section>

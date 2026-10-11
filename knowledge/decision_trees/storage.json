@@ -40,6 +40,7 @@
   },
   "s_sense": {
    "type": "step",
+   "tutorial": "free_disk_space",
    "risk": "medium",
    "caution": "Emptying the Recycle Bin is permanent. Look through it first for files you still need.",
    "title": "Delete temporary files",
@@ -56,6 +57,7 @@
   },
   "s_big": {
    "type": "step",
+   "tutorial": "free_disk_space",
    "risk": "medium",
    "caution": "Copy photos and videos to the other place and check they open there before you delete anything.",
    "title": "Find what uses the most space",

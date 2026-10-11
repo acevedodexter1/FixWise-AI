@@ -1,18 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Troubleshooting report · FixWise AI{% endblock %}
+{% block title %}Troubleshooting report · alalAI{% endblock %}
 {% block head %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/troubleshoot.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/report.css') }}">
 {% endblock %}
 
-{% block content %}
+{% block content %}{% from "_icons.html" import icon %}
 <section class="wrap report">
-  <p class="no-print"><a href="{{ back_url }}">&larr; {{ back_label }}</a></p>
+  <p class="no-print"><a class="back-link" href="{{ back_url }}">{{ icon('arrow-left') }} {{ back_label }}</a></p>
 
   <article class="sheet">
     <header class="sheet-head">
-      <span class="sheet-brand">FixWise AI</span>
+      <span class="sheet-brand">alalAI</span>
       <h1>Troubleshooting Report</h1>
     </header>
 
@@ -41,12 +41,12 @@
         <ul>{% for c in report.outcome.causes %}<li>{{ c }}</li>{% endfor %}</ul>
       {% endif %}
       {% if report.outcome.hardware %}
-        <p class="note">For safety, FixWise AI does not provide motherboard-level or electrical repair instructions.</p>
+        <p class="note">For safety, alalAI does not provide motherboard-level or electrical repair instructions.</p>
       {% endif %}
     </div>
 
     {% if report.analysis %}
-      <h2>What FixWise AI understood{% if report.analysis.ai %} <small>(AI-generated, not verified)</small>{% endif %}</h2>
+      <h2>What alalAI understood{% if report.analysis.ai %} <small>(AI-generated, not verified)</small>{% endif %}</h2>
       {% if report.analysis.summary %}<p>{{ report.analysis.summary }}</p>{% endif %}
       {% if report.analysis.symptoms %}
         <h3>Symptoms</h3>
@@ -70,6 +70,16 @@
       </table></div>
     {% else %}
       <p>None. The request was referred before any step was tried.</p>
+    {% endif %}
+
+    {% if report.sources %}
+      <h2>Sources</h2>
+      <p class="note">Official guidance the steps above are based on. Wording in this report is simplified.</p>
+      <ul class="report-sources">
+        {% for s in report.sources %}
+          <li><a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.title }}</a> <small>{{ s.publisher }}{% if s.applies_to %} · {{ s.applies_to }}{% endif %} · last checked {{ s.last_reviewed }}</small></li>
+        {% endfor %}
+      </ul>
     {% endif %}
 
     <p class="note disclaimer">Note: {{ report.disclaimer }}</p>

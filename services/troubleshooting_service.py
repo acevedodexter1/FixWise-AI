@@ -24,6 +24,109 @@ def create_session(user_id, problem, category, node):
         return None
 
 
+def save_guest_session(user_id, ts):
+    """Persist a completed guest interview and its transcript to the signed-in user's history."""
+    try:
+        category = ts["category"]
+        history = ts["history"]
+        final_node_id = ts["node"]
+        final_node = tree.get_node(final_node_id)
+        if final_node["type"] not in ("resolved", "escalate"):
+            raise ValueError("Only completed troubleshooting sessions can be saved here")
+
+        if not history and category == "unknown":
+            node_id = final_node_id
+        elif history and history[0]["text"] == tree.TREE["pick"]["text"]:
+            node_id = "pick"
+        else:
+            node_id = tree.START_NODES[category]
+
+        transcript = []
+        for position, entry in enumerate(history, start=1):
+            node = tree.get_node(node_id)
+            if entry["text"] != (node["text"] if node["type"] == "question" else node["title"]):
+                raise ValueError("The guest interview history does not match the decision tree")
+
+            if node["type"] == "question":
+                option = next((item for item in node["options"] if item["label"] == entry["answer"]), None)
+                if option is None:
+                    raise ValueError("The guest interview contains an unrecognized answer")
+                next_node = option["next"]
+                transcript.append(("answer", position, entry, node))
+            elif node["type"] == "step":
+                if entry["answer"] == node.get("fixed_label", "It worked"):
+                    next_node = node["fixed"]
+                elif entry["answer"] in (node.get("not_fixed_label", "Still not working"), "Already tried (skipped)"):
+                    next_node = node["not_fixed"]
+                else:
+                    raise ValueError("The guest interview contains an unrecognized step result")
+                transcript.append(("step", position, entry, node))
+            else:
+                raise ValueError("The guest interview continued after a terminal result")
+            node_id = next_node
+
+        if node_id != final_node_id:
+            raise ValueError("The guest interview does not reach its saved result")
+
+        saved_category = tree.category_of(final_node_id) or category
+        row = TroubleshootingSession(
+            user_id=user_id,
+            problem_description=ts["problem"],
+            category=saved_category,
+            current_node=final_node_id,
+        )
+        if final_node["type"] == "resolved":
+            row.status = "RESOLVED"
+            row.final_result = final_node["cause"]
+            row.completed_at = datetime.now()
+        else:
+            row.status = "ESCALATED"
+            row.final_result = final_node["reason"]
+            row.completed_at = datetime.now()
+        db.session.add(row)
+        db.session.flush()
+
+        for kind, position, entry, node in transcript:
+            if kind == "answer":
+                db.session.add(TroubleshootingAnswer(
+                    session_id=row.id,
+                    position=position,
+                    question=entry["text"],
+                    answer=entry["answer"],
+                ))
+            else:
+                db.session.add(TroubleshootingStep(
+                    session_id=row.id,
+                    step_number=position,
+                    instruction=node["title"],
+                    reason=node["why"],
+                    result=entry["answer"],
+                    completed=True,
+                ))
+
+        analysis = ts.get("analysis") or {}
+        if analysis:
+            db.session.add(AIAnalysis(
+                session_id=row.id,
+                category=saved_category,
+                summary=analysis.get("summary") or "",
+                symptoms=json.dumps(analysis.get("symptoms") or []),
+                possible_causes=json.dumps(analysis.get("possible_causes") or []),
+                source=analysis.get("source") or "keywords",
+                ai_response=analysis.get("raw") or "",
+            ))
+        db.session.commit()
+        return row.id
+    except ValueError as error:
+        db.session.rollback()
+        current_app.logger.warning("Could not save completed guest session: %s", error)
+        return None
+    except Exception:
+        db.session.rollback()
+        current_app.logger.exception("Could not save completed guest session")
+        return None
+
+
 def owned_by(db_id, user):
     if not user.is_authenticated:
         return False

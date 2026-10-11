@@ -1,0 +1,17 @@
+{
+  "category": "storage",
+  "label": "Storage & Files",
+  "description": "Disk errors, inaccessible drives, low space, or file system warnings that prevent saving or opening files.",
+  "safe_focus": [
+    "Check if the drive is full or the file system is read-only",
+    "Back up data before trying any repair or format step",
+    "Do not format a drive that contains user files unless the user confirms backup and intent",
+    "Look for drive connection, cable, or removable media issues before deeper repair"
+  ],
+  "common_signs": [
+    "Disk is full",
+    "You need to format the disk",
+    "Drive is read-only",
+    "Files are missing or corrupted"
+  ]
+}

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Log in · FixWise AI{% endblock %}
+{% block title %}Log in · alalAI{% endblock %}
 {% block content %}
 <section class="auth wrap">
   <div class="auth-header">
@@ -21,6 +21,6 @@
     </div>
     {{ form.submit(class="btn btn-primary") }}
   </form>
-  <p class="hint auth-note">No account yet? <a href="{{ url_for('auth.register') }}">Create one</a></p>
+  <p class="hint auth-note">No account yet? <a href="{{ url_for('auth.register', next=request.args.get('next')) }}">Create one</a></p>
 </section>
 {% endblock %}

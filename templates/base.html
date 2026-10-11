@@ -4,21 +4,22 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f7f9fc">
-  <title>{% block title %}FixWise AI{% endblock %}</title>
+  <title>{% block title %}alalAI{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   {% block head %}{% endblock %}
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
+  {% from "_icons.html" import icon %}
   <a class="skip-link" href="#main-content">Skip to content</a>
 
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="{{ url_for('home.home') }}" aria-label="FixWise AI home">
-        <span class="brand-mark">F</span>
-        <span>FixWise<span class="brand-accent">AI</span></span>
+      <a class="brand" href="{{ url_for('home.home') }}" aria-label="alalAI home">
+        <span class="brand-mark">{{ icon('wrench-adjustable-circle-fill') }}</span>
+        <span>alal<span class="brand-accent">AI</span></span>
       </a>
 
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
@@ -28,22 +29,22 @@
       <nav id="site-nav" class="site-nav" aria-label="Primary navigation">
         {% set ep = request.endpoint or '' %}
         <div class="nav-links">
-          <a href="{{ url_for('home.home') }}"{% if ep == 'home.home' %} aria-current="page"{% endif %}>Home</a>
-          <a href="{{ url_for('ai.screenshot') }}"{% if ep == 'ai.screenshot' %} aria-current="page"{% endif %}>Check an error</a>
+          <a href="{{ url_for('home.home') }}"{% if ep == 'home.home' %} aria-current="page"{% endif %}><span class="nav-label">{{ icon('house') }} Home</span></a>
+          <a href="{{ url_for('ai.screenshot') }}"{% if ep == 'ai.screenshot' %} aria-current="page"{% endif %}><span class="nav-label">{{ icon('bug') }} Check an error</span></a>
           {% if current_user.is_authenticated %}
-            <a href="{{ url_for('history.list_sessions') }}"{% if ep in ('history.list_sessions', 'history.detail') %} aria-current="page"{% endif %}>History</a>
-            <a href="{{ url_for('devices.list_devices') }}"{% if ep in ('devices.list_devices', 'devices.add', 'devices.edit') %} aria-current="page"{% endif %}>My devices</a>
-            {% if current_user.is_admin %}<a href="{{ url_for('admin.dashboard') }}"{% if ep.startswith('admin.') %} aria-current="page"{% endif %}>Admin</a>{% endif %}
+            <a href="{{ url_for('history.list_sessions') }}"{% if ep in ('history.list_sessions', 'history.detail') %} aria-current="page"{% endif %}><span class="nav-label">{{ icon('clock-history') }} History</span></a>
+            <a href="{{ url_for('devices.list_devices') }}"{% if ep in ('devices.list_devices', 'devices.add', 'devices.edit') %} aria-current="page"{% endif %}><span class="nav-label">{{ icon('laptop') }} My devices</span></a>
+            {% if current_user.is_admin %}<a href="{{ url_for('admin.dashboard') }}"{% if ep.startswith('admin.') %} aria-current="page"{% endif %}><span class="nav-label">{{ icon('shield-lock') }} Admin</span></a>{% endif %}
           {% endif %}
         </div>
 
         <div class="nav-account">
           {% if current_user.is_authenticated %}
-            <span class="nav-user">{{ current_user.name }}</span>
-            <a class="nav-login" href="{{ url_for('auth.logout') }}">Log out</a>
+            <span class="nav-user">{{ icon('person-circle') }} {{ current_user.name }}</span>
+            <form class="inline-form" method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="nav-login">{{ icon('box-arrow-right') }} Log out</button></form>
           {% else %}
-            <a class="nav-login" href="{{ url_for('auth.login') }}">Log in</a>
-            <a class="nav-signup" href="{{ url_for('auth.register') }}">Create account</a>
+            <a class="nav-login" href="{{ url_for('auth.login') }}">{{ icon('box-arrow-in-right') }} Log in</a>
+            <a class="nav-signup" href="{{ url_for('auth.register') }}">{{ icon('person-plus') }} Create account</a>
           {% endif %}
         </div>
       </nav>
@@ -62,12 +63,51 @@
 
   <main id="main-content">{% block content %}{% endblock %}</main>
 
+  {% block footer %}
   <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <p><strong>FixWise AI</strong> · Guided troubleshooting for Windows computers.</p>
-      <p class="footer-note">It does not replace a technician or give board-level or electrical repair instructions.</p>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="{{ url_for('home.home') }}">
+            <span class="brand-mark">{{ icon('wrench-adjustable-circle-fill') }}</span>
+            <span>alal<span class="brand-accent">AI</span></span>
+          </a>
+          <p>Guided troubleshooting for Windows 10 and 11. Describe the problem, follow safe steps, and learn why they work.</p>
+        </div>
+
+        <nav class="footer-col" aria-label="Get help">
+          <h3>Get help</h3>
+          <a href="{{ url_for('home.home') }}">{{ icon('house') }} Start troubleshooting</a>
+          <a href="{{ url_for('ai.screenshot') }}">{{ icon('bug') }} Check an error</a>
+        </nav>
+
+        <nav class="footer-col" aria-label="Your account">
+          <h3>Your account</h3>
+          {% if current_user.is_authenticated %}
+            <a href="{{ url_for('history.list_sessions') }}">{{ icon('clock-history') }} History</a>
+            <a href="{{ url_for('devices.list_devices') }}">{{ icon('laptop') }} My devices</a>
+          {% else %}
+            <a href="{{ url_for('auth.login') }}">{{ icon('box-arrow-in-right') }} Log in</a>
+            <a href="{{ url_for('auth.register') }}">{{ icon('person-plus') }} Create account</a>
+          {% endif %}
+        </nav>
+
+        <div class="footer-safety" role="note">
+          {{ icon('shield-check') }}
+          <div>
+            <strong>Safety first</strong>
+            <p>alalAI gives safe, user-level steps only. It does not replace a technician or give board-level or electrical repair instructions.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; <span data-year>2026</span> alalAI</span>
+        <span>Made for students and everyday computer users</span>
+      </div>
     </div>
   </footer>
+  {% endblock %}
   <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
 </body>
 </html>

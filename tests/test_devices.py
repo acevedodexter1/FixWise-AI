@@ -50,7 +50,7 @@ def test_devices_need_a_login(client):
 
 def test_add_list_edit_and_delete(client):
     _login(client)
-    assert "not saved a device yet" in page(client, "/dashboard/devices")
+    assert "No saved devices yet" in page(client, "/dashboard/devices")
 
     html = _add(client).get_data(as_text=True)
     assert "School laptop" in html and "Acer Aspire 5" in html and "Windows 11" in html
@@ -60,7 +60,7 @@ def test_add_list_edit_and_delete(client):
     assert "Home PC" in page(client, "/dashboard/devices")
 
     client.post(f"/dashboard/devices/{device_id}/delete")
-    assert "not saved a device yet" in page(client, "/dashboard/devices")
+    assert "No saved devices yet" in page(client, "/dashboard/devices")
 
 
 def test_name_is_required_and_bad_choices_are_rejected(client):

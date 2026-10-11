@@ -31,7 +31,7 @@ def register():
             db.session.commit()
             login_user(user)
             flash(f"Welcome, {user.name}! Your account is ready.", "ok")
-            return redirect(url_for("home.home"))
+            return redirect(_safe_next(request.args.get("next")))
     return render_template("auth/register.html", form=form)
 
 
@@ -49,7 +49,7 @@ def login():
     return render_template("auth/login.html", form=form)
 
 
-@auth_bp.route("/logout")
+@auth_bp.route("/logout", methods=["POST"])  # POST + CSRF: a link/image on another site must not log users out
 def logout():
     logout_user()
     flash("You have been logged out.", "ok")

@@ -88,6 +88,7 @@
   },
   "a_service": {
    "type": "step",
+   "tutorial": "restart_audio_service",
    "risk": "medium",
    "caution": "This runs a command as administrator. Type it exactly as shown and nothing else.",
    "title": "Restart the Windows Audio service",
@@ -106,6 +107,7 @@
   },
   "a_driver": {
    "type": "step",
+   "tutorial": "driver_reinstall",
    "risk": "medium",
    "caution": "Only uninstall the device named in this step and leave 'Delete the driver' unticked. Windows installs it again when you restart.",
    "title": "Reinstall the audio driver",

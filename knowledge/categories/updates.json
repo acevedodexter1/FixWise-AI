@@ -1,0 +1,17 @@
+{
+  "category": "updates",
+  "label": "Windows update & install",
+  "description": "Windows update fails, installation is stuck, or the system behaves differently right after an upgrade or patch.",
+  "safe_focus": [
+    "Check whether an update is still running or failed in Windows Update",
+    "Look for low disk space before retrying updates",
+    "Use the built-in Windows Update troubleshooter before any deeper repair",
+    "Stop if the system is stuck in a recovery loop or the user is trying to change firmware or BIOS settings"
+  ],
+  "common_signs": [
+    "Update failed",
+    "Stuck on installing updates",
+    "System changed after a recent upgrade",
+    "Blue screen after update"
+  ]
+}

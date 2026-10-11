@@ -1,0 +1,17 @@
+{
+  "category": "camera",
+  "label": "Camera & Webcam",
+  "description": "Camera is missing, blocked, not showing a preview, or fails only in specific apps.",
+  "safe_focus": [
+    "Check app permissions and camera privacy settings",
+    "Try the built-in Windows Camera app to compare app-specific vs system-wide behavior",
+    "Restart the camera driver in Device Manager without deleting it unless needed",
+    "Stop if the camera hardware is physically damaged or the laptop case needs opening"
+  ],
+  "common_signs": [
+    "Camera not detected",
+    "Black screen in video calls",
+    "Camera works in one app but not another",
+    "Permission denied"
+  ]
+}

@@ -1,14 +1,14 @@
 {% extends "base.html" %}
-{% block title %}Teach me · FixWise AI{% endblock %}
+{% block title %}Teach me · alalAI{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/troubleshoot.css') }}">{% endblock %}
-{% block content %}
+{% block content %}{% from "_icons.html" import icon %}
 <section class="ts wrap">
   <div class="ts-top">
     <div>
       <h1>Teach me what happened</h1>
       <span class="cat">{{ category_label }} · {{ 'Technical' if level == 'technical' else 'Beginner' }} level</span>
     </div>
-    <a href="{{ url_for('troubleshoot.interview') }}">&larr; Back to result</a>
+    <a class="back-link" href="{{ url_for('troubleshoot.interview') }}">{{ icon('arrow-left') }} Back to result</a>
   </div>
 
   <div class="level-switch">

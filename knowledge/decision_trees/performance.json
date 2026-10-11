@@ -77,6 +77,7 @@
   },
   "p_space": {
    "type": "step",
+   "tutorial": "free_disk_space",
    "risk": "medium",
    "caution": "Removed temporary files cannot be restored. Leave Downloads unticked unless you have checked it.",
    "title": "Free up disk space",

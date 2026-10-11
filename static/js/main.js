@@ -65,6 +65,39 @@ document.addEventListener("DOMContentLoaded", function () {
     window.addEventListener("scroll", onScroll, { passive: true });
   }
 
+  // ---- Auto-scroll long chat-style conversations to the newest answer ----
+  document.querySelectorAll('.conversation-card').forEach(function (card) {
+    const scrollToBottom = function () {
+      card.scrollTop = card.scrollHeight;
+    };
+    requestAnimationFrame(scrollToBottom);
+
+    const observer = new MutationObserver(function () {
+      requestAnimationFrame(scrollToBottom);
+    });
+    observer.observe(card, { childList: true, subtree: true });
+  });
+
+  // ---- Footer year ----
+  document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
+
+  // ---- Chat page: the thread scrolls inside its own box and lands on the newest message ----
+  const thread = document.getElementById("chat-thread");
+  if (thread) {
+    const showNewest = function () {
+      const latest = document.getElementById("latest-msg");
+      if (!latest) { thread.scrollTop = thread.scrollHeight; return; }
+      // short message: sit at the bottom, next to the buttons. Long step: start reading from its top.
+      thread.style.scrollBehavior = "auto";
+      if (latest.offsetHeight < thread.clientHeight - 24) thread.scrollTop = thread.scrollHeight;
+      else thread.scrollTop = latest.offsetTop - thread.offsetTop - 8;
+      thread.style.scrollBehavior = "";
+    };
+    showNewest();
+    window.addEventListener("resize", showNewest);
+    window.addEventListener("pageshow", showNewest);
+  }
+
   // ---- Admin tabs: on a phone, scroll the current tab into view ----
   const currentTab = document.querySelector('.admin-nav [aria-current="page"]');
   if (currentTab) {

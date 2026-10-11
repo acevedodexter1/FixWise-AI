@@ -16,7 +16,7 @@ from reportlab.lib.units import mm
 from reportlab.platypus import HRFlowable, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from services import decision_tree_service as tree
-from services import device_service, safety_service
+from services import device_service, safety_service, source_service
 
 TITLE = "FixWise AI Troubleshooting Report"
 MAX_PROBLEM = 1500  # characters of the user's description shown in the report
@@ -92,6 +92,30 @@ def _device_info(device):
     return {"summary": device_service.summary(device), "notes": (device.get("notes") or "").strip()}
 
 
+def _step_sources():
+    """{step title: [source ids]} for every guided step that cites a source.
+
+    A history entry only stores the step's title, so a title shared by several steps is used only
+    when they all cite the same sources (never guess which one the user saw).
+    """
+    seen = {}
+    for node in tree.TREE.values():
+        if node.get("type") == "step":
+            seen.setdefault(node["title"], set()).add(tuple(node.get("sources", ())))
+    return {title: list(next(iter(ids))) for title, ids in seen.items() if len(ids) == 1 and ids != {()}}
+
+
+def _sources_for(history):
+    """The cited sources behind the steps the user actually went through, each listed once."""
+    by_title = _step_sources()
+    ordered = []
+    for item in history:
+        for source_id in by_title.get(item["text"], ()):
+            if source_id not in ordered:
+                ordered.append(source_id)
+    return [s for s in (source_service.link(i) for i in ordered) if s]
+
+
 def build_report(problem, category, node, history, status=None, analysis=None,
                  reference=None, started=None, now=None, device=None):
     """Collect everything the report needs.
@@ -120,6 +144,7 @@ def build_report(problem, category, node, history, status=None, analysis=None,
             for number, item in enumerate(history, start=1)
         ],
         "outcome": _outcome(status, node),
+        "sources": _sources_for(history),
         "disclaimer": safety_service.WARNING,
     }
 
@@ -165,6 +190,11 @@ def as_text(report):
         lines += [f"{s['number']}. {s['text']} -> {s['answer']}" for s in report["steps"]]
     else:
         lines.append("None. The request was referred before any step was tried.")
+    if report["sources"]:
+        lines += ["", "SOURCES (official guidance the steps above are based on)"]
+        for s in report["sources"]:
+            detail = ", ".join(part for part in (s["publisher"], s["applies_to"], "last checked " + s["last_reviewed"]) if part)
+            lines += [f"- {s['title']} ({detail})", f"  {s['url']}"]
     lines += ["", f"NOTE: {report['disclaimer']}"]
     return "\n".join(lines)
 
@@ -329,6 +359,18 @@ def build_pdf(report):
         story.append(_steps_table(report["steps"]))
     else:
         story.append(_para("None. The request was referred before any step was tried."))
+
+    if report["sources"]:
+        story.append(_para("Sources", _HEADING))
+        story.append(_para("Official guidance the steps above are based on. Wording in this report is simplified.", _SMALL))
+        for s in report["sources"]:
+            detail = ", ".join(part for part in (s["publisher"], s["applies_to"], "last checked " + s["last_reviewed"]) if part)
+            url = escape(_plain(s["url"]), {'"': "&quot;"})
+            story += [
+                Spacer(1, 4),
+                Paragraph(f'<a href="{url}" color="#2457f5">{escape(_plain(s["title"]))}</a>', _BODY),
+                _para(detail + " | " + s["url"], _SMALL),
+            ]
 
     story += [Spacer(1, 12), _para("Note: " + report["disclaimer"], _SMALL)]
 

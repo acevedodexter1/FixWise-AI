@@ -1,0 +1,17 @@
+{
+  "category": "boot",
+  "label": "Startup & Boot",
+  "description": "Computer fails to start, loops during startup, hangs before login, or shows recovery options.",
+  "safe_focus": [
+    "Check battery, charger, and basic power state",
+    "Confirm the device is not stuck in recovery mode",
+    "Use startup repair and safe boot options without changing BIOS or firmware settings",
+    "Stop if there are signs of hardware damage, overheating, or battery swelling"
+  ],
+  "common_signs": [
+    "Windows not starting",
+    "Boot loop",
+    "Black screen after power on",
+    "Automatic repair menu"
+  ]
+}

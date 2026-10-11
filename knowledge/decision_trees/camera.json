@@ -1,0 +1,105 @@
+{
+ "category": "camera",
+ "label": "Camera & webcam",
+ "prefix": "ca_",
+ "order": 8,
+ "pick_label": "The camera or webcam is not working",
+ "keywords": [
+  "camera",
+  "webcam",
+  "video call",
+  "front camera",
+  "rear camera",
+  "facetime",
+  "zoom",
+  "teams"
+ ],
+ "start": "ca_start",
+ "nodes": {
+  "ca_start": {
+   "type": "question",
+   "text": "Does the camera work in one app but not another, or does it fail everywhere?",
+   "why": "If one app fails but another works, the app permissions or settings are the issue. If all apps fail, Windows and the device driver are more likely.",
+   "options": [
+    {
+     "label": "It fails in one app only",
+     "next": "ca_app"
+    },
+    {
+     "label": "It fails in all apps",
+     "next": "ca_privacy"
+    }
+   ]
+  },
+  "ca_app": {
+   "type": "question",
+   "text": "Does the camera work in the built-in Windows Camera app?",
+   "why": "The Windows Camera app is a clean check: if it works there, the problem is app-specific.",
+   "options": [
+    {
+     "label": "Yes, it works there",
+     "next": "ca_reset_app"
+    },
+    {
+     "label": "No, it fails there too",
+     "next": "ca_privacy"
+    }
+   ]
+  },
+  "ca_privacy": {
+   "type": "step",
+   "title": "Check camera permissions",
+   "do": "Open Settings > Privacy & security > Camera. Make sure camera access is on and the app you are using is allowed to use the camera.",
+   "why": "Windows can block camera access even when the camera itself works.",
+   "expect": "You should see the app listed as allowed and the camera should appear in the app again.",
+   "fixed": "ca_done_privacy",
+   "not_fixed": "ca_driver"
+  },
+  "ca_done_privacy": {
+   "type": "resolved",
+   "cause": "The app was blocked from using the camera by Windows privacy settings.",
+   "learn": "Many camera problems are not hardware problems at all. Windows privacy controls can silently block a camera from every app except a few allowed ones."
+  },
+  "ca_reset_app": {
+   "type": "step",
+   "title": "Close and reopen the app or reset its permissions",
+   "do": "Close the app completely, reopen it, and if needed remove the app's permission in Settings > Privacy & security > Camera, then allow it again.",
+   "why": "A stuck app can keep an old camera handle or permission state even after the camera is working elsewhere.",
+   "expect": "The app should ask for camera permission again or start normally.",
+   "fixed": "ca_done_app",
+   "not_fixed": "ca_driver"
+  },
+  "ca_done_app": {
+   "type": "resolved",
+   "cause": "The app itself had a stale camera permission or stuck state.",
+   "learn": "Applications often keep a camera session open. Resetting the permission or restarting the app clears a stale session without touching hardware."
+  },
+  "ca_driver": {
+   "type": "step",
+   "tutorial": "driver_reinstall",
+   "risk": "medium",
+   "caution": "Only restart the camera device from Device Manager, and leave any driver deletion option unticked unless you are sure the camera is the problem.",
+   "title": "Restart the camera driver",
+   "do": "Right-click Start and open Device Manager. Expand Imaging devices or Cameras. Right-click the camera and choose Disable device, wait 10 seconds, then choose Enable device.",
+   "why": "This refreshes the driver state and can clear a stuck or misdetected camera.",
+   "expect": "The camera should reappear in apps and the preview may start again.",
+   "fixed": "ca_done_driver",
+   "not_fixed": "ca_pro_camera"
+  },
+  "ca_done_driver": {
+   "type": "resolved",
+   "cause": "A temporary camera driver or connection state problem.",
+   "learn": "Cameras can get stuck in a bad state after Windows updates or when another app uses them. Restarting the device in Device Manager refreshes the link without changing hardware."
+  },
+  "ca_pro_camera": {
+   "type": "escalate",
+   "hardware": true,
+   "reason": "The safe software checks are done. The camera itself or the laptop's camera hardware may need inspection and replacement by a technician.",
+   "causes": [
+    "Camera hardware fault",
+    "Faulty cable or internal connection",
+    "Driver or firmware problem that needs deeper testing"
+   ]
+  }
+ }
+}

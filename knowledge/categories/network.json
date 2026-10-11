@@ -1,0 +1,17 @@
+{
+  "category": "network",
+  "label": "Internet & Wi‑Fi",
+  "description": "Problems connecting to a Wi‑Fi network, getting no internet, or seeing DNS or timeout errors.",
+  "safe_focus": [
+    "Check whether the device is connected to the correct network",
+    "Confirm the Wi‑Fi is enabled and airplane mode is off",
+    "Test the browser with a known-good site or check another device on the same network",
+    "Restart the modem or router only if the user has permission and is comfortable doing so"
+  ],
+  "common_signs": [
+    "No internet connection",
+    "DNS could not be found",
+    "Connection timed out",
+    "Limited connectivity"
+  ]
+}

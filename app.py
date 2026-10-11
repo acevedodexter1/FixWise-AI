@@ -1,3 +1,5 @@
+import os
+
 from flask import Flask
 from flask_wtf.csrf import CSRFError
 from werkzeug.exceptions import RequestEntityTooLarge
@@ -58,4 +60,6 @@ def create_app():
 app = create_app()
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    # Debug (and the reloader/debugger) is off unless FLASK_DEBUG=1. Binds to localhost unless HOST is set.
+    # For real deployment use a production server (e.g. gunicorn/waitress), not app.run().
+    app.run(host=os.getenv("HOST", "127.0.0.1"), port=int(os.getenv("PORT", "5000")), debug=Config.DEBUG)
