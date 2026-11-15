@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ tr('Choose your guidance level') }} · alalAI{% endblock %}
+{% block theme_color %}#f7f9fc{% endblock %}
+{% block body_class %}page-onboarding{% endblock %}
+{% block content %}
+{% from "_icons.html" import icon %}
+<section class="welcome welcome-page wrap" aria-labelledby="welcome-title">
+  <div class="welcome-intro">
+    <span class="welcome-mark">{{ icon('wrench-adjustable-circle-fill') }}</span>
+    <div class="eyebrow">{{ tr('Welcome to alalAI') }}</div>
+    <h1 id="welcome-title">{% if changing %}{{ tr('Choose your guidance level') }}{% else %}{{ tr('Computer help, made simple') }}{% endif %}</h1>
+    <p class="lead">{{ tr('Describe the issue and follow safe, guided steps at your own pace. Choose the explanation style that works for you.') }}</p>
+    <div class="welcome-benefits" aria-label="{{ tr('How alalAI helps') }}">
+      <div class="welcome-benefit">
+        <span class="welcome-benefit-icon">{{ icon('chat-left-text') }}</span>
+        <span><strong>{{ tr('Describe the problem') }}</strong><small>{{ tr('Start with what you noticed.') }}</small></span>
+      </div>
+      <div class="welcome-benefit">
+        <span class="welcome-benefit-icon">{{ icon('list-check') }}</span>
+        <span><strong>{{ tr('Follow clear steps') }}</strong><small>{{ tr('Get guided help at your pace.') }}</small></span>
+      </div>
+      <div class="welcome-benefit">
+        <span class="welcome-benefit-icon">{{ icon('shield-check') }}</span>
+        <span><strong>{{ tr('Stay safe') }}</strong><small>{{ tr('Risky repairs are referred to a professional.') }}</small></span>
+      </div>
+    </div>
+    <p class="welcome-trust">{{ icon('check-circle-fill') }} {{ tr('No account is needed to get started.') }}</p>
+    <a class="welcome-photo-credit" href="https://www.pexels.com/photo/computer-set-up-on-a-workspace-450035/" target="_blank" rel="noopener noreferrer">{{ tr('Photo by Mateusz Dach on Pexels') }}</a>
+  </div>
+
+  <div class="welcome-card">
+    <div class="welcome-card-heading">
+      <div class="step-dots" aria-hidden="true"><span class="is-current"></span><span></span></div>
+      <div class="eyebrow">{{ tr('Step 1 of 2') }} · {{ tr('Personalize your help') }}</div>
+      <h2>{{ tr('Choose your guidance level') }}</h2>
+      <p>{{ tr('Choose how much technical detail you prefer. You can change this any time.') }}</p>
+    </div>
+
+    <form class="experience-form" method="post" action="{{ url_for('home.experience') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if changing %}<input type="hidden" name="changing" value="1">{% endif %}
+      <fieldset class="experience-grid">
+        <legend class="sr-only">{{ tr('Choose your technical experience level') }}</legend>
+        {% set levels = [
+          ('non_tech', 'Keep it simple', 'Non-technical', 'Everyday language, clear steps, and no assumed computer knowledge.', 'chat-left-text'),
+          ('beginner', 'Guide me through', 'Beginner / some knowledge', 'Plain explanations with helpful context as you go.', 'mortarboard'),
+          ('professional', 'Show the details', 'Professional technician', 'More technical context, terminology, and expanded explanations.', 'terminal')
+        ] %}
+        {% for value, title, label, description, glyph in levels %}
+        <label class="experience-option">
+          <input type="radio" name="experience_level" value="{{ value }}"{% if selected_level == value %} checked{% endif %} required>
+          <span class="experience-option-card">
+            <span class="experience-icon">{{ icon(glyph) }}</span>
+            <span class="experience-copy"><strong>{{ tr(title) }}</strong><span class="experience-label">{{ tr(label) }}</span><small>{{ tr(description) }}</small></span>
+            <span class="experience-check" aria-hidden="true">{{ icon('check-circle-fill') }}</span>
+          </span>
+        </label>
+        {% endfor %}
+      </fieldset>
+      <div class="welcome-actions">
+        <button class="btn btn-primary btn-lg" type="submit">{{ tr('Continue') }} {{ icon('arrow-right') }}</button>
+        {% if changing %}<a class="link-btn" href="{{ url_for('home.home') }}">{{ tr('Cancel') }}</a>{% endif %}
+      </div>
+      <p class="welcome-note">{{ tr('Your choices are kept for this browsing session.') }}</p>
+    </form>
+  </div>
+</section>
+{% if not changing and testimonials %}
+<section class="welcome wrap testimonials" aria-labelledby="reviews-title">
+  <h2 id="reviews-title">{{ tr('What users say') }}</h2>
+  <div class="testimonial-grid">
+    {% for review in testimonials %}
+    <article class="testimonial-card">
+      <p class="testimonial-stars" aria-label="{{ review.rating }} out of 5 stars">{% for _ in range(review.rating) %}★{% endfor %}{% for _ in range(5 - review.rating) %}☆{% endfor %}</p>
+      {% if review.comment %}<blockquote>{{ review.comment }}</blockquote>{% else %}<p class="hint">{{ tr('A user rated their resolved troubleshooting experience.') }}</p>{% endif %}
+      <small>alalAI user · {{ review.created_at.strftime('%B %Y') }}</small>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

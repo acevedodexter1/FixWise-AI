@@ -9,7 +9,7 @@ from services import decision_tree_service as tree
 
 
 CATEGORIES = ["display", "network", "audio", "performance", "usb", "printer",
-              "input", "bluetooth", "battery", "storage"]
+              "input", "bluetooth", "battery", "storage", "overheating", "malware_popups"]
 
 
 def _category(**overrides):
@@ -115,11 +115,26 @@ def test_unknown_problem_offers_every_category(client):
         assert option["label"].replace("'", "&#39;") in html or option["label"] in html
 
 
-def test_invalid_choice_does_not_move(client):
+@pytest.mark.parametrize("choice", ["-1", "99", "not-a-number"])
+def test_invalid_choice_does_not_move(client, choice):
     start(client, "there is no sound from my speakers")
     before = page(client)
-    client.post("/troubleshoot/answer", data={"choice": "99"})
+    client.post("/troubleshoot/answer", data={"choice": choice})
     assert page(client) == before
+
+
+def test_problem_over_1000_characters_is_rejected_before_ai_or_save(client, monkeypatch):
+    def unexpected_ai_call(*args, **kwargs):
+        raise AssertionError("AI must not run for an invalid problem")
+
+    monkeypatch.setattr("routes.troubleshoot.ai_service.analyze_problem", unexpected_ai_call)
+    response = client.post("/troubleshoot", data={"problem": "x" * 1001}, follow_redirects=True)
+
+    assert "1000 characters or fewer" in response.get_data(as_text=True)
+    with client.session_transaction() as browser_session:
+        assert "ts" not in browser_session
+    with client.application.app_context():
+        assert TroubleshootingSession.query.count() == 0
 
 
 def test_post_without_csrf_token_is_rejected(client):

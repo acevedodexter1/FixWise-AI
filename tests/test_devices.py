@@ -5,7 +5,7 @@ import pytest
 from conftest import page, start
 from extensions import db
 from models import Device, SessionDevice, TroubleshootingSession, User
-from services import device_service, report_service
+from services import device_service, report_service, troubleshooting_service
 from services import decision_tree_service as tree
 
 
@@ -81,7 +81,7 @@ def test_other_peoples_devices_are_not_reachable(client):
     _login(client, "owner@example.com")
     _add(client)
     device_id = _device_id(client)
-    client.get("/logout")
+    client.post("/logout")
     _login(client, "other@example.com")
     assert client.get(f"/dashboard/devices/{device_id}/edit").status_code == 404
     assert client.post(f"/dashboard/devices/{device_id}/edit", data=_device_form(name="Hacked")).status_code == 404
@@ -119,6 +119,10 @@ def test_device_name_cannot_break_out_of_the_delete_prompt(client):
 # ---------- choosing a device for a troubleshooting session ----------
 
 def test_home_offers_the_picker_only_to_signed_in_users_with_devices(client):
+    with client.session_transaction() as browser_session:
+        browser_session["experience_level"] = "beginner"
+        browser_session["language"] = "en"
+        browser_session["onboarding_complete"] = True
     assert "Which device is this about" not in page(client, "/")
     _login(client)
     assert "Add a device" in page(client, "/")
@@ -141,7 +145,7 @@ def test_someone_elses_device_id_is_ignored(client):
     _login(client, "owner@example.com")
     _add(client)
     device_id = _device_id(client)
-    client.get("/logout")
+    client.post("/logout")
     _login(client, "other@example.com")
     client.post("/troubleshoot", data={"problem": "my wifi has no internet", "device_id": str(device_id)})
     with client.application.app_context():
@@ -153,6 +157,51 @@ def test_guests_cannot_attach_a_device(client):
     client.post("/troubleshoot", data={"problem": "my wifi has no internet", "device_id": "1"})
     with client.application.app_context():
         assert SessionDevice.query.count() == 0
+
+
+def test_custom_pc_brand_is_saved_to_session_snapshot_without_creating_a_device(client):
+    _login(client)
+    client.post("/troubleshoot", data={
+        "intake_version": "pc-v1", "device_kind": "laptop", "device_brand": "Acer",
+        "problem": "my laptop has no sound",
+    })
+
+    with client.application.app_context():
+        snapshot_row = SessionDevice.query.one()
+        snapshot = json.loads(snapshot_row.snapshot)
+        assert snapshot_row.device_id is None
+        assert snapshot["type"] == "Laptop"
+        assert snapshot["brand"] == "Acer"
+        assert Device.query.count() == 0
+
+
+def test_guest_pc_brand_is_preserved_when_completed_session_is_saved(client):
+    user_id = _make_user(client)
+    client.post("/troubleshoot", data={
+        "intake_version": "pc-v1", "device_kind": "desktop", "device_brand": "ASUS",
+        "problem": "my printer will not print",
+    })
+    for _ in range(20):
+        with client.session_transaction() as browser_session:
+            node_id = browser_session["ts"]["node"]
+        node = tree.TREE[node_id]
+        if node["type"] in ("resolved", "escalate"):
+            break
+        choice = "0" if node["type"] == "question" else "fixed"
+        client.post("/troubleshoot/answer", data={"choice": choice})
+    else:
+        raise AssertionError("the printer troubleshooting interview did not finish")
+
+    with client.session_transaction() as browser_session:
+        guest_ts = browser_session["ts"]
+    with client.application.app_context():
+        saved_id = troubleshooting_service.save_guest_session(user_id, guest_ts)
+
+    assert saved_id is not None
+    with client.application.app_context():
+        snapshot = device_service.snapshot_for(saved_id)
+        assert snapshot["type"] == "Desktop PC"
+        assert snapshot["brand"] == "ASUS"
 
 
 @pytest.mark.parametrize("bad", ["abc", "-1", "1; DROP TABLE devices", "", "99999"])

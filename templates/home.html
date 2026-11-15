@@ -1,58 +1,70 @@
 {% extends "base.html" %}
 {% block title %}alalAI · Guided troubleshooting{% endblock %}
+{% block body_class %}page-home{% endblock %}
 {% block content %}
 {% from "_icons.html" import icon %}
-<section class="start wrap">
+<section class="start home-page wrap">
   <header class="start-head">
-    <h1>Something not working?</h1>
-    <p class="lead">Choose your device, tell us what is wrong, and get safe steps one at a time.</p>
+    <p class="home-kicker">{{ icon('shield-check') }} {{ tr('Guided computer help, one step at a time') }}</p>
+    <h1>{{ tr('Something not working?') }}</h1>
+    <p class="lead">{{ tr('Choose your device, tell us what is wrong, and get safe steps one at a time.') }}</p>
   </header>
 
   <form class="ask" action="{{ url_for('troubleshoot.start') }}" method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
+    <input type="hidden" name="intake_version" value="pc-v1">
+
     <fieldset class="ask-block">
-      <legend class="ask-label"><span class="num">1</span> What device is it?</legend>
+        <legend class="ask-label"><span class="num" aria-hidden="true">1</span> {{ tr('What device are you troubleshooting?') }}</legend>
       <div class="device-grid">
         <label class="device">
-          <input type="radio" name="device_kind" value="laptop">
-          <span class="device-card">{{ icon('laptop') }}<strong>Laptop</strong><small>Windows 10 / 11</small></span>
+          <input type="radio" name="device_kind" value="laptop" required>
+          <span class="device-card">{{ icon('laptop') }}<strong>{{ tr('Laptop PC') }}</strong><small>Windows 10 / 11</small></span>
         </label>
         <label class="device">
-          <input type="radio" name="device_kind" value="desktop">
-          <span class="device-card">{{ icon('pc-display') }}<strong>Desktop PC</strong><small>Windows 10 / 11</small></span>
+          <input type="radio" name="device_kind" value="desktop" required>
+          <span class="device-card">{{ icon('pc-display') }}<strong>{{ tr('Desktop PC') }}</strong><small>Windows 10 / 11</small></span>
         </label>
         <div class="device is-soon" aria-disabled="true">
-          <span class="device-card">{{ icon('phone') }}<strong>Phone / tablet</strong><small class="soon">Coming soon</small></span>
+          <span class="device-card">{{ icon('phone') }}<strong>{{ tr('Mobile phone') }}</strong><small class="soon">{{ tr('Coming soon') }}</small></span>
         </div>
         <div class="device is-soon" aria-disabled="true">
-          <span class="device-card">{{ icon('router') }}<strong>Router / Wi-Fi</strong><small class="soon">Coming soon</small></span>
+          <span class="device-card">{{ icon('router') }}<strong>{{ tr('Router / Wi-Fi') }}</strong><small class="soon">{{ tr('Coming soon') }}</small></span>
         </div>
       </div>
     </fieldset>
 
+    <div class="ask-block field device-brand-field">
+      <label for="device_brand" class="ask-label"><span class="num" aria-hidden="true">2</span> {{ tr('What is the brand?') }} <span class="optional">{{ tr('(optional)') }}</span></label>
+      <input id="device_brand" name="device_brand" type="text" maxlength="60" autocomplete="off" placeholder="{{ tr('For example: Acer, ASUS, Dell, HP, Lenovo') }}">
+      <p class="hint">{{ tr('If you do not know the brand, you can leave this blank.') }}</p>
+    </div>
+
     <div class="ask-block">
-      <label for="problem" class="ask-label"><span class="num">2</span> What is going wrong?</label>
-      <div class="quick" role="group" aria-label="Common problems. Tap one to fill in the box.">
-        <button type="button" data-text="My Wi-Fi is connected but websites will not open.">{{ icon('wifi') }} Wi-Fi / internet</button>
-        <button type="button" data-text="My computer is very slow and keeps freezing.">{{ icon('speedometer2') }} Slow or freezing</button>
-        <button type="button" data-text="There is no sound from my speakers or headphones.">{{ icon('volume-mute') }} No sound</button>
-        <button type="button" data-text="My screen is black or shows nothing.">{{ icon('display') }} Black screen</button>
-        <button type="button" data-text="My computer shows a blue screen or will not start.">{{ icon('exclamation-octagon') }} Blue screen / won’t start</button>
-        <button type="button" data-text="My laptop is plugged in but not charging." data-only="laptop">{{ icon('battery-charging') }} Not charging</button>
-        <button type="button" data-text="My keyboard or mouse is not responding.">{{ icon('keyboard') }} Keyboard / mouse</button>
-        <button type="button" data-text="My USB drive is not detected.">{{ icon('usb-drive') }} USB device</button>
-        <button type="button" data-text="My printer will not print.">{{ icon('printer') }} Printer</button>
+      <label for="problem" class="ask-label"><span class="num" aria-hidden="true">3</span> {{ tr('What is going wrong?') }}</label>
+      <div class="quick" role="group" aria-label="{{ tr('Common problems. Select one to fill in the box.') }}">
+        <button type="button" data-text="{{ tr('My Wi-Fi is connected but websites will not open.') }}">{{ icon('wifi') }} {{ tr('Wi-Fi / internet') }}</button>
+        <button type="button" data-text="{{ tr('My computer is very slow and keeps freezing.') }}">{{ icon('speedometer2') }} {{ tr('Slow or freezing') }}</button>
+        <button type="button" data-text="{{ tr('There is no sound from my speakers or headphones.') }}">{{ icon('volume-mute') }} {{ tr('No sound') }}</button>
+        <button type="button" data-text="{{ tr('My screen is black or shows nothing.') }}">{{ icon('display') }} {{ tr('Black screen') }}</button>
+        <button type="button" data-text="{{ tr('My computer shows a blue screen or will not start.') }}">{{ icon('exclamation-octagon') }} {{ tr('Blue screen / will not start') }}</button>
+        <button type="button" data-text="{{ tr('My laptop is plugged in but not charging.') }}" data-only="laptop">{{ icon('battery-charging') }} {{ tr('Not charging') }}</button>
+        <button type="button" data-text="{{ tr('My keyboard or mouse is not responding.') }}">{{ icon('keyboard') }} {{ tr('Keyboard / mouse') }}</button>
+        <button type="button" data-text="{{ tr('My USB drive is not detected.') }}">{{ icon('usb-drive') }} {{ tr('USB device') }}</button>
+        <button type="button" data-text="{{ tr('My printer will not print.') }}">{{ icon('printer') }} {{ tr('Printer') }}</button>
       </div>
-      <textarea id="problem" name="problem" rows="4" required maxlength="1000" placeholder="Or describe it in your own words. English, Tagalog or Bisaya is fine."></textarea>
+      <textarea id="problem" name="problem" rows="4" required maxlength="1000" placeholder="{{ tr('Or describe it in your own words. English, Tagalog or Bisaya is fine.') }}"></textarea>
     </div>
 
     {% include "_device_select.html" %}
 
-    <button type="submit" class="btn btn-primary btn-lg ask-submit">Start troubleshooting {{ icon('arrow-right') }}</button>
-    <p class="ask-foot">No account needed. Have an error message? <a href="{{ url_for('ai.screenshot') }}">Check an error screenshot</a></p>
+    <div class="ask-actions">
+      <button type="submit" class="btn btn-primary btn-lg ask-submit">{{ tr('Start troubleshooting') }} {{ icon('arrow-right') }}</button>
+      <p class="ask-foot">{{ tr('No account needed. Have an error message?') }} <a href="{{ url_for('ai.screenshot') }}">{{ tr('Check an error screenshot') }}</a></p>
+    </div>
   </form>
 
-  <p class="start-note">{{ icon('shield-exclamation') }}<span><strong>Safety first.</strong> alalAI does not guide dangerous electrical work or opening hardware. If something smells burnt or looks swollen, unplug it and see a technician.</span></p>
+  <p class="start-note">{{ icon('shield-exclamation') }}<span><strong>{{ tr('Safety first.') }}</strong> {{ tr('alalAI does not guide dangerous electrical work or opening hardware. If something smells burnt or looks swollen, unplug it and see a technician.') }}</span></p>
 </section>
 {% endblock %}

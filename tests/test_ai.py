@@ -4,7 +4,7 @@ import json
 import pytest
 
 from conftest import start
-from services import ai_service, safety_service, symptom_service
+from services import ai_service, decision_tree_service as tree, safety_service, symptom_service
 
 CATEGORIES = {"battery": "Battery and charging", "network": "Internet and network", "unknown": "Not sure yet"}
 
@@ -146,6 +146,33 @@ def test_analyze_problem_falls_back_to_keywords_when_the_ai_fails(ai_on, monkeyp
 def test_the_prompt_lists_the_device_types_and_asks_for_confidence():
     prompt = ai_service._build_prompt(CATEGORIES)
     assert '"mobile"' in prompt and "category_confidence" in prompt and "device_confidence" in prompt
+
+
+def test_classification_prompt_automatically_lists_new_tree_categories():
+    categories = {key: label for key, label in tree.CATEGORY_LABELS.items() if key != "unknown"}
+    prompt = ai_service._build_prompt(categories)
+    assert '"overheating": Overheating & fan noise' in prompt
+    assert '"malware_popups": Scam pop-ups & malware' in prompt
+
+
+@pytest.mark.parametrize("model_category, confidence", [
+    ("performance", 0.95),  # broad model label with a heat-related summary
+    ("performance", 0.2),   # low confidence must not erase the clear user keyword
+    ("unknown", None),
+])
+def test_original_overheating_input_routes_to_overheating_in_ai_mode(
+        client, monkeypatch, model_category, confidence):
+    monkeypatch.setitem(client.application.config, "AI_API_KEY", "mock-key")
+    monkeypatch.setattr(ai_service, "_call_model", lambda *args, **kwargs: json.dumps({
+        "category": model_category,
+        "category_confidence": confidence,
+        "problem_summary": "The laptop gets hot and the fan is loud.",
+    }))
+
+    start(client, "Mabilis na uminit yung laptop ko")
+
+    with client.session_transaction() as browser_session:
+        assert browser_session["ts"]["category"] == "overheating"
 
 
 # --- end to end, AI off -----------------------------------------------------------------------

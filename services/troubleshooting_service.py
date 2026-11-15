@@ -8,6 +8,8 @@ from extensions import db
 from models import AIAnalysis, TroubleshootingAnswer, TroubleshootingSession, TroubleshootingStep
 from services import decision_tree_service as tree
 from services import safety_service
+from services import retrieval_service
+from services import device_service
 
 
 def create_session(user_id, problem, category, node):
@@ -116,6 +118,8 @@ def save_guest_session(user_id, ts):
                 ai_response=analysis.get("raw") or "",
             ))
         db.session.commit()
+        if ts.get("device_info"):
+            device_service.attach_snapshot(row.id, ts["device_info"])
         return row.id
     except ValueError as error:
         db.session.rollback()
@@ -184,6 +188,7 @@ def to_ts(row):
         "history": [{"text": i["text"], "answer": i["answer"]} for i in row.timeline()],
         "db_id": row.id,
         "analysis": load_analysis(row.id),
+        "device_info": device_service.snapshot_for(row.id),
     }
 
 
@@ -201,12 +206,22 @@ def load_analysis(db_id):
         causes = json.loads(row.possible_causes or "[]")
     except ValueError:
         symptoms, causes = [], []
+    evidence_ids = []
+    raw = row.ai_response or ""
+    start = raw.find("{")
+    if start >= 0:
+        try:
+            saved_payload, _ = json.JSONDecoder().raw_decode(raw[start:])
+            evidence_ids = saved_payload.get("evidence_ids", []) if isinstance(saved_payload, dict) else []
+        except (TypeError, ValueError):
+            evidence_ids = []
     return {
         "summary": row.summary or "",
         "symptoms": symptoms,
         "possible_causes": causes,
         "warning": safety_service.WARNING,
         "source": row.source,
+        "evidence_sources": retrieval_service.cited_sources(evidence_ids),
     }
 
 

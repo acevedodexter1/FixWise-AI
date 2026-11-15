@@ -50,3 +50,12 @@ class Config:
     AI_MODEL = os.getenv("AI_MODEL", "")
     # Reading screenshots needs a model that accepts images. Leave empty to reuse AI_MODEL.
     AI_VISION_MODEL = os.getenv("AI_VISION_MODEL", "")
+
+    # Optional SMTP delivery for time-limited password reset links.
+    SMTP_HOST = os.getenv("SMTP_HOST", "")
+    SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
+    SMTP_USER = os.getenv("SMTP_USER", "")
+    SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
+    SMTP_USE_SSL = env_flag("SMTP_USE_SSL")
+    MAIL_DEFAULT_SENDER = os.getenv("MAIL_DEFAULT_SENDER", "")
+    PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "")

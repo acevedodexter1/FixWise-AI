@@ -1,0 +1,114 @@
+/* Shared finishing layer: keeps the existing Flask templates and component styles intact. */
+:root {
+  --bg: #f4f7fb;
+  --surface: #fff;
+  --surface-soft: #f5f8fc;
+  --ink: #17263d;
+  --muted: #627189;
+  --line: #dce4ef;
+  --signal: #2857c7;
+  --signal-dark: #1e439f;
+  --signal-soft: #edf3ff;
+  --accent: #168b78;
+  --accent-soft: #e8f6f2;
+  --shadow-sm: 0 2px 8px rgba(22, 42, 72, .045);
+  --shadow-md: 0 14px 38px rgba(22, 42, 72, .085);
+}
+
+html { overflow-x: clip; }
+body { min-width: 320px; overflow-x: clip; background: var(--bg); }
+main, section, article, aside, form, fieldset, .wrap, .header-inner { min-width: 0; }
+::selection { color: #15356f; background: #d8e6ff; }
+
+.site-header { border-bottom-color: rgba(207, 218, 233, .88); }
+.site-header::before { background: rgba(250, 252, 255, .91); }
+.header-inner { min-height: 76px; }
+.brand { gap: .72rem; font-size: 1.22rem; }
+.brand-mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; color: #fff; background: linear-gradient(145deg, #3971e8, #244aa7); box-shadow: 0 5px 13px rgba(40, 87, 199, .2); }
+.brand-mark .bi { font-size: 1.2rem; }
+.site-nav { gap: 1rem; }
+.nav-links a { padding: .45rem .58rem; border-radius: 9px; }
+.nav-links a[aria-current="page"] { color: var(--signal); background: var(--signal-soft); text-decoration: none; }
+.nav-label { display: inline-flex; align-items: center; gap: .45rem; }
+.nav-label .bi { color: currentColor; font-size: 1rem; }
+.nav-account { gap: .55rem; }
+.nav-account > a, .nav-account > .inline-form button { min-height: 40px; }
+.nav-signup { padding-inline: 1rem; border-radius: 10px; box-shadow: 0 5px 14px rgba(40, 87, 199, .18); }
+
+h1, h2, h3 { color: #182940; }
+h1 { letter-spacing: -.035em; }
+.lead { line-height: 1.68; }
+.eyebrow { border-color: #cfdefa; background: #edf3ff; color: #2854b4; }
+.eyebrow::before { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+.btn { border-radius: 11px; font-weight: 650; }
+.btn-primary { background: var(--signal); box-shadow: 0 5px 12px rgba(40, 87, 199, .17); }
+.btn-primary:hover { background: var(--signal-dark); box-shadow: 0 8px 18px rgba(40, 87, 199, .22); }
+.btn-ghost { border-color: #d6e0ee; }
+.btn:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible { outline-color: rgba(40, 87, 199, .48); }
+
+.ask, .auth-form, .welcome-card, .placeholder-card, .session-item, .saved-device-card,
+.empty-state, .shot-card, .chat-thread, .chat-dock, .admin-cols > section {
+  border-color: #dfe6f0;
+  box-shadow: 0 5px 18px rgba(22, 42, 72, .045);
+}
+.ask, .auth-form, .welcome-card, .placeholder-card { border-radius: 22px; }
+.ask { padding: clamp(1.15rem, 3.2vw, 1.8rem); }
+.ask textarea, .field input, .field select, .field textarea, .shot-col textarea {
+  border-color: #d9e2ee;
+  background: #f8fafd;
+  border-radius: 12px;
+  transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+}
+.ask textarea::placeholder, .field input::placeholder, .field textarea::placeholder { color: #8794a7; }
+.device-card, .experience-option-card, .quick button, .choice-btn, .tutorial-link {
+  border-color: #dce4ef;
+  border-radius: 14px;
+}
+.device:not(.is-soon):hover .device-card, .experience-option:hover .experience-option-card { box-shadow: 0 7px 18px rgba(40, 87, 199, .07); }
+.device input:checked + .device-card, .experience-option input:checked + .experience-option-card { background: #edf3ff; }
+.quick button { color: #35465e; }
+.quick button.is-picked { border-color: var(--signal); background: #edf3ff; }
+
+.flash { border-radius: 12px; }
+.site-footer { border-top-color: #dce4ef; }
+.footer-safety { background: var(--accent-soft); border-color: #cce9e1; color: #356b61; }
+.footer-safety > .bi, .footer-safety strong { color: #147565; }
+.tabbar { border-top-color: #dce4ef; }
+.tabbar a[aria-current="page"] { color: var(--signal); }
+
+.admin-nav { gap: .35rem; padding: .42rem; }
+.admin-nav a[aria-current="page"] { color: #214aa5; }
+.admin-table th { background: #eff4fb; color: #273a55; }
+.admin-table td { overflow-wrap: anywhere; }
+.table-wrap { background: #fff; }
+
+@media (max-width: 1120px) {
+  .header-inner { min-height: 64px; }
+  .site-nav { background: rgba(248, 251, 255, .98); }
+  .nav-links a, .nav-account a, .nav-account button.nav-login, .nav-user { border-radius: 13px; }
+}
+
+@media (max-width: 760px) {
+  .wrap, .header-inner { width: min(100% - 1.25rem, 1160px); }
+  .page-head { gap: .8rem; }
+  .auth, .welcome { width: min(100% - 1.25rem, 880px); }
+  .stats { gap: .7rem; }
+  .chat.wrap { width: 100%; }
+}
+
+@media (max-width: 560px) {
+  .header-inner { width: calc(100% - 1.25rem); }
+  .brand { font-size: 1.12rem; }
+  .brand-mark { width: 35px; height: 35px; }
+  .start-head h1 { font-size: clamp(2rem, 9vw, 2.65rem); }
+  .ask, .welcome-card { border-radius: 18px; }
+  .quick button { max-width: 100%; }
+  .footer-safety { padding: .85rem; }
+  .tabbar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tabbar a { overflow-wrap: anywhere; text-align: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

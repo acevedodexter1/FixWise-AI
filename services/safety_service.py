@@ -3,7 +3,7 @@ import re
 
 from services import symptom_service
 
-WARNING = "These are possible causes only and must be verified. FixWise AI cannot inspect your device."
+WARNING = "These are possible causes only and must be verified. alalAI cannot inspect your device."
 PRIORITIES = ("Low", "Medium", "High")
 _CERTAIN = re.compile(
     r"\b(definitely|certainly|for sure|guaranteed|100%)\b|"
@@ -47,7 +47,7 @@ _HAZARD_LOCAL = re.compile(
     # swollen battery, in either word order
     rf"{_SWOLLEN}\W+(?:\w+\W+){{0,5}}?{_BATTERY}\b|{_BATTERY}\b\W+(?:\w+\W+){{0,5}}?{_SWOLLEN}|"
     # sparks and electric shock
-    r"\bnag-?sp[ae]rk\w*|\bsparking\b|short[- ]?circuit|\bnag-?short\b|\bna-?kuryente\b|\bkuryente\s+ako\b|"
+    r"\bnag-?sp[ae]rk\w*|\bsparking\b|short[- ]?circuit|\bnag-?short\b|\bnakuryente\b|\bna-?kuryente\b|\bkuryente\s+ako\b|"
     r"electric(?:al)?\s+shock|electrocuted|\bshocked\s+me\b|"
     # liquid: unambiguous words first. "nabasa" also means "read", so it needs a device/liquid nearby
     r"\bnatapunan\b|\bnatapon\b\W+(?:\w+\W+){0,3}?(?:tubig|kape|juice|gatas|softdrinks?|sabaw)|"
@@ -71,7 +71,11 @@ _OUT_OF_SCOPE_LOCAL = re.compile(
 
 def check_request(text):
     """Return the id of a professional-referral node if the request must skip troubleshooting."""
-    if _HAZARD.search(text) or _HAZARD_LOCAL.search(text):
+    text = text or ""
+    # A power outage is not an electrical shock. Remove that phrase before matching local
+    # electrical-hazard terms; independent red flags elsewhere in the description still match.
+    local_hazard_text = re.sub(r"\b(?:walang|wala|walay)\s+kuryente\b", " ", text, flags=re.IGNORECASE)
+    if _HAZARD.search(text) or _HAZARD_LOCAL.search(local_hazard_text):
         return "x_hazard"
     if _OUT_OF_SCOPE.search(text) or _OUT_OF_SCOPE_LOCAL.search(text):
         return "x_scope"

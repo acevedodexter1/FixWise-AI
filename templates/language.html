@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ tr('Choose your language') }} · alalAI{% endblock %}
+{% block body_class %}page-onboarding{% endblock %}
+{% block content %}
+{% from "_icons.html" import icon %}
+<section class="welcome welcome-page language-page wrap" aria-labelledby="language-title">
+  <div class="welcome-intro">
+    <span class="welcome-mark">{{ icon('wrench-adjustable-circle-fill') }}</span>
+    <div class="eyebrow">{{ tr('Welcome to alalAI') }}</div>
+    <h1>{{ tr('Computer help, made simple') }}</h1>
+    <p class="lead">{{ tr('Describe the issue and follow safe, guided steps at your own pace. Choose the explanation style that works for you.') }}</p>
+    <div class="welcome-benefits" aria-label="{{ tr('How alalAI helps') }}">
+      <div class="welcome-benefit">
+        <span class="welcome-benefit-icon">{{ icon('chat-left-text') }}</span>
+        <span><strong>{{ tr('Describe the problem') }}</strong><small>{{ tr('Start with what you noticed.') }}</small></span>
+      </div>
+      <div class="welcome-benefit">
+        <span class="welcome-benefit-icon">{{ icon('list-check') }}</span>
+        <span><strong>{{ tr('Follow clear steps') }}</strong><small>{{ tr('Get guided help at your pace.') }}</small></span>
+      </div>
+      <div class="welcome-benefit">
+        <span class="welcome-benefit-icon">{{ icon('shield-check') }}</span>
+        <span><strong>{{ tr('Stay safe') }}</strong><small>{{ tr('Risky repairs are referred to a professional.') }}</small></span>
+      </div>
+    </div>
+    <p class="welcome-trust">{{ icon('check-circle-fill') }} {{ tr('No account is needed to get started.') }}</p>
+    <a class="welcome-photo-credit" href="https://www.pexels.com/photo/computer-set-up-on-a-workspace-450035/" target="_blank" rel="noopener noreferrer">{{ tr('Photo by Mateusz Dach on Pexels') }}</a>
+  </div>
+  <div class="welcome-card">
+    <div class="step-dots" aria-hidden="true"><span class="is-done"></span><span class="is-current"></span></div>
+    <div class="eyebrow">{{ tr('Step 2 of 2') }} · {{ tr('Personalize your help') }}</div>
+    <h1 id="language-title">{{ tr('Choose your language') }}</h1>
+    <p class="lead">{{ tr('Select the language you prefer for the interface and AI-written summaries.') }}</p>
+
+    <form class="experience-form" method="post" action="{{ url_for('home.language') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if changing %}<input type="hidden" name="changing" value="1">{% endif %}
+      <div class="field language-select">
+        <label for="language">{{ tr('Preferred language') }}</label>
+        <select id="language" name="language" required>
+          <option value="en"{% if selected_language == 'en' %} selected{% endif %}>English</option>
+          <option value="tl"{% if selected_language == 'tl' %} selected{% endif %}>Filipino (Tagalog)</option>
+          <option value="ceb"{% if selected_language == 'ceb' %} selected{% endif %}>Bisaya (Cebuano)</option>
+        </select>
+      </div>
+      <div class="welcome-actions">
+        <button class="btn btn-primary btn-lg" type="submit">{% if changing %}{{ tr('Save preferences') }}{% else %}{{ tr('Finish setup') }}{% endif %} {{ icon('arrow-right') }}</button>
+        {% if changing %}<a class="link-btn" href="{{ url_for('home.home') }}">{{ tr('Cancel') }}</a>{% else %}<a class="link-btn" href="{{ url_for('home.experience') }}">{{ tr('Back') }}</a>{% endif %}
+      </div>
+      <p class="welcome-note">{{ tr('No account is needed. Your choices are kept for this browsing session.') }}</p>
+      {% if selected_language != 'en' %}<p class="welcome-note language-coverage">{{ tr('The interface uses your chosen language. AI summaries and lessons use it when AI is available. Some detailed troubleshooting instructions are still in English.') }}</p>{% endif %}
+    </form>
+  </div>
+</section>
+{% endblock %}

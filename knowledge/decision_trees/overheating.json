@@ -1,0 +1,136 @@
+{
+  "category": "overheating",
+  "label": "Overheating & fan noise",
+  "prefix": "h_",
+  "order": 5,
+  "pick_label": "The computer gets hot, has loud fan noise, or shuts down from heat",
+  "keywords": [
+    "overheat", "overheating", "overheated", "thermal", "fan noise", "loud fan", "fan is loud",
+    "fan keeps running", "fan runs constantly", "hot to touch", "too hot", "gets hot", "getting hot",
+    "heats up", "heating up", "temperature", "thermal shutdown", "shuts down from heat", "heat shutdown",
+    "umiinit", "uminit", "mainit", "init ang laptop", "sobrang init", "nag-iinit", "init kaayo",
+    "kusog ang fan", "maingay ang fan", "nag-shutdown dahil sa init", "namamatay sa init"
+  ],
+  "start": "h_red_flags",
+  "nodes": {
+    "h_red_flags": {
+      "type": "question",
+      "text": "Is it too hot to touch, smoking, smelling burnt, visibly swollen, or showing signs of heat damage?",
+      "why": "These signs can indicate a safety issue that needs professional attention.",
+      "options": [
+        {"label": "No", "next": "h_surface"},
+        {"label": "Yes, at least one red flag is present", "next": "h_pro_safety"}
+      ]
+    },
+    "h_pro_safety": {
+      "type": "escalate",
+      "hardware": true,
+      "reason": "Stop using the device and get manufacturer or technician help. Do not open it or try internal cleaning.",
+      "causes": ["A cooling-system fault", "Heat damage", "A swollen or damaged battery"]
+    },
+    "h_surface": {
+      "type": "step",
+      "title": "Use a hard, flat surface",
+      "do": "Shut the computer down and let it cool. Place it on a hard, flat surface and make sure its external air vents are not covered. Do not open the laptop.",
+      "why": "Soft surfaces can block airflow through the vents.",
+      "expect": "The vents have clear space around them and the computer can draw in and release air.",
+      "fixed": "h_surface_done",
+      "not_fixed": "h_vents",
+      "sources": ["dell_fan_issues"]
+    },
+    "h_surface_done": {
+      "type": "resolved",
+      "cause": "The surface was obstructing airflow.",
+      "learn": "Dell advises using a hard, flat surface and leaving air vents unobstructed."
+    },
+    "h_vents": {
+      "type": "question",
+      "text": "Are the outside vents visibly blocked or dusty, or is the fan unusually loud, grinding, or not spinning?",
+      "why": "Blocked airflow or an abnormal fan can keep a system from cooling properly.",
+      "options": [
+        {"label": "Yes, I see a blockage or the fan sounds/acts abnormal", "next": "h_vent_action"},
+        {"label": "No, the vents are clear and the fan sounds normal", "next": "h_load"}
+      ]
+    },
+    "h_vent_action": {
+      "type": "step",
+      "title": "Keep the laptop closed and check the vents from outside",
+      "do": "Do not insert anything into a vent or open the laptop. If dust appears to be inside or the fan is abnormal, use the manufacturer's diagnostic or arrange service. For Dell systems, use Dell's fan diagnostic guidance.",
+      "why": "Internal dust or a fan fault may need model-specific diagnostics or technician service.",
+      "expect": "You can identify an external obstruction, or know that manufacturer service is needed.",
+      "fixed": "h_load",
+      "not_fixed": "h_load",
+      "sources": ["dell_fan_issues"]
+    },
+    "h_load": {
+      "type": "question",
+      "text": "Does the heat or fast fan happen only during demanding work, or also while the computer is idle?",
+      "why": "Fan speed can rise during heavy work; persistent heat while idle needs further checking.",
+      "options": [
+        {"label": "Only during demanding work", "next": "h_task_load"},
+        {"label": "Also while idle, or I am not sure", "next": "h_shutdown"}
+      ]
+    },
+    "h_task_load": {
+      "type": "step",
+      "title": "Check which apps are using the processor",
+      "do": "Open Task Manager, select More details if needed, and sort the Processes list by CPU. Note whether an app is using a lot of CPU; do not disable security software or drivers.",
+      "why": "A heavy workload can make fans spin faster and the computer warmer.",
+      "expect": "You can see whether one app is keeping the processor busy.",
+      "fixed": "h_load_done",
+      "not_fixed": "h_shutdown",
+      "sources": ["dell_fan_issues"]
+    },
+    "h_load_done": {
+      "type": "resolved",
+      "cause": "A demanding workload may have increased fan speed and warmth.",
+      "learn": "Dell notes that heavy CPU use can make fans run faster; Task Manager can help identify busy apps."
+    },
+    "h_shutdown": {
+      "type": "question",
+      "text": "Has the computer shut down or restarted unexpectedly while it was hot, or shown a thermal/fan error?",
+      "why": "Heat-related shutdowns and logged thermal or fan errors need manufacturer diagnostics.",
+      "options": [
+        {"label": "Yes", "next": "h_brand"},
+        {"label": "No, but it remains unusually hot or noisy", "next": "h_pro_system"}
+      ]
+    },
+    "h_brand": {
+      "type": "question",
+      "text": "Is this a Dell computer?",
+      "why": "The verified BIOS and diagnostic steps available here apply to Dell systems.",
+      "options": [
+        {"label": "Yes", "next": "h_update_diag"},
+        {"label": "No or not sure", "next": "h_other_brand_pending"}
+      ]
+    },
+    "h_update_diag": {
+      "type": "step",
+      "risk": "medium",
+      "caution": "Use only updates for the exact Dell model. Keep the computer connected to reliable power during a BIOS update. If you are unsure, contact Dell Support.",
+      "title": "Use Dell updates and diagnostics",
+      "do": "Check Dell Support for BIOS and driver updates for this exact model, then run the Dell SupportAssist or preboot fan/hardware diagnostic. Record any diagnostic error code. Do not open the computer.",
+      "why": "Dell documents BIOS, drivers, and manufacturer diagnostics as checks for heat and fan issues.",
+      "expect": "Dell updates are applied for the correct model, or a diagnostic result is available for support.",
+      "fixed": "h_pro_system",
+      "not_fixed": "h_pro_system",
+      "sources": ["dell_thermal_identification", "dell_overheating", "dell_fan_issues"]
+    },
+    "h_other_brand_pending": {
+      "type": "step",
+      "pending_source": true,
+      "title": "Manufacturer update and diagnostic guidance — pending_source",
+      "do": "pending_source: Manufacturer-specific BIOS/driver and diagnostic instructions have not been verified for this device. Do not guess or apply Dell instructions to another brand; contact the device maker or a technician.",
+      "why": "Updates and diagnostics must match the exact manufacturer and model.",
+      "expect": "You have a route to the correct manufacturer support guidance.",
+      "fixed": "h_pro_system",
+      "not_fixed": "h_pro_system"
+    },
+    "h_pro_system": {
+      "type": "escalate",
+      "hardware": true,
+      "reason": "The computer remains unusually hot or the heat-related shutdown continues. Stop using it if it becomes too hot to touch and contact the manufacturer or a qualified technician. Internal cleaning is technician-only.",
+      "causes": ["A fan or cooling-system fault", "Blocked internal airflow", "A heat-related hardware problem"]
+    }
+  }
+}

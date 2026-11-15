@@ -1,0 +1,17 @@
+{
+  "category": "overheating",
+  "label": "Overheating & fan noise",
+  "description": "A computer gets unusually hot, has loud or constantly running fans, or shuts down unexpectedly from heat.",
+  "safe_focus": [
+    "Keep external vents clear and use the computer on a hard, flat surface",
+    "Distinguish normal fan activity under heavy workload from heat or fan problems while idle",
+    "Use the device maker's diagnostics and update guidance for that exact model",
+    "Do not open the laptop; internal cleaning and repair are technician work"
+  ],
+  "common_signs": [
+    "Laptop feels unusually hot to touch",
+    "Fan is unusually loud or runs continuously",
+    "Computer locks up when hot",
+    "Computer shuts down or restarts during heat"
+  ]
+}

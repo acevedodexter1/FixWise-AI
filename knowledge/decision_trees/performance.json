@@ -10,6 +10,20 @@
   "freez",
   "sluggish",
   "hang",
+  "app hang",
+  "app not responding",
+  "application not responding",
+  "hangs when",
+  "whole system freeze",
+  "system freezes",
+  "computer frozen",
+  "stops responding",
+  "mihunong ug tubag",
+  "nag-freeze",
+  "mag-freeze",
+  "hinay",
+  "mabagal",
+  "random restart",
   "high cpu",
   "high ram",
   "high disk",
@@ -19,17 +33,39 @@
  "nodes": {
   "p_start": {
    "type": "question",
-   "text": "Is the computer slowest right after Windows starts?",
-   "why": "Slowness only at startup points to startup apps; slowness all day points to something running continuously.",
+   "text": "Which best describes the problem: one app hangs, the whole computer freezes, or the computer restarts by itself?",
+   "why": "An app-only hang, a whole-system freeze, and an unexpected restart need different checks.",
    "options": [
     {
-     "label": "Yes",
-     "next": "p_startup"
+     "label": "Only one app hangs or stops responding",
+     "next": "p_app"
     },
     {
-     "label": "No",
-     "next": "p_taskmgr"
+     "label": "The whole computer freezes or stops responding",
+     "next": "p_whole"
+    },
+    {
+     "label": "It restarts unexpectedly",
+     "next": "b_start"
     }
+   ]
+  },
+  "p_app": {
+   "type": "question",
+   "text": "Does the app hang mainly while Windows is starting, or while you are using the app?",
+   "why": "A startup slowdown and an app that stops responding during use have different first checks.",
+   "options": [
+    {"label": "Mainly during startup", "next": "p_startup"},
+    {"label": "While I am using the app", "next": "p_taskmgr"}
+   ]
+  },
+  "p_whole": {
+   "type": "question",
+   "text": "When the whole computer freezes, does Ctrl+Alt+Delete open the Windows security screen?",
+   "why": "If Windows still responds to the security screen, a running process may be involved; a fully unresponsive system needs further help.",
+   "options": [
+    {"label": "Yes", "next": "p_taskmgr"},
+    {"label": "No", "next": "p_pro_perf"}
    ]
   },
   "p_startup": {
@@ -140,7 +176,7 @@
   "p_pro_heat": {
    "type": "escalate",
    "hardware": true,
-   "reason": "Overheating that continues after safe airflow checks may need a technician to inspect the fan and cooling system. FixWise AI does not guide internal cleaning or repair.",
+   "reason": "Overheating that continues after safe airflow checks may need a technician to inspect the fan and cooling system. alalAI does not guide internal cleaning or repair.",
    "causes": [
     "Fan or cooling system fault",
     "Dust built up inside the device",

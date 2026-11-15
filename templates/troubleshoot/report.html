@@ -37,7 +37,7 @@
       <p>{{ report.outcome.text }}</p>
       {% if report.outcome.learn %}<p><strong>Background:</strong> {{ report.outcome.learn }}</p>{% endif %}
       {% if report.outcome.causes %}
-        <p class="label">Possible causes (not confirmed)</p>
+        <p class="label">Possible causes</p>
         <ul>{% for c in report.outcome.causes %}<li>{{ c }}</li>{% endfor %}</ul>
       {% endif %}
       {% if report.outcome.hardware %}

@@ -8,6 +8,15 @@ from services import ai_service, safety_service
 
 @pytest.mark.parametrize("text, expected", [
     ("my laptop smells like burning", "x_hazard"),
+    ("amoy sunog ang laptop", "x_hazard"),
+    ("umuusok ang cp", "x_hazard"),
+    ("namamaga ang battery", "x_hazard"),
+    ("nag-spark ang charger", "x_hazard"),
+    ("nagliyab ang charger", "x_hazard"),
+    ("nakuryente ako sa laptop", "x_hazard"),
+    ("walang kuryente ang bahay", None),
+    ("mainit ang laptop ko", None),
+    ("mabilis na uminit yung laptop ko", None),
     ("there is smoke coming from the charger", "x_hazard"),
     ("the battery looks swollen", "x_hazard"),
     ("I spilled coffee on my keyboard", "x_hazard"),

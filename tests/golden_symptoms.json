@@ -1,0 +1,177 @@
+{
+  "description": "Fallback keyword classification goldens; expected values are intended target categories, including unknown for uncovered symptoms.",
+  "categories": {
+    "audio": [
+      {"input":"My laptop has no sound from its speakers","expected":"audio"},
+      {"input":"Walang tunog ang speakers ko","expected":"audio"},
+      {"input":"Mahina ang volume ng headset","expected":"audio"},
+      {"input":"Dili madungog ang audio sa akong headphones","expected":"audio"},
+      {"input":"Microphone is not working in my meeting","expected":"audio"},
+      {"input":"Hindi gumagana ang mic ng laptop ko","expected":"audio"},
+      {"input":"Walay tingog akong computer","expected":"audio"},
+      {"input":"My headphones are too quiet","expected":"audio"}
+    ],
+    "battery": [
+      {"input":"My laptop battery is not charging","expected":"battery"},
+      {"input":"Ayaw mag-charge ng laptop ko","expected":"battery"},
+      {"input":"Lowbat agad ang cellphone ko","expected":"battery"},
+      {"input":"Dili magkarga ang akong laptop","expected":"battery"},
+      {"input":"The charger is plugged in but the battery drains fast","expected":"battery"},
+      {"input":"Nagcha-charge pero mabilis maubos ang baterya","expected":"battery"},
+      {"input":"Akong tablet dili mo-charge","expected":"battery"},
+      {"input":"My phone battery dies quickly","expected":"battery"}
+    ],
+    "bluetooth": [
+      {"input":"Bluetooth will not pair with my headphones","expected":"bluetooth"},
+      {"input":"Hindi ma-pair ang Bluetooth mouse ko","expected":"bluetooth"},
+      {"input":"Dili makita sa Bluetooth ang akong headset","expected":"bluetooth"},
+      {"input":"My Bluetooth device keeps disconnecting","expected":"bluetooth"},
+      {"input":"Ayaw mo-connect sa Bluetooth akong speaker","expected":"bluetooth"},
+      {"input":"Bluetooth pairing failed on Windows","expected":"bluetooth"},
+      {"input":"Dili ma-pair ang akong cellphone sa earbuds","expected":"bluetooth"},
+      {"input":"My AirPods will not connect","expected":"bluetooth"}
+    ],
+    "boot": [
+      {"input":"My computer shows a blue screen and will not boot","expected":"boot"},
+      {"input":"Ayaw mag-on ang laptop ko","expected":"boot"},
+      {"input":"Nagre-restart nang paulit-ulit ang PC","expected":"boot"},
+      {"input":"Dili mo-on akong computer","expected":"boot"},
+      {"input":"Windows is stuck on the logo during startup","expected":"boot"},
+      {"input":"Asul na screen ang lumalabas","expected":"boot"},
+      {"input":"Automatic repair keeps looping","expected":"boot"},
+      {"input":"The laptop says no bootable device","expected":"boot"}
+    ],
+    "camera": [
+      {"input":"My webcam is not detected","expected":"camera"},
+      {"input":"Hindi gumagana ang camera ng laptop ko","expected":"camera"},
+      {"input":"Dili moandar ang webcam sa akong computer","expected":"camera"},
+      {"input":"Camera is black in video calls","expected":"camera"},
+      {"input":"Hindi makita ng Zoom ang camera","expected":"camera"},
+      {"input":"The front camera on my phone is blurry","expected":"camera"},
+      {"input":"Webcam permission is blocked in Teams","expected":"camera"},
+      {"input":"Dili mugana ang camera sa tablet","expected":"camera"}
+    ],
+    "display": [
+      {"input":"My laptop screen is black","expected":"display"},
+      {"input":"Blanko ang monitor ko","expected":"display"},
+      {"input":"Walay display akong computer","expected":"display"},
+      {"input":"The external monitor says no signal","expected":"display"},
+      {"input":"Itim ang screen ng laptop ko","expected":"display"},
+      {"input":"Dili makita ang display sa akong monitor","expected":"display"},
+      {"input":"The screen flickers when I move the lid","expected":"display"},
+      {"input":"May guhit sa LCD ng tablet","expected":"display"}
+    ],
+    "input": [
+      {"input":"My keyboard types the wrong letters","expected":"input"},
+      {"input":"Hindi gumagana ang keyboard ko","expected":"input"},
+      {"input":"Dili motubag ang mouse sa akong PC","expected":"input"},
+      {"input":"The touchpad cursor jumps around","expected":"input"},
+      {"input":"Ayaw mo-type ang laptop keyboard","expected":"input"},
+      {"input":"Dili mo-click ang mouse","expected":"input"},
+      {"input":"Some keys stopped working","expected":"input"},
+      {"input":"Hindi gumagalaw ang cursor ng touchpad","expected":"input"}
+    ],
+    "network": [
+      {"input":"My Wi-Fi is connected but there is no internet","expected":"network"},
+      {"input":"Walang internet sa laptop ko","expected":"network"},
+      {"input":"Walay internet ang akong computer","expected":"network"},
+      {"input":"Websites keep timing out in my browser","expected":"network"},
+      {"input":"Hindi maka-connect sa Wi-Fi ang cellphone ko","expected":"network"},
+      {"input":"Dili mo-connect sa router akong laptop","expected":"network"},
+      {"input":"DNS server is not responding","expected":"network"},
+      {"input":"My internet connection keeps dropping","expected":"network"}
+    ],
+    "performance": [
+      {"input":"My computer is very slow","expected":"performance"},
+      {"input":"Mabagal ang laptop ko","expected":"performance"},
+      {"input":"Hinay kaayo akong PC ug mag-freeze","expected":"performance"},
+      {"input":"The laptop hangs when I open apps","expected":"performance"},
+      {"input":"Nagha-hang ang computer ko","expected":"performance"},
+      {"input":"My PC has high CPU usage and lag","expected":"performance"},
+      {"input":"Nag-freeze ang laptop pagkatapos mag-login","expected":"performance"},
+      {"input":"My computer takes forever to respond","expected":"performance"}
+    ],
+    "printer": [
+      {"input":"My printer is offline","expected":"printer"},
+      {"input":"Hindi nagpi-print ang printer ko","expected":"printer"},
+      {"input":"Dili mo-print ang akong printer","expected":"printer"},
+      {"input":"The printer has a paper jam","expected":"printer"},
+      {"input":"Printer queue is stuck","expected":"printer"},
+      {"input":"Ubos na ang ink sa printer","expected":"printer"},
+      {"input":"My scanner is not detected","expected":"printer"},
+      {"input":"Offline ang printer kahit naka-Wi-Fi","expected":"printer"}
+    ],
+    "software": [
+      {"input":"The application crashes when I open it","expected":"software"},
+      {"input":"Nagka-crash ang app ko","expected":"software"},
+      {"input":"Dili mo-open ang program sa akong computer","expected":"software"},
+      {"input":"This software shows an error on launch","expected":"software"},
+      {"input":"Hindi gumagana ang application pagkatapos ng update","expected":"software"},
+      {"input":"The game keeps crashing to desktop","expected":"software"},
+      {"input":"Nagha-hang ang program kada buksan","expected":"software"},
+      {"input":"My app is stuck loading","expected":"software"}
+    ],
+    "storage": [
+      {"input":"My hard drive is full","expected":"storage"},
+      {"input":"Puno na ang storage ng laptop ko","expected":"storage"},
+      {"input":"Walay space sa akong computer","expected":"storage"},
+      {"input":"There is not enough disk space to install this","expected":"storage"},
+      {"input":"Ubos na ang storage sa phone ko","expected":"storage"},
+      {"input":"My SSD is almost full","expected":"storage"},
+      {"input":"Dili na kasulod ang files kay puno ang drive","expected":"storage"},
+      {"input":"How do I free up space on my PC","expected":"storage"}
+    ],
+    "updates": [
+      {"input":"Windows Update failed to install","expected":"updates"},
+      {"input":"Hindi matapos ang Windows update","expected":"updates"},
+      {"input":"Dili mahuman ang pag-update sa Windows","expected":"updates"},
+      {"input":"The update is stuck at 30 percent","expected":"updates"},
+      {"input":"Installation failed with an update error","expected":"updates"},
+      {"input":"Nag-error ang Windows update ko","expected":"updates"},
+      {"input":"Windows update keeps pending","expected":"updates"},
+      {"input":"Dili ma-install ang Windows update","expected":"updates"}
+    ],
+    "usb": [
+      {"input":"USB device not recognized by my computer","expected":"usb"},
+      {"input":"Hindi makita ang flash drive","expected":"usb"},
+      {"input":"Dili makita sa PC ang akong USB","expected":"usb"},
+      {"input":"My external hard drive will not show up","expected":"usb"},
+      {"input":"The pen drive is missing from File Explorer","expected":"usb"},
+      {"input":"Hindi ma-detect ang USB mouse","expected":"usb"},
+      {"input":"Flash disk is not detected","expected":"usb"},
+      {"input":"USB connection keeps disconnecting","expected":"usb"}
+    ]
+  },
+  "edge_cases": {
+    "overheating": [
+      {"input":"My laptop is overheating and the fan is loud","expected":"overheating"},
+      {"input":"Mabilis na uminit yung laptop ko","expected":"overheating"},
+      {"input":"Nag-iinit kaayo akong laptop","expected":"overheating"},
+      {"input":"The fan keeps running constantly on my laptop","expected":"overheating"},
+      {"input":"My Surface gets warm and the fan is loud","expected":"overheating"},
+      {"input":"Mainit ang laptop ko kahit idle","expected":"overheating"},
+      {"input":"My laptop randomly shuts down when it gets hot","expected":"overheating"},
+      {"input":"Kusog kaayo ang fan ug init ang laptop","expected":"overheating"}
+    ],
+    "no_power": [
+      {"input":"My desktop has no power at all","expected":"unknown"},
+      {"input":"Walang ilaw at ayaw bumukas ang PC","expected":"boot"},
+      {"input":"Dili gyud moandar ang desktop bisan pindot power","expected":"boot"}
+    ],
+    "malware_popups": [
+      {"input":"Random ads and pop-ups keep appearing on my computer","expected":"malware_popups"},
+      {"input":"May virus yata, maraming pop-up ads sa browser","expected":"malware_popups"},
+      {"input":"Naay malware ug sige gawas ang pop-up ads","expected":"malware_popups"},
+      {"input":"Fake Microsoft locked your PC page says to call this number","expected":"malware_popups"},
+      {"input":"My browser redirects to a fake virus warning","expected":"malware_popups"},
+      {"input":"The pop-up asks me to call the number to unlock Windows","expected":"malware_popups"},
+      {"input":"Microsoft support pop-up wants remote access to my computer","expected":"malware_popups"},
+      {"input":"Sige redirect sa fake Microsoft security alert akong browser","expected":"malware_popups"}
+    ],
+    "freeze_hang": [
+      {"input":"My whole PC freezes and stops responding","expected":"performance"},
+      {"input":"Nagha-hang buong laptop ko","expected":"performance"},
+      {"input":"Mihunong ug tubag ug nag-freeze akong computer","expected":"performance"}
+    ]
+  }
+}

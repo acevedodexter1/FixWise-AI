@@ -50,7 +50,8 @@ def screenshot():
     made = session.get("shots_made", 0)
     categories = {k: v for k, v in tree.CATEGORY_LABELS.items() if k != "unknown"}
     result = screenshot_service.analyze(
-        image, typed, categories, allow_ai=made < screenshot_service.MAX_AI_SCREENSHOTS_PER_VISIT
+        image, typed, categories, allow_ai=made < screenshot_service.MAX_AI_SCREENSHOTS_PER_VISIT,
+        language=session.get("language", "en"),
     )
     if result["ai_called"]:
         session["shots_made"] = made + 1

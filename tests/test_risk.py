@@ -8,7 +8,7 @@ MEDIUM_STEPS = {
     "a_service", "r_spooler", "a_driver", "b_driver", "k_driver", "u_devmgr", "c_driver",
     "n_adapter", "r_driver", "u_disk", "s_sense", "p_space", "s_big", "c_port", "k_kb_clean", "p_vent",
     "w_recovery", "w_repair", "w_update", "w_restore", "w_recent", "w_heat",
-    "ca_driver",
+    "ca_driver", "h_update_diag",
 }
 
 

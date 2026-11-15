@@ -212,7 +212,7 @@ def test_someone_elses_report_is_not_found(client):
     start(client, "there is smoke coming from my laptop")
     with client.application.app_context():
         session_id = TroubleshootingSession.query.one().id
-    client.get("/logout")
+    client.post("/logout")
     _login(client, "other@example.com")
     assert client.get(f"/dashboard/session/{session_id}/report").status_code == 404
     assert client.get(f"/dashboard/session/{session_id}/report.pdf").status_code == 404

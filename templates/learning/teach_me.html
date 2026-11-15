@@ -6,7 +6,7 @@
   <div class="ts-top">
     <div>
       <h1>Teach me what happened</h1>
-      <span class="cat">{{ category_label }} · {{ 'Technical' if level == 'technical' else 'Beginner' }} level</span>
+      <span class="cat">{{ category_label }} · {{ {'non_tech': 'Non-technical', 'beginner': 'Beginner', 'technical': 'Professional'}.get(level, 'Beginner') }} level</span>
     </div>
     <a class="back-link" href="{{ url_for('troubleshoot.interview') }}">{{ icon('arrow-left') }} Back to result</a>
   </div>
@@ -14,8 +14,9 @@
   <div class="level-switch">
     <form method="post" action="{{ url_for('troubleshoot.teach') }}">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="pill-btn{% if level == 'non_tech' %} is-on{% endif %}" name="level" value="non_tech">Simple</button>
       <button type="submit" class="pill-btn{% if level == 'beginner' %} is-on{% endif %}" name="level" value="beginner">Beginner</button>
-      <button type="submit" class="pill-btn{% if level == 'technical' %} is-on{% endif %}" name="level" value="technical">Technical</button>
+      <button type="submit" class="pill-btn{% if level == 'technical' %} is-on{% endif %}" name="level" value="technical">Professional</button>
     </form>
   </div>
 
@@ -43,6 +44,11 @@
     {% if lesson.related_concepts %}
       <h2>Related concepts</h2>
       <ul>{% for concept in lesson.related_concepts %}<li>{{ concept }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if lesson.evidence_sources %}
+      <div class="sources"><strong>{{ tr('Sources cited for this lesson') }}</strong>
+        <ul>{% for source in lesson.evidence_sources %}<li><a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.title }}</a><small>{{ source.publisher }} · {{ source.applies_to }} · {{ tr('Checked') }} {{ source.checked_on }}</small></li>{% endfor %}</ul>
+      </div>
     {% endif %}
   </div>
 

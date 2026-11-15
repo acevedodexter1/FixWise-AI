@@ -11,9 +11,17 @@
 </dl>
 <p class="note">Guest sessions are not saved, so these numbers cover registered users only.</p>
 
+<script type="application/json" id="admin-chart-data">{{ {
+  "status": stats.by_status | map('list') | list,
+  "categories": stats.by_category,
+  "daily": stats.daily,
+} | tojson }}</script>
+
 <div class="admin-cols">
   <section>
     <h2>How sessions ended</h2>
+    <div class="chart-box" data-chart="status" hidden><canvas role="img" aria-label="Doughnut chart of how sessions ended"></canvas></div>
+    <div class="chart-fallback">
     {% for key, label, count in stats.by_status %}
       <div class="bar">
         <span class="bar-label">{{ 'Referred to a technician' if key == 'ESCALATED' else label }}</span>
@@ -21,11 +29,14 @@
         <span class="bar-n">{{ count }}</span>
       </div>
     {% endfor %}
+    </div>
   </section>
 
   <section>
     <h2>Problem areas</h2>
     {% if stats.by_category %}
+      <div class="chart-box" data-chart="categories" hidden><canvas role="img" aria-label="Bar chart of problem areas"></canvas></div>
+      <div class="chart-fallback">
       {% for c in stats.by_category %}
         <div class="bar">
           <span class="bar-label">{{ c.label }}</span>
@@ -33,12 +44,25 @@
           <span class="bar-n">{{ c.count }}</span>
         </div>
       {% endfor %}
+      </div>
     {% else %}
       <p class="empty">No sessions saved yet.</p>
     {% endif %}
   </section>
 </div>
 
+<section class="trend-card">
+  <h2>Sessions started, last {{ stats.daily|length }} days</h2>
+  <div class="chart-box chart-wide" data-chart="daily" hidden><canvas role="img" aria-label="Line chart of sessions started per day"></canvas></div>
+  <div class="chart-fallback">
+    <p class="note">{% for d in stats.daily %}{{ d.label }}: {{ d.count }}{{ ' · ' if not loop.last }}{% endfor %}</p>
+  </div>
+</section>
+
 <h2>AI use</h2>
 <p>{{ stats.ai_analyses }} problem{{ '' if stats.ai_analyses == 1 else 's' }} understood by the AI, {{ stats.keyword_analyses }} by keyword matching, {{ stats.lessons }} Teach Me lesson{{ '' if stats.lessons == 1 else 's' }} saved. <a href="{{ url_for('admin.ai_settings') }}">AI settings</a></p>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
 {% endblock %}

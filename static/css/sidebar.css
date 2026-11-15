@@ -1,0 +1,285 @@
+/* =====================================================================
+   Sidebar layout (desktop, 1121px and wider)
+
+   Turns the top navigation bar into a fixed left sidebar. Only the
+   presentation changes: every link, form, route and script is the same.
+   Tablet and phone widths keep the existing top bar, hamburger menu and
+   bottom tab bar.
+
+   This file loads last. Its selectors start with the prefix
+   "html body.has-sidebar:not(.no-sidebar)" so they outrank the earlier
+   per-page header rules. A page can opt out by adding "no-sidebar" to
+   its body_class block.
+   ===================================================================== */
+
+@media (min-width: 1121px) {
+  :root {
+    --sidebar-w: 272px;
+    --header-h: 0px;            /* no top bar, so the chat screen can use the full height */
+    --side-line: #e3eaf4;
+    --side-ink: #17263d;
+    --side-muted: #52637d;
+    --side-hover: #f2f6fc;
+    --side-active-bg: #edf3ff;
+    --side-active-ink: #234bc4;
+    --side-accent: #3158dc;
+  }
+
+  html { scroll-padding-top: 1.5rem; }
+
+  /* Page content sits to the right of the sidebar. */
+  html body.has-sidebar:not(.no-sidebar) { padding-left: var(--sidebar-w); }
+
+  /* ---- Sidebar shell ---- */
+  html body.has-sidebar:not(.no-sidebar) .site-header {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 60;
+    display: block;
+    width: var(--sidebar-w);
+    height: 100vh;
+    height: 100dvh;
+    padding: 0;
+    border: 0;
+    border-right: 1px solid var(--side-line);
+    background: #fff;
+    color: var(--side-ink);
+    box-shadow: none;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #cfd9e8 transparent;
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-header::before { display: none; }
+  html body.has-sidebar:not(.no-sidebar) .site-header.is-scrolled { box-shadow: none; }
+
+  html body.has-sidebar:not(.no-sidebar) .site-header .header-inner {
+    width: 100%;
+    min-height: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 1.2rem .85rem 1rem;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 1.5rem;
+  }
+
+  /* ---- Brand ---- */
+  html body.has-sidebar:not(.no-sidebar) .site-header .brand {
+    flex: 0 0 auto;
+    gap: .75rem;
+    min-height: 48px;
+    padding: 0 .4rem;
+    color: var(--side-ink);
+    font-size: 1.32rem;
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-header .brand-mark {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-header .brand-accent { color: var(--side-accent); }
+
+  /* The hamburger is only for narrower screens. */
+  html body.has-sidebar:not(.no-sidebar) .menu-toggle { display: none; }
+
+  /* ---- Navigation: main links on top, account area pinned to the bottom ---- */
+  html body.has-sidebar:not(.no-sidebar) .site-header .site-nav {
+    flex: 1 1 auto;
+    min-height: 0;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-header .nav-links,
+  html body.has-sidebar:not(.no-sidebar) .site-header .nav-account {
+    flex-direction: column;
+    align-items: stretch;
+    gap: .25rem;
+    margin: 0;
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-header .nav-account {
+    padding-top: 1rem;
+    border-top: 1px solid var(--side-line);
+  }
+
+  /* Every sidebar item: icon column + label */
+  html body.has-sidebar:not(.no-sidebar) .site-nav a,
+  html body.has-sidebar:not(.no-sidebar) .site-nav .nav-account button.nav-login {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    width: 100%;
+    min-height: 44px;
+    padding: .55rem .8rem;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    background: transparent;
+    color: var(--side-muted);
+    font-size: .94rem;
+    font-weight: 500;
+    line-height: 1.25;
+    text-align: left;
+    text-decoration: none;
+    box-shadow: none;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-nav .nav-label {
+    display: inline-flex;
+    align-items: center;
+    gap: .8rem;
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-nav .bi {
+    flex: 0 0 auto;
+    width: 1.2rem;
+    height: 1.2rem;
+    font-size: 1.2rem;
+    color: #6a7c97;
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-nav a:hover,
+  html body.has-sidebar:not(.no-sidebar) .site-nav a:focus-visible,
+  html body.has-sidebar:not(.no-sidebar) .site-nav .nav-account button.nav-login:hover,
+  html body.has-sidebar:not(.no-sidebar) .site-nav .nav-account button.nav-login:focus-visible {
+    background: var(--side-hover);
+    color: var(--side-ink);
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-nav a:hover .bi,
+  html body.has-sidebar:not(.no-sidebar) .site-nav a:focus-visible .bi { color: var(--side-ink); }
+
+  /* Current page: tinted row with an accent bar on the left edge */
+  html body.has-sidebar:not(.no-sidebar) .site-nav a[aria-current="page"],
+  html body.has-sidebar:not(.no-sidebar) .site-nav .nav-links a[aria-current="page"] {
+    border-color: transparent;
+    background: var(--side-active-bg);
+    color: var(--side-active-ink);
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: none;
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-nav a[aria-current="page"] .bi { color: var(--side-accent); }
+  html body.has-sidebar:not(.no-sidebar) .site-nav a[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    left: -.85rem;
+    top: 9px;
+    bottom: 9px;
+    width: 4px;
+    border-radius: 0 4px 4px 0;
+    background: var(--side-accent);
+  }
+
+  /* Keyboard focus stays visible inside the scrolling sidebar */
+  html body.has-sidebar:not(.no-sidebar) .site-nav a:focus-visible,
+  html body.has-sidebar:not(.no-sidebar) .site-nav button:focus-visible,
+  html body.has-sidebar:not(.no-sidebar) .site-header .brand:focus-visible {
+    outline: 3px solid rgba(49, 88, 220, .38);
+    outline-offset: -2px;
+  }
+
+  /* ---- Account area ---- */
+  html body.has-sidebar:not(.no-sidebar) .site-nav .nav-account > a { font-size: .9rem; }
+
+  html body.has-sidebar:not(.no-sidebar) .site-nav .nav-user {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    max-width: none;
+    margin-top: .55rem;
+    padding: .7rem .8rem;
+    border: 1px solid var(--side-line);
+    border-radius: 12px;
+    background: #f6f8fc;
+    color: var(--side-ink);
+    font-size: .92rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-nav .nav-user .bi {
+    width: 1.6rem;
+    height: 1.6rem;
+    font-size: 1.6rem;
+    color: var(--side-accent);
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-nav .nav-user-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  html body.has-sidebar:not(.no-sidebar) .site-nav .nav-account .inline-form { display: block; margin: 0; }
+  html body.has-sidebar:not(.no-sidebar) .site-nav .nav-account button.nav-login {
+    justify-content: flex-start;
+    border-color: var(--side-line);
+    background: #fff;
+    font-family: inherit;
+    cursor: pointer;
+    color: var(--side-muted) !important;
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-nav .nav-account button.nav-login:hover,
+  html body.has-sidebar:not(.no-sidebar) .site-nav .nav-account button.nav-login:focus-visible {
+    border-color: #f0cccc;
+    background: #fdf1f1;
+    color: #b13a3a !important;
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-nav .nav-account button.nav-login:hover .bi,
+  html body.has-sidebar:not(.no-sidebar) .site-nav .nav-account button.nav-login:focus-visible .bi { color: #b13a3a; }
+
+  /* Signed-out visitors: Log in (outlined) and Create account (filled) */
+  html body.has-sidebar:not(.no-sidebar) .site-nav .nav-account a.nav-login {
+    justify-content: flex-start;
+    margin-top: .5rem;
+    border-color: var(--side-line);
+    background: #fff;
+    color: var(--side-ink) !important;
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-nav .nav-account a.nav-login:hover { background: var(--side-hover); }
+  html body.has-sidebar:not(.no-sidebar) .site-nav .nav-account a.nav-signup {
+    justify-content: flex-start;
+    border-color: #2854b4;
+    background: #2854b4;
+    color: #fff !important;
+    font-weight: 600;
+    box-shadow: 0 4px 11px rgba(40, 84, 180, .18);
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-nav .nav-account a.nav-signup .bi { color: #fff; }
+  html body.has-sidebar:not(.no-sidebar) .site-nav .nav-account a.nav-signup:hover,
+  html body.has-sidebar:not(.no-sidebar) .site-nav .nav-account a.nav-signup:focus-visible {
+    border-color: #204894 !important;
+    background: #204894 !important;
+    color: #fff !important;
+  }
+
+  /* ---- Page content that assumed a top bar ---- */
+  /* The footer now spans only the content area, so drop its extra inset. */
+  html body.has-sidebar:not(.no-sidebar) .site-footer { margin-left: 0; padding-left: 0; }
+  html body.has-sidebar:not(.no-sidebar) .site-footer .wrap { width: min(1100px, calc(100% - 4rem)); }
+}
+
+/* Shorter laptop screens: tighten the sidebar so the account area stays in view. */
+@media (min-width: 1121px) and (max-height: 700px) {
+  html body.has-sidebar:not(.no-sidebar) .site-header .header-inner { gap: 1rem; padding-top: .9rem; }
+  html body.has-sidebar:not(.no-sidebar) .site-nav a,
+  html body.has-sidebar:not(.no-sidebar) .site-nav .nav-account button.nav-login { min-height: 40px; padding-block: .4rem; }
+  html body.has-sidebar:not(.no-sidebar) .site-nav .nav-user { padding-block: .5rem; }
+}
+
+@media (min-width: 1121px) and (prefers-reduced-motion: reduce) {
+  html body.has-sidebar:not(.no-sidebar) .site-nav a,
+  html body.has-sidebar:not(.no-sidebar) .site-nav .nav-account button.nav-login { transition: none; }
+}
+
+/* Phone and tablet menu: keep a little space between the icon and the label
+   on the account links that now carry an icon. */
+@media (max-width: 1120px) {
+  .site-nav .nav-account a { gap: .5rem; }
+}
+
+/* Printing: no sidebar, so remove the space reserved for it. */
+@media print {
+  html body.has-sidebar { padding-left: 0; }
+}

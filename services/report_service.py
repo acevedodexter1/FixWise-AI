@@ -18,10 +18,10 @@ from reportlab.platypus import HRFlowable, Paragraph, SimpleDocTemplate, Spacer,
 from services import decision_tree_service as tree
 from services import device_service, safety_service, source_service
 
-TITLE = "FixWise AI Troubleshooting Report"
+TITLE = "alalAI Troubleshooting Report"
 MAX_PROBLEM = 1500  # characters of the user's description shown in the report
 GUEST_REFERENCE = "Guest session (not saved)"
-HARDWARE_NOTE = "For safety, FixWise AI does not provide motherboard-level or electrical repair instructions."
+HARDWARE_NOTE = "For safety, alalAI does not provide motherboard-level or electrical repair instructions."
 
 STATUS_LABELS = {
     "ACTIVE": "In progress",
@@ -176,7 +176,7 @@ def as_text(report):
 
     analysis = report["analysis"]
     if analysis:
-        lines.append("WHAT FIXWISE AI UNDERSTOOD" + (" (AI-generated, not verified)" if analysis["ai"] else ""))
+        lines.append("WHAT ALALAI UNDERSTOOD" + (" (AI-generated, not verified)" if analysis["ai"] else ""))
         if analysis["summary"]:
             lines.append(analysis["summary"])
         if analysis["symptoms"]:
@@ -313,7 +313,7 @@ def _outcome_box(outcome):
 
 
 def _footer(reference):
-    label = _plain(f"FixWise AI report {reference}")
+    label = _plain(f"alalAI report {reference}")
 
     def draw(canvas, doc):
         canvas.saveState()
@@ -333,7 +333,7 @@ def build_pdf(report):
     technician needs most is always on page one.
     """
     story = [
-        _para("FixWise AI", _BRAND),
+        _para("alalAI", _BRAND),
         _para("Troubleshooting Report", _TITLE),
         HRFlowable(width="100%", thickness=2, color=INK, spaceAfter=8),
         _meta_table(report),
@@ -345,7 +345,7 @@ def build_pdf(report):
 
     analysis = report["analysis"]
     if analysis:
-        title = "What FixWise AI understood" + (" (AI-generated, not verified)" if analysis["ai"] else "")
+        title = "What alalAI understood" + (" (AI-generated, not verified)" if analysis["ai"] else "")
         story.append(_para(title, _HEADING))
         if analysis["summary"]:
             story.append(_para(analysis["summary"]))
@@ -377,7 +377,7 @@ def build_pdf(report):
     buffer = BytesIO()
     footer = _footer(report["reference"])
     SimpleDocTemplate(
-        buffer, pagesize=A4, title=TITLE, author="FixWise AI",
+        buffer, pagesize=A4, title=TITLE, author="alalAI",
         leftMargin=PAGE_MARGIN, rightMargin=PAGE_MARGIN, topMargin=PAGE_MARGIN, bottomMargin=20 * mm,
     ).build(story, onFirstPage=footer, onLaterPages=footer)
     return buffer.getvalue()

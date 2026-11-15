@@ -203,7 +203,7 @@
   "w_pro_nostart": {
    "type": "escalate",
    "hardware": true,
-   "reason": "The recovery menu did not open. The drive that holds Windows may not be detected, or the computer may have a hardware fault. FixWise AI cannot safely guide this further. Do not open the computer yourself.",
+   "reason": "The recovery menu did not open. The drive that holds Windows may not be detected, or the computer may have a hardware fault. alalAI cannot safely guide this further. Do not open the computer yourself.",
    "causes": [
     "The drive that holds Windows is not detected",
     "Damaged startup area on the drive",
@@ -235,7 +235,7 @@
   "w_pro_memory": {
    "type": "escalate",
    "hardware": true,
-   "reason": "The memory test reported a problem. The memory may be faulty and may need to be replaced. FixWise AI does not give hardware repair instructions, so let a technician handle it.",
+   "reason": "The memory test reported a problem. The memory may be faulty and may need to be replaced. alalAI does not give hardware repair instructions, so let a technician handle it.",
    "causes": [
     "Faulty memory module",
     "Memory not seated properly",

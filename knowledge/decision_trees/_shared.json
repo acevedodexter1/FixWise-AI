@@ -14,7 +14,7 @@
   "x_scope": {
    "type": "escalate",
    "hardware": true,
-   "reason": "Your problem may require specialized hardware diagnostics. FixWise AI only gives safe, user-level troubleshooting steps.",
+   "reason": "Your problem may require specialized hardware diagnostics. alalAI only gives safe, user-level troubleshooting steps.",
    "causes": [
     "Hardware fault that needs specialist tools to diagnose"
    ]

@@ -6,3 +6,4 @@ from .ai_analysis import AIAnalysis
 from .ai_lesson import AILesson
 from .device import Device
 from .session_device import SessionDevice
+from .feedback import Feedback

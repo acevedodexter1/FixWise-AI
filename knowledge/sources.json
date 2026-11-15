@@ -28,6 +28,71 @@
       "url": "https://support.microsoft.com/en-US/Windows/Experience/Startup-Boot/startup-repair",
       "applies_to": "Windows 10, Windows 11",
       "last_reviewed": "2026-10-11"
+    },
+    "dell_thermal_identification": {
+      "title": "Identifying High Temperature, Heat, Thermal Concerns, Fan Noise on Dell Laptops",
+      "publisher": "Dell Support",
+      "url": "https://www.dell.com/support/kbdoc/en-us/000130447",
+      "applies_to": "Dell laptops and mobile workstations",
+      "last_reviewed": "2026-11-03",
+      "checked_on": "2026-11-03",
+      "last_modified": "2026-04-19",
+      "version": "15"
+    },
+    "dell_overheating": {
+      "title": "Dell Portable System Heat Issue or the System Is Overheating",
+      "publisher": "Dell Support",
+      "url": "https://www.dell.com/support/kbdoc/000133111/dell-portable-system-heat-issue-or-the-system-is-overheating",
+      "applies_to": "Dell portable systems",
+      "last_reviewed": "2026-11-03",
+      "checked_on": "2026-11-03",
+      "last_modified": "2026-04-19",
+      "version": "12"
+    },
+    "dell_fan_issues": {
+      "title": "How to Troubleshoot and Fix Computer Fan Issues",
+      "publisher": "Dell Support",
+      "url": "https://www.dell.com/support/kbdoc/en-us/000179087/how-to-troubleshoot-fan-issues",
+      "applies_to": "Dell computers and laptops",
+      "last_reviewed": "2026-11-03",
+      "checked_on": "2026-11-03",
+      "last_modified": "2026-09-30",
+      "version": "31"
+    },
+    "dell_swollen_battery": {
+      "title": "Handling Swollen Lithium-Ion Batteries",
+      "publisher": "Dell Support",
+      "url": "https://www.dell.com/support/kbdoc/000128491",
+      "applies_to": "Dell laptops with lithium-ion batteries",
+      "last_reviewed": "2026-11-03",
+      "checked_on": "2026-11-03",
+      "pending_source": true
+    },
+    "ms_surface_fan": {
+      "title": "Fan Behavior and Fan Noise in a Surface Device",
+      "publisher": "Microsoft Support",
+      "url": "https://support.microsoft.com/en-us/surface/performance/fan-behavior-and-fan-noise-in-a-surface-device",
+      "applies_to": "Microsoft Surface devices only",
+      "last_reviewed": "2026-11-03",
+      "checked_on": "2026-11-03",
+      "pending_source": false
+    },
+    "ms_tech_support_scams": {
+      "title": "Protect Yourself from Tech Support Scams",
+      "publisher": "Microsoft Support",
+      "url": "https://support.microsoft.com/en-au/office/protect-yourself-from-tech-support-scams",
+      "applies_to": "Windows users",
+      "last_reviewed": "2026-11-03",
+      "checked_on": "2026-11-03",
+      "pending_source": false
+    },
+    "ms_online_scams": {
+      "title": "Protect Yourself from Online Scams and Attacks",
+      "publisher": "Microsoft Support",
+      "url": "https://support.microsoft.com/help/4013405",
+      "applies_to": "Windows users",
+      "last_reviewed": "2026-11-03",
+      "checked_on": "2026-11-03"
     }
   }
 }

@@ -46,6 +46,27 @@ def attach(session_id, device):
         current_app.logger.exception("Could not attach the device to the session")
 
 
+def attach_snapshot(session_id, snapshot):
+    """Save device details supplied for this troubleshooting run without creating a profile."""
+    try:
+        db.session.add(SessionDevice(
+            session_id=session_id,
+            device_id=None,
+            snapshot=json.dumps({
+                "name": snapshot.get("name", ""),
+                "type": snapshot.get("type", ""),
+                "brand": snapshot.get("brand", ""),
+                "model": snapshot.get("model", ""),
+                "os": snapshot.get("os", ""),
+                "notes": snapshot.get("notes", ""),
+            }),
+        ))
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        current_app.logger.exception("Could not save the device details for this session")
+
+
 def snapshot_for(session_id):
     """The device facts saved with a session, or None if no device was chosen."""
     if not session_id:

@@ -1,19 +1,26 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ current_language() }}">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f7f9fc">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="{% block theme_color %}#f7f9fc{% endblock %}">
   <title>{% block title %}alalAI{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   {% block head %}{% endblock %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/polish.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-overrides.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/sidebar.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/visuals.css') }}">
 </head>
-<body class="{% block body_class %}{% endblock %}">
+{% set current_ep = request.endpoint or '' %}
+{% set page_group = 'learning' if current_ep in ('troubleshoot.teach', 'home.learn') or current_ep.startswith('learning.') else 'troubleshooting' if current_ep.startswith('troubleshoot.') or current_ep in ('ai.screenshot', 'reports.current_report') else 'account' if current_ep.startswith('auth.') else 'dashboard' if current_ep.startswith(('history.', 'devices.')) or current_ep == 'reports.session_report' else 'admin' if current_ep.startswith('admin.') else 'home' if current_ep == 'home.home' else '' %}
+<body class="{% block body_class %}{% endblock %}{% if page_group %} page-{{ page_group }}{% endif %}{% if not current_ep.startswith('admin.') %} has-tabbar{% endif %} has-sidebar">
   {% from "_icons.html" import icon %}
-  <a class="skip-link" href="#main-content">Skip to content</a>
+  <a class="skip-link" href="#main-content">{{ tr('Skip to content') }}</a>
 
   <header class="site-header">
     <div class="header-inner">
@@ -22,29 +29,31 @@
         <span>alal<span class="brand-accent">AI</span></span>
       </a>
 
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="{{ tr('Open menu') }}" data-open-label="{{ tr('Open menu') }}" data-close-label="{{ tr('Close menu') }}">
         <span></span><span></span><span></span>
       </button>
 
-      <nav id="site-nav" class="site-nav" aria-label="Primary navigation">
+      <nav id="site-nav" class="site-nav" aria-label="{{ tr('Primary navigation') }}">
         {% set ep = request.endpoint or '' %}
         <div class="nav-links">
-          <a href="{{ url_for('home.home') }}"{% if ep == 'home.home' %} aria-current="page"{% endif %}><span class="nav-label">{{ icon('house') }} Home</span></a>
-          <a href="{{ url_for('ai.screenshot') }}"{% if ep == 'ai.screenshot' %} aria-current="page"{% endif %}><span class="nav-label">{{ icon('bug') }} Check an error</span></a>
+          <a href="{{ url_for('home.home') }}"{% if ep == 'home.home' %} aria-current="page"{% endif %}><span class="nav-label">{{ icon('house') }} {{ tr('Home') }}</span></a>
+          <a href="{{ url_for('ai.screenshot') }}"{% if ep == 'ai.screenshot' %} aria-current="page"{% endif %}><span class="nav-label">{{ icon('bug') }} {{ tr('Check an error') }}</span></a>
           {% if current_user.is_authenticated %}
-            <a href="{{ url_for('history.list_sessions') }}"{% if ep in ('history.list_sessions', 'history.detail') %} aria-current="page"{% endif %}><span class="nav-label">{{ icon('clock-history') }} History</span></a>
-            <a href="{{ url_for('devices.list_devices') }}"{% if ep in ('devices.list_devices', 'devices.add', 'devices.edit') %} aria-current="page"{% endif %}><span class="nav-label">{{ icon('laptop') }} My devices</span></a>
-            {% if current_user.is_admin %}<a href="{{ url_for('admin.dashboard') }}"{% if ep.startswith('admin.') %} aria-current="page"{% endif %}><span class="nav-label">{{ icon('shield-lock') }} Admin</span></a>{% endif %}
+            <a href="{{ url_for('history.list_sessions') }}"{% if ep in ('history.list_sessions', 'history.detail', 'history.resume') %} aria-current="page"{% endif %}><span class="nav-label">{{ icon('clock-history') }} {{ tr('History') }}</span></a>
+            <a href="{{ url_for('devices.list_devices') }}"{% if ep in ('devices.list_devices', 'devices.add', 'devices.edit') %} aria-current="page"{% endif %}><span class="nav-label">{{ icon('laptop') }} {{ tr('My devices') }}</span></a>
+            {% if current_user.is_admin %}<a href="{{ url_for('admin.dashboard') }}"{% if ep.startswith('admin.') %} aria-current="page"{% endif %}><span class="nav-label">{{ icon('shield-lock') }} {{ tr('Admin') }}</span></a>{% endif %}
           {% endif %}
         </div>
 
         <div class="nav-account">
+          <a href="{{ url_for('home.experience') }}"{% if ep == 'home.experience' %} aria-current="page"{% endif %}>{{ icon('mortarboard') }} {{ tr('Language & experience') }}</a>
           {% if current_user.is_authenticated %}
-            <span class="nav-user">{{ icon('person-circle') }} {{ current_user.name }}</span>
-            <form class="inline-form" method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="nav-login">{{ icon('box-arrow-right') }} Log out</button></form>
+            <a href="{{ url_for('auth.change_password') }}"{% if ep == 'auth.change_password' %} aria-current="page"{% endif %}>{{ icon('key') }} Change password</a>
+            <span class="nav-user">{{ icon('person-circle') }} <span class="nav-user-name">{{ current_user.name }}</span></span>
+            <form class="inline-form" method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="nav-login">{{ icon('box-arrow-right') }} {{ tr('Log out') }}</button></form>
           {% else %}
-            <a class="nav-login" href="{{ url_for('auth.login') }}">{{ icon('box-arrow-in-right') }} Log in</a>
-            <a class="nav-signup" href="{{ url_for('auth.register') }}">{{ icon('person-plus') }} Create account</a>
+            <a class="nav-login" href="{{ url_for('auth.login') }}">{{ icon('box-arrow-in-right') }} {{ tr('Log in') }}</a>
+            <a class="nav-signup" href="{{ url_for('auth.register') }}">{{ icon('person-plus') }} {{ tr('Create account') }}</a>
           {% endif %}
         </div>
       </nav>
@@ -55,7 +64,7 @@
     {% if messages %}
       <div class="flashes wrap" aria-live="polite">
         {% for category, message in messages %}
-          <p class="flash flash-{{ category }}">{{ message }}</p>
+          <p class="flash flash-{{ category }}">{{ tr(message) }}</p>
         {% endfor %}
       </div>
     {% endif %}
@@ -72,42 +81,59 @@
             <span class="brand-mark">{{ icon('wrench-adjustable-circle-fill') }}</span>
             <span>alal<span class="brand-accent">AI</span></span>
           </a>
-          <p>Guided troubleshooting for Windows 10 and 11. Describe the problem, follow safe steps, and learn why they work.</p>
+          <p>{{ tr('Guided troubleshooting for Windows 10 and 11. Describe the problem, follow safe steps, and learn why they work.') }}</p>
         </div>
 
         <nav class="footer-col" aria-label="Get help">
-          <h3>Get help</h3>
-          <a href="{{ url_for('home.home') }}">{{ icon('house') }} Start troubleshooting</a>
-          <a href="{{ url_for('ai.screenshot') }}">{{ icon('bug') }} Check an error</a>
+          <h3>{{ tr('Get help') }}</h3>
+          <a href="{{ url_for('home.home') }}">{{ icon('house') }} {{ tr('Start troubleshooting') }}</a>
+          <a href="{{ url_for('ai.screenshot') }}">{{ icon('bug') }} {{ tr('Check an error') }}</a>
         </nav>
 
         <nav class="footer-col" aria-label="Your account">
-          <h3>Your account</h3>
+          <h3>{{ tr('Your account') }}</h3>
           {% if current_user.is_authenticated %}
-            <a href="{{ url_for('history.list_sessions') }}">{{ icon('clock-history') }} History</a>
-            <a href="{{ url_for('devices.list_devices') }}">{{ icon('laptop') }} My devices</a>
+            <a href="{{ url_for('auth.change_password') }}">Change password</a>
+            <a href="{{ url_for('history.list_sessions') }}">{{ icon('clock-history') }} {{ tr('History') }}</a>
+            <a href="{{ url_for('devices.list_devices') }}">{{ icon('laptop') }} {{ tr('My devices') }}</a>
           {% else %}
-            <a href="{{ url_for('auth.login') }}">{{ icon('box-arrow-in-right') }} Log in</a>
-            <a href="{{ url_for('auth.register') }}">{{ icon('person-plus') }} Create account</a>
+            <a href="{{ url_for('auth.login') }}">{{ icon('box-arrow-in-right') }} {{ tr('Log in') }}</a>
+            <a href="{{ url_for('auth.register') }}">{{ icon('person-plus') }} {{ tr('Create account') }}</a>
           {% endif %}
         </nav>
 
         <div class="footer-safety" role="note">
           {{ icon('shield-check') }}
           <div>
-            <strong>Safety first</strong>
-            <p>alalAI gives safe, user-level steps only. It does not replace a technician or give board-level or electrical repair instructions.</p>
+            <strong>{{ tr('Safety first') }}</strong>
+            <p>{{ tr('alalAI gives safe, user-level steps only. It does not replace a technician or give board-level or electrical repair instructions.') }}</p>
           </div>
         </div>
       </div>
 
       <div class="footer-bottom">
         <span>&copy; <span data-year>2026</span> alalAI</span>
-        <span>Made for students and everyday computer users</span>
+        <span>{{ tr('Made for students and everyday computer users') }}</span>
       </div>
     </div>
   </footer>
   {% endblock %}
+  {% set tab_ep = current_ep %}
+  {% if not tab_ep.startswith('admin.') %}
+  <nav class="tabbar" aria-label="Quick navigation">
+    <a href="{{ url_for('home.home') }}"{% if tab_ep == 'home.home' or tab_ep.startswith('troubleshoot.') %} aria-current="page"{% endif %}><span class="tab-icon">{{ icon('house') }}</span><span>{{ tr('Home') }}</span></a>
+    <a href="{{ url_for('ai.screenshot') }}"{% if tab_ep == 'ai.screenshot' %} aria-current="page"{% endif %}><span class="tab-icon">{{ icon('bug') }}</span><span>{{ tr('Check an error') }}</span></a>
+    {% if current_user.is_authenticated %}
+    <a href="{{ url_for('history.list_sessions') }}"{% if tab_ep in ('history.list_sessions', 'history.detail', 'history.resume') %} aria-current="page"{% endif %}><span class="tab-icon">{{ icon('clock-history') }}</span><span>{{ tr('History') }}</span></a>
+    <a href="{{ url_for('devices.list_devices') }}"{% if tab_ep in ('devices.list_devices', 'devices.add', 'devices.edit') %} aria-current="page"{% endif %}><span class="tab-icon">{{ icon('laptop') }}</span><span>{{ tr('Devices') }}</span></a>
+    {% else %}
+    <a href="{{ url_for('auth.login') }}"{% if tab_ep == 'auth.login' %} aria-current="page"{% endif %}><span class="tab-icon">{{ icon('box-arrow-in-right') }}</span><span>{{ tr('Log in') }}</span></a>
+    <a href="{{ url_for('auth.register') }}"{% if tab_ep == 'auth.register' %} aria-current="page"{% endif %}><span class="tab-icon">{{ icon('person-plus') }}</span><span>{{ tr('Sign up') }}</span></a>
+    {% endif %}
+  </nav>
+  {% endif %}
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js" defer></script>
   <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

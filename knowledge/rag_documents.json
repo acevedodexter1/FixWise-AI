@@ -1,0 +1,211 @@
+{
+  "_help": "Curated, paraphrased evidence notes for retrieval. Cite the linked official source, not this summary. Review source content, license, scope and date before changing an entry.",
+  "checked_on": "2026-10-28",
+  "documents": [
+    {
+      "id": "ms_wifi_diagnosis",
+      "title": "Fix Wi-Fi connection issues in Windows",
+      "publisher": "Microsoft Support",
+      "url": "https://support.microsoft.com/en-us/windows/experience/connectivity-networking/fix-wi-fi-connection-issues-in-windows",
+      "applies_to": "Windows 10, Windows 11",
+      "categories": ["network"],
+      "keywords": ["wifi", "wi-fi", "wireless", "router", "internet", "gateway", "ping", "network reset", "walay internet", "walang internet", "hinay ang wifi"],
+      "content": "Microsoft's Wi-Fi guidance distinguishes a PC-to-router connection problem from an internet-provider problem. It describes checking the default gateway with ipconfig and testing reachability with ping; if the gateway responds but internet access still fails, the issue may be beyond the PC. Network reset is a later option because it removes and reinstalls network adapters and resets their settings; VPN or virtual-switch software may need attention afterward."
+    },
+    {
+      "id": "ms_connect_wifi",
+      "title": "Connect to a Wi-Fi network in Windows",
+      "publisher": "Microsoft Support",
+      "url": "https://support.microsoft.com/en-us/windows/experience/connectivity-networking/connect-to-a-wi-fi-network-in-windows",
+      "applies_to": "Windows 10, Windows 11",
+      "categories": ["network"],
+      "keywords": ["connect wifi", "network name", "password", "ssid", "wireless settings"],
+      "content": "Windows Wi-Fi connection guidance uses the taskbar network controls to view available networks, select the intended network, and connect with its password. If a network is missing, refresh the available-network list or check whether the access point is broadcasting and in range."
+    },
+    {
+      "id": "ms_audio",
+      "title": "Fix sound or audio problems in Windows",
+      "publisher": "Microsoft Support",
+      "url": "https://support.microsoft.com/en-us/windows/hardware/audio/fix-sound-or-audio-problems-in-windows",
+      "applies_to": "Windows 10, Windows 11",
+      "categories": ["audio"],
+      "keywords": ["sound", "audio", "speaker", "headphones", "microphone", "no sound", "walang tunog", "walay tingog"],
+      "content": "Microsoft's audio troubleshooting covers no sound from speakers or headphones, missing output devices, low volume, microphone permissions and audio problems after updates. The correct output device and app-specific microphone permissions can affect whether sound appears to work. The article also documents Windows audio services and the Get Help audio troubleshooter."
+    },
+    {
+      "id": "ms_bluetooth",
+      "title": "Fix Bluetooth problems in Windows",
+      "publisher": "Microsoft Support",
+      "url": "https://support.microsoft.com/en-us/windows/hardware/bluetooth/fix-bluetooth-problems-in-windows",
+      "applies_to": "Windows 10, Windows 11",
+      "categories": ["bluetooth"],
+      "keywords": ["bluetooth", "pairing", "wireless mouse", "headset", "device missing", "driver"],
+      "content": "Microsoft identifies Bluetooth being off, device range or power, discovery settings, airplane mode, adapter drivers and compatibility as common causes of pairing or visibility problems. It recommends checking PC capability and the accessory's charge and range. Windows 11 provides a Bluetooth diagnostic in Get Help; for drivers, Microsoft points users to Windows or the PC manufacturer's support site."
+    },
+    {
+      "id": "ms_bluetooth_audio",
+      "title": "Fix Bluetooth connected but no sound issue on Windows",
+      "publisher": "Microsoft Support",
+      "url": "https://support.microsoft.com/en-us/windows/hardware/bluetooth/fix-bluetooth-connected-but-no-sound-issue-on-windows",
+      "applies_to": "Windows 10, Windows 11",
+      "categories": ["bluetooth", "audio"],
+      "keywords": ["bluetooth connected no sound", "headphones", "audio output", "a2dp", "quiet audio"],
+      "content": "A Bluetooth device can be connected while Windows sends sound to a different output. Microsoft's guidance checks the selected output device and describes driver, update, compatibility and Bluetooth audio-profile factors. A connected status by itself does not confirm that the device is selected for audio output."
+    },
+    {
+      "id": "ms_printer",
+      "title": "Fix printer not found and printer not recognized errors in Windows",
+      "publisher": "Microsoft Support",
+      "url": "https://support.microsoft.com/en-us/windows/hardware/printer/fix-printer-not-found-and-printer-not-recognized-errors-in-windows",
+      "applies_to": "Windows 10, Windows 11",
+      "categories": ["printer", "network", "usb", "bluetooth"],
+      "keywords": ["printer offline", "printer not found", "printer not recognized", "spooler", "wifi printer", "USB printer", "print queue"],
+      "content": "Microsoft's printer article separates USB, Wi-Fi and Bluetooth connection checks. A Wi-Fi printer and PC should be on the same network; Bluetooth requires Bluetooth to be enabled and the printer within range. The article also covers the Print Spooler, drivers, default-printer settings, Get Help diagnostics, and removing or reinstalling a printer."
+    },
+    {
+      "id": "hp_printer_wifi",
+      "title": "Troubleshoot a Wi-Fi connection to an HP printer",
+      "publisher": "HP Support",
+      "url": "https://support.hp.com/gb-en/document/ish_2026505-1746064-16?fallbackLocale=us-en&requestedDocId=ish_2753959-2521406-16&validated=true",
+      "applies_to": "HP printers (model-specific steps may vary)",
+      "categories": ["printer", "network"],
+      "keywords": ["HP printer wifi", "printer wireless setup", "wireless test report", "printer network"],
+      "content": "HP's printer Wi-Fi guide covers restoring wireless setup mode, restarting the printer and network equipment, reconnecting the printer, and using a wireless network test report. The exact controls vary by printer model, so users should confirm model-specific steps in HP's current guide before acting."
+    },
+    {
+      "id": "ms_usb_c",
+      "title": "Fix USB-C problems in Windows",
+      "publisher": "Microsoft Support",
+      "url": "https://support.microsoft.com/en-us/windows/hardware/usb/fix-usb-c-problems-in-windows",
+      "applies_to": "Windows 10, Windows 11",
+      "categories": ["usb", "battery", "display"],
+      "keywords": ["USB-C", "USB device not recognized", "slow charger", "dock", "Thunderbolt", "monitor adapter", "device descriptor"],
+      "content": "Microsoft documents USB-C warnings including unrecognized devices, slow charging and limited display or Thunderbolt functionality. A port, cable and attached device may support different capabilities; insufficient power or a driver/device error can also matter. The article links Device Manager error codes to further diagnosis."
+    },
+    {
+      "id": "ms_blank_screen",
+      "title": "Troubleshooting blank screens in Windows",
+      "publisher": "Microsoft Support",
+      "url": "https://support.microsoft.com/en-us/windows/hardware/display-graphics/troubleshooting-blank-screens-in-windows",
+      "applies_to": "Windows 10, Windows 11",
+      "categories": ["display", "boot"],
+      "keywords": ["black screen", "blank screen", "cursor", "monitor no signal", "after update", "display mode"],
+      "content": "Microsoft groups blank-screen symptoms by when they occur: at startup, after sign-in, after an update, with a cursor, or with a blinking cursor. Possible areas include display output selection, a stalled process or driver, an external display connection, or a boot-device issue. Stop-code screens are covered by separate unexpected-restart guidance."
+    },
+    {
+      "id": "ms_performance",
+      "title": "Tips to improve PC performance in Windows",
+      "publisher": "Microsoft Support",
+      "url": "https://support.microsoft.com/en-us/windows/experience/performance-optimization/tips-to-improve-pc-performance-in-windows",
+      "applies_to": "Windows 10, Windows 11",
+      "categories": ["performance", "storage", "updates"],
+      "keywords": ["slow computer", "freezing", "low disk space", "startup apps", "background apps", "mabagal", "nagha-hang"],
+      "content": "Microsoft lists low storage, many startup or background apps, outdated software, malware and older hardware among possible reasons for slow performance. Its guidance includes checking updates, reviewing startup apps, using Windows Security, and checking storage. Several factors can contribute at once, and older hardware may not improve substantially through software changes."
+    },
+    {
+      "id": "ms_recovery",
+      "title": "Recovery options in Windows",
+      "publisher": "Microsoft Support",
+      "url": "https://support.microsoft.com/en-us/windows/experience/backup-recovery/recovery-options-in-windows",
+      "applies_to": "Windows 10, Windows 11 (options vary by version)",
+      "categories": ["boot", "updates", "software"],
+      "keywords": ["recovery", "startup loop", "reset this PC", "system restore", "uninstall update", "data loss", "backup"],
+      "content": "Microsoft presents recovery choices in order from less disruptive to more disruptive and warns that some options can cause data loss. Uninstalling a recent update, System Restore, resetting the PC, and reinstalling from recovery media have different effects on files, apps and settings. The exact options depend on Windows version; users should back up important data and understand the selected option before continuing."
+    },
+    {
+      "id": "ms_update_troubleshooter",
+      "title": "Windows Update Troubleshooter",
+      "publisher": "Microsoft Support",
+      "url": "https://support.microsoft.com/en-us/windows/windows-update-troubleshooter-19bc41ca-ad72-ae67-af3c-89ce169755dd",
+      "applies_to": "Windows 10, Windows 11",
+      "categories": ["updates", "software"],
+      "keywords": ["Windows Update", "update error", "updates fail", "install update", "Get Help"],
+      "content": "Microsoft directs Windows 11 users to the automated Windows Update troubleshooter in Get Help. General guidance also covers running the Windows Update troubleshooter from Settings, restarting, and checking for updates. The article includes separate Windows 10 and Windows 11 paths, which vary by version."
+    },
+    {
+      "id": "ms_install_errors",
+      "title": "Get help with Windows upgrade and installation errors",
+      "publisher": "Microsoft Support",
+      "url": "https://support.microsoft.com/en-us/windows/deployment/install-upgrade/get-help-with-windows-upgrade-and-installation-errors",
+      "applies_to": "Windows 10, Windows 11",
+      "categories": ["updates", "boot", "storage"],
+      "keywords": ["upgrade error", "installation error", "0x800", "Windows setup", "update rollback", "error code"],
+      "content": "Microsoft's installation-error guide recommends noting the exact error code and checking general causes such as incompatible drivers, insufficient disk space, disconnected peripherals, or interrupted setup. The article maps specific codes to possible explanations; an error code should be matched exactly, since similar-looking codes can mean different things."
+    },
+    {
+      "id": "ms_get_help",
+      "title": "Windows troubleshooters",
+      "publisher": "Microsoft Support",
+      "url": "https://support.microsoft.com/en-us/support/get-help/windows-troubleshooters",
+      "applies_to": "Windows 10, Windows 11 (availability varies)",
+      "categories": ["audio", "bluetooth", "network", "printer", "updates", "software"],
+      "keywords": ["Get Help", "automated troubleshooter", "diagnostic", "internet troubleshooter", "audio troubleshooter"],
+      "content": "Windows Get Help includes diagnostics for common areas such as audio, Bluetooth, network and internet, printers, and Windows Update. Available troubleshooters and their entry points can change between Windows versions. The diagnostic may report findings or suggestions; it does not guarantee that every issue is resolved."
+    },
+    {
+      "id": "ms_windows10_lifecycle",
+      "title": "Windows 10 reaching end of support",
+      "publisher": "Microsoft Learn",
+      "url": "https://learn.microsoft.com/en-us/lifecycle/announcements/windows-10-end-of-support",
+      "applies_to": "Windows 10 Home/Pro and listed editions",
+      "categories": ["updates", "software"],
+      "keywords": ["Windows 10 end of support", "security updates", "October 14 2025", "ESU"],
+      "content": "Microsoft states Windows 10 version 22H2 and the listed Home, Pro, Enterprise and Education editions reached end of support on October 14, 2025. After that date, those editions no longer receive standard security updates or technical support; Extended Security Updates have separate eligibility and terms. Do not describe Windows 10 as currently receiving standard support."
+    },
+    {
+      "id": "dell_thermal_identification",
+      "title": "Identifying high temperature, heat, thermal concerns and fan noise on Dell laptops",
+      "publisher": "Dell Support",
+      "url": "https://www.dell.com/support/kbdoc/en-us/000130447",
+      "applies_to": "Dell laptops and mobile workstations listed in the article",
+      "categories": ["overheating"],
+      "keywords": ["overheating", "hot to touch", "fan noise", "thermal shutdown", "thermal error", "random shutdown", "fan speed"],
+      "content": "Dell's thermal guidance notes that fan speed changes with temperature and workload. It says to check for blocked ventilation and seek Dell help if the casing or keyboard is too hot to touch or shows heat damage. For Dell systems reporting thermal or fan errors or shutting down, it points to further manufacturer troubleshooting. BIOS manages fan behavior on these systems.",
+      "checked_on": "2026-11-03"
+    },
+    {
+      "id": "dell_overheating",
+      "title": "Dell portable system heat issue or the system is overheating",
+      "publisher": "Dell Support",
+      "url": "https://www.dell.com/support/kbdoc/000133111/dell-portable-system-heat-issue-or-the-system-is-overheating",
+      "applies_to": "Dell portable systems",
+      "categories": ["overheating"],
+      "keywords": ["hot to touch", "high temperature", "locks up due to heat", "random shutdown", "BIOS update", "drivers", "diagnostics"],
+      "content": "Dell lists hot-to-touch systems, high temperatures and heat-related lockups among overheating symptoms. Its guidance says outdated drivers or applications can contribute to heat and describes model-specific BIOS/driver updates and hardware diagnostics. Internal cleaning instructions are not represented here as user steps.",
+      "checked_on": "2026-11-03"
+    },
+    {
+      "id": "dell_fan_issues",
+      "title": "How to troubleshoot and fix computer fan issues",
+      "publisher": "Dell Support",
+      "url": "https://www.dell.com/support/kbdoc/en-us/000179087/how-to-troubleshoot-fan-issues",
+      "applies_to": "Dell computers and laptops",
+      "categories": ["overheating"],
+      "keywords": ["loud fan", "fan always running", "blocked vents", "airflow", "fan diagnostic", "SupportAssist", "Task Manager CPU"],
+      "content": "Dell describes high or continuous fan speed during heavy workloads and identifies obstructed vents or dust as possible airflow issues. It recommends a hard, flat surface with open vents, and describes Dell SupportAssist or preboot fan diagnostics. It also suggests checking Task Manager CPU use when fan speed is high but the computer is not shutting down.",
+      "checked_on": "2026-11-03"
+    },
+    {
+      "id": "ms_tech_support_scams",
+      "title": "Protect yourself from tech support scams",
+      "publisher": "Microsoft Support",
+      "url": "https://support.microsoft.com/en-au/office/protect-yourself-from-tech-support-scams",
+      "applies_to": "Windows users",
+      "categories": ["malware_popups"],
+      "keywords": ["fake Microsoft warning", "phone number", "call support", "remote access", "scareware", "browser pop-up", "locked PC"],
+      "content": "Microsoft describes scam websites that display fake error messages and phone numbers, including pages that imitate a locked or infected computer. It says not to call numbers in pop-ups and explains that remote access can be used to steal information or install unwanted software. It recommends closing the browser when frightening pop-ups appear.",
+      "checked_on": "2026-11-03"
+    },
+    {
+      "id": "ms_online_scams",
+      "title": "Protect yourself from online scams and attacks",
+      "publisher": "Microsoft Support",
+      "url": "https://support.microsoft.com/help/4013405",
+      "applies_to": "Windows users",
+      "categories": ["malware_popups"],
+      "keywords": ["malware", "browser redirect", "fake alert", "Windows Update", "antimalware", "call number", "remote control"],
+      "content": "Microsoft explains that malicious or compromised websites can show fake urgent support alerts with phone numbers, and scammers may request remote access. For malware protection it recommends keeping Windows and apps updated and running current antimalware protection. It also describes closing the browser or restarting when a pop-up prevents normal use.",
+      "checked_on": "2026-11-03"
+    }
+  ]
+}

@@ -34,6 +34,43 @@ class LoginForm(FlaskForm):
     submit = SubmitField("Log in")
 
 
+class ForgotPasswordForm(FlaskForm):
+    email = EmailField("Email", validators=[DataRequired(), Length(max=150)])
+    submit = SubmitField("Send reset link")
+
+
+class ResetPasswordForm(FlaskForm):
+    password = PasswordField(
+        "New password",
+        validators=[DataRequired(), Length(min=8, max=128, message="Use at least 8 characters.")],
+    )
+    confirm = PasswordField(
+        "Confirm new password", validators=[DataRequired(), EqualTo("password", message="Passwords do not match.")],
+    )
+    submit = SubmitField("Set new password")
+
+
+class ChangePasswordForm(FlaskForm):
+    current_password = PasswordField("Current password", validators=[DataRequired()])
+    password = PasswordField(
+        "New password",
+        validators=[DataRequired(), Length(min=8, max=128, message="Use at least 8 characters.")],
+    )
+    confirm = PasswordField(
+        "Confirm new password", validators=[DataRequired(), EqualTo("password", message="Passwords do not match.")],
+    )
+    submit = SubmitField("Change password")
+
+
+class FeedbackForm(FlaskForm):
+    rating = SelectField(
+        "Star rating", choices=[(str(i), f"{i} stars") for i in range(1, 6)],
+        validators=[DataRequired()],
+    )
+    comment = TextAreaField("Optional feedback", validators=[Optional(), Length(max=500)])
+    submit = SubmitField("Send feedback")
+
+
 class DeviceForm(FlaskForm):
     name = StringField("Device name", validators=[DataRequired(), Length(max=80)])
     device_type = SelectField("Type", choices=[(t, t) for t in DEVICE_TYPES])

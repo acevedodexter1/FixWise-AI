@@ -18,10 +18,29 @@ STATUS_LABELS = {
     "UNRESOLVED": "Not finished",
 }
 PAGE_SIZE = 25
+TREND_DAYS = 14
 
 
 def _count(query):
     return query.scalar() or 0
+
+
+def _daily_sessions(days=TREND_DAYS):
+    """Sessions started per day for the last `days` days, oldest first, with zeros for quiet days."""
+    today = datetime.now().date()
+    first = today - timedelta(days=days - 1)
+    rows = (
+        db.session.query(func.date(TroubleshootingSession.created_at), func.count())
+        .filter(TroubleshootingSession.created_at >= datetime.combine(first, datetime.min.time()))
+        .group_by(func.date(TroubleshootingSession.created_at))
+        .all()
+    )
+    counts = {str(day): count for day, count in rows}
+    result = []
+    for offset in range(days):
+        day = first + timedelta(days=offset)
+        result.append({"date": day.isoformat(), "label": day.strftime("%b %d").replace(" 0", " "), "count": counts.get(day.isoformat(), 0)})
+    return result
 
 
 def overview(days=7):
@@ -60,6 +79,7 @@ def overview(days=7):
         "ai_analyses": sources.get("ai", 0),
         "keyword_analyses": sources.get("keywords", 0),
         "lessons": _count(db.session.query(func.count(AILesson.id))),
+        "daily": _daily_sessions(),
     }
 
 

@@ -16,7 +16,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 SOURCE_FILE = Path(__file__).resolve().parent.parent / "knowledge" / "sources.json"
-TRUSTED_HOSTS = ("support.microsoft.com", "learn.microsoft.com")
+TRUSTED_HOSTS = ("support.microsoft.com", "learn.microsoft.com", "dell.com", "www.dell.com")
 STALE_AFTER_DAYS = 365  # older than this: the page tells the reader to double-check
 
 

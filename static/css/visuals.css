@@ -1,0 +1,320 @@
+/* =====================================================================
+   Visuals: backgrounds, readability, animation and design polish.
+   Loads after sidebar.css. Presentation only; no markup or script
+   behaviour depends on this file. Selectors use the prefix
+   "html body.has-sidebar" so they outrank the earlier per-page rules.
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   1. Page backgrounds
+   Each page group keeps its own photo, but the photo now lives on one
+   fixed layer (body::before) that fills exactly the area to the right
+   of the sidebar. A veil sits on top of it so the picture stays visible
+   while text on top of it stays readable. A second layer (body::after)
+   holds slow drifting colour glows.
+   --------------------------------------------------------------------- */
+html body.has-sidebar {
+  --veil-a: .64;                 /* veil strength at the top of the page */
+  --veil-b: .86;                 /* veil strength at the bottom */
+  --stage-blur: 0px;
+  --stage-image: none;
+  --hero-image: url("https://images.unsplash.com/photo-1554196278-f6a49cff326c?auto=format&fit=crop&fm=jpg&w=2200&q=82");
+  background-image: none;
+  background-color: #f4f7fc;
+}
+html body.has-sidebar.page-onboarding     { --stage-image: url("https://images.pexels.com/photos/450035/pexels-photo-450035.jpeg?auto=compress&cs=tinysrgb&w=1920"); --veil-a: .5;  --veil-b: .78; }
+html body.has-sidebar.page-troubleshooting{ --stage-image: url("https://images.pexels.com/photos/37821110/pexels-photo-37821110.jpeg?auto=compress&cs=tinysrgb&w=1920"); --veil-a: .6; --veil-b: .76; --stage-blur: 2px; }
+html body.has-sidebar.page-account        { --stage-image: url("https://images.pexels.com/photos/8004076/pexels-photo-8004076.jpeg?auto=compress&cs=tinysrgb&w=1920"); }
+html body.has-sidebar.page-dashboard      { --stage-image: url("https://images.pexels.com/photos/3183185/pexels-photo-3183185.jpeg?auto=compress&cs=tinysrgb&w=1920"); }
+html body.has-sidebar.page-learning       { --stage-image: url("https://images.pexels.com/photos/8199761/pexels-photo-8199761.jpeg?auto=compress&cs=tinysrgb&w=1920"); --veil-a: .62; }
+html body.has-sidebar.page-admin          { --stage-image: url("https://images.pexels.com/photos/7988114/pexels-photo-7988114.jpeg?auto=compress&cs=tinysrgb&w=1920"); --veil-a: .78; --veil-b: .92; }
+
+html body.has-sidebar::before {
+  content: "";
+  position: fixed;
+  z-index: -2;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(180deg, rgba(246, 249, 255, var(--veil-a)) 0%, rgba(244, 248, 254, var(--veil-b)) 100%),
+    var(--stage-image);
+  background-size: cover, cover;
+  background-position: center, center;
+  background-repeat: no-repeat;
+  filter: blur(var(--stage-blur));
+  transform: scale(1.04);          /* hides the soft edge a blur leaves */
+}
+html body.has-sidebar::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(520px 420px at 14% 16%, rgba(88, 126, 240, .16), transparent 70%),
+    radial-gradient(480px 400px at 88% 82%, rgba(88, 196, 172, .14), transparent 70%);
+  background-repeat: no-repeat;
+}
+
+@media (min-width: 1121px) {
+  /* Fit the background to the content area only, not the part under the sidebar. */
+  html body.has-sidebar::before,
+  html body.has-sidebar::after { left: var(--sidebar-w, 272px); }
+}
+
+/* ---------------------------------------------------------------------
+   2. Home hero: the photo fits the full content width and fades out
+   at the bottom instead of ending on a hard line.
+   --------------------------------------------------------------------- */
+@media (min-width: 1121px) {
+  html body.has-sidebar.page-home .home-page {
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: clamp(1.5rem, 4vw, 3rem);
+  }
+  html body.has-sidebar.page-home .home-page::before {
+    inset: 0 0 auto 0;
+    width: auto;
+    max-width: none;
+    height: clamp(460px, 64vh, 660px);
+    transform: none;
+    background-image:
+      linear-gradient(100deg, rgba(246, 249, 255, .95) 0%, rgba(246, 249, 255, .84) 36%, rgba(246, 249, 255, .46) 72%, rgba(246, 249, 255, .3) 100%),
+      radial-gradient(ellipse at 14% 0%, rgba(99, 143, 226, .16), transparent 46%),
+      var(--hero-image);
+    background-size: cover, cover, cover;
+    background-position: center, center, center 42%;
+    -webkit-mask-image: linear-gradient(180deg, #000 0, #000 70%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 0, #000 70%, transparent 100%);
+  }
+}
+
+/* ---------------------------------------------------------------------
+   3. Readability: text that sits directly on a photo gets a soft panel
+   --------------------------------------------------------------------- */
+html body.has-sidebar main h1,
+html body.has-sidebar main .lead,
+html body.has-sidebar main .eyebrow { text-shadow: 0 1px 14px rgba(255, 255, 255, .85); }
+
+/* Chat screen: header and progress row become frosted panels */
+html body.has-sidebar .chat-head,
+html body.has-sidebar .chat-progress {
+  border: 1px solid rgba(214, 224, 240, .95);
+  background: rgba(255, 255, 255, .86);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15);
+  box-shadow: 0 6px 20px rgba(28, 48, 88, .07);
+}
+html body.has-sidebar .chat-head { padding: .6rem .8rem .6rem .7rem; border-radius: 18px; }
+html body.has-sidebar .chat-progress { padding: .6rem 1rem; border-radius: 14px; }
+html body.has-sidebar .chat-title h1 { color: #182940; text-shadow: none; }
+html body.has-sidebar .chat-title p,
+html body.has-sidebar .chat-title .device-context { color: #4b5d78; }
+html body.has-sidebar .chat-progress strong { color: #182940; }
+html body.has-sidebar .chat-thread {
+  background: rgba(255, 255, 255, .9);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+html body.has-sidebar .chat-dock {
+  background: rgba(255, 255, 255, .92);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+/* ---------------------------------------------------------------------
+   4. Design polish
+   --------------------------------------------------------------------- */
+html { scrollbar-color: #b7c5de transparent; }
+
+/* Sidebar: soft tint behind the logo, gradient on the current page */
+@media (min-width: 1121px) {
+  html body.has-sidebar:not(.no-sidebar) .site-header {
+    background: linear-gradient(180deg, #f2f7ff 0, #ffffff 240px);
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-header .brand-mark {
+    box-shadow: 0 8px 18px rgba(49, 88, 220, .28), inset 0 1px 0 rgba(255, 255, 255, .35);
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-nav a[aria-current="page"],
+  html body.has-sidebar:not(.no-sidebar) .site-nav .nav-links a[aria-current="page"] {
+    background: linear-gradient(100deg, #e6efff 0%, #f1f5ff 100%);
+    box-shadow: 0 4px 12px rgba(49, 88, 220, .1);
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-nav .nav-user { position: relative; }
+  html body.has-sidebar:not(.no-sidebar) .site-nav .nav-user::after {
+    content: "";
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    margin-left: auto;
+    border-radius: 50%;
+    background: #22b07d;
+    box-shadow: 0 0 0 3px rgba(34, 176, 125, .18);
+  }
+}
+
+/* Cards: a thin gradient accent along the top edge of the main forms */
+html body.has-sidebar.page-home .home-page .ask {
+  background:
+    linear-gradient(90deg, #3a6cf0, #6b57e0 55%, #2fb59a) top / 100% 4px no-repeat,
+    rgba(255, 255, 255, .96);
+}
+html body.has-sidebar .auth-form,
+html body.has-sidebar .welcome-card,
+html body.has-sidebar .shot-card {
+  background:
+    linear-gradient(90deg, #3a6cf0, #6b57e0 55%, #2fb59a) top / 100% 4px no-repeat,
+    rgba(255, 255, 255, .95);
+}
+
+/* Progress bar: gradient fill with a moving highlight */
+html body.has-sidebar .progress { background: rgba(193, 207, 232, .55); }
+html body.has-sidebar .progress-fill {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(90deg, #3672ef, #7a5ce8);
+  border-radius: inherit;
+}
+html body.has-sidebar .progress-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .45) 50%, transparent 70%);
+  transform: translateX(-100%);
+}
+
+/* Chat bubbles */
+html body.has-sidebar .msg.user { background: linear-gradient(135deg, #3b6df0, #5b53e0); box-shadow: 0 6px 16px rgba(59, 109, 240, .22); }
+html body.has-sidebar .msg.bot { background: #f1f5fc; border: 1px solid #e1e9f5; }
+html body.has-sidebar .msg-latest { background: linear-gradient(160deg, #ffffff 0%, #f6f9ff 100%); box-shadow: 0 10px 28px rgba(49, 88, 220, .1); }
+
+/* Choice buttons and device cards: clearer hover and selected states */
+html body.has-sidebar .choice-btn:hover { box-shadow: 0 10px 24px rgba(49, 88, 220, .14); }
+html body.has-sidebar .device-card { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, background-color .2s ease; }
+html body.has-sidebar .device:not(.is-soon) .device-card:hover {
+  transform: translateY(-3px);
+  border-color: #aebff2;
+  box-shadow: 0 14px 28px rgba(49, 88, 220, .13);
+}
+html body.has-sidebar .session-item,
+html body.has-sidebar .saved-device-card { transition: transform .2s ease, box-shadow .2s ease; }
+html body.has-sidebar .session-item:hover,
+html body.has-sidebar .saved-device-card:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(28, 48, 88, .11); }
+
+/* Primary buttons: light sweep on hover */
+html body.has-sidebar .btn-primary { position: relative; overflow: hidden; isolation: isolate; }
+html body.has-sidebar .btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .28) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform .6s ease;
+}
+html body.has-sidebar .btn-primary:hover::after { transform: translateX(120%); }
+
+/* Footer: gradient hairline instead of a flat rule */
+html body.has-sidebar .site-footer { position: relative; border-top: 0; }
+html body.has-sidebar .site-footer::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #7b9cf0 30%, #8f7cf0 60%, #5fc9b3 85%, transparent);
+  opacity: .7;
+}
+
+/* ---------------------------------------------------------------------
+   5. Animation (skipped for people who ask for reduced motion)
+   --------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* One entrance for the page content */
+  html body.has-sidebar main { animation: av-page-in .5s cubic-bezier(.2, .7, .2, 1) backwards; }
+
+  /* Home: the intro and form steps arrive one after another */
+  html body.has-sidebar.page-home .home-page .start-head > * { animation: av-rise .6s cubic-bezier(.2, .7, .2, 1) backwards; }
+  html body.has-sidebar.page-home .home-page .start-head > :nth-child(1) { animation-delay: .05s; }
+  html body.has-sidebar.page-home .home-page .start-head > :nth-child(2) { animation-delay: .13s; }
+  html body.has-sidebar.page-home .home-page .start-head > :nth-child(3) { animation-delay: .21s; }
+  html body.has-sidebar.page-home .home-page .ask { animation: av-rise .65s .22s cubic-bezier(.2, .7, .2, 1) backwards; }
+  html body.has-sidebar.page-home .home-page .ask > .ask-block { animation: av-rise .55s cubic-bezier(.2, .7, .2, 1) backwards; }
+  html body.has-sidebar.page-home .home-page .ask > .ask-block:nth-child(1) { animation-delay: .32s; }
+  html body.has-sidebar.page-home .home-page .ask > .ask-block:nth-child(2) { animation-delay: .4s; }
+  html body.has-sidebar.page-home .home-page .ask > .ask-block:nth-child(3) { animation-delay: .48s; }
+  html body.has-sidebar.page-home .home-page .device { animation: av-pop .45s cubic-bezier(.2, .8, .3, 1.2) backwards; }
+  html body.has-sidebar.page-home .home-page .device:nth-child(1) { animation-delay: .42s; }
+  html body.has-sidebar.page-home .home-page .device:nth-child(2) { animation-delay: .48s; }
+  html body.has-sidebar.page-home .home-page .device:nth-child(3) { animation-delay: .54s; }
+  html body.has-sidebar.page-home .home-page .device:nth-child(4) { animation-delay: .6s; }
+
+  /* Slow drift on the background glows */
+  html body.has-sidebar::after { animation: av-glow 22s ease-in-out infinite alternate; }
+
+  /* Sidebar: items slide in once, current-page bar grows */
+  html body.has-sidebar .site-nav .nav-links > a,
+  html body.has-sidebar .site-nav .nav-account > * { animation: av-side-in .45s cubic-bezier(.2, .7, .2, 1) backwards; }
+  html body.has-sidebar .site-nav .nav-links > a:nth-child(1) { animation-delay: .06s; }
+  html body.has-sidebar .site-nav .nav-links > a:nth-child(2) { animation-delay: .11s; }
+  html body.has-sidebar .site-nav .nav-links > a:nth-child(3) { animation-delay: .16s; }
+  html body.has-sidebar .site-nav .nav-links > a:nth-child(4) { animation-delay: .21s; }
+  html body.has-sidebar .site-nav .nav-links > a:nth-child(5) { animation-delay: .26s; }
+  html body.has-sidebar .site-nav .nav-account > :nth-child(1) { animation-delay: .24s; }
+  html body.has-sidebar .site-nav .nav-account > :nth-child(2) { animation-delay: .29s; }
+  html body.has-sidebar .site-nav .nav-account > :nth-child(3) { animation-delay: .34s; }
+  html body.has-sidebar .site-nav .nav-account > :nth-child(4) { animation-delay: .39s; }
+  html body.has-sidebar .site-nav a[aria-current="page"]::before { animation: av-bar .5s .2s cubic-bezier(.2, .7, .2, 1) backwards; transform-origin: center; }
+  html body.has-sidebar .site-header .brand-mark { transition: transform .25s ease; }
+  html body.has-sidebar .site-header .brand:hover .brand-mark { transform: rotate(-6deg) scale(1.06); }
+  html body.has-sidebar .site-nav .nav-links a .bi { transition: transform .2s ease, color .2s ease; }
+  html body.has-sidebar .site-nav .nav-links a:hover .bi { transform: scale(1.14) rotate(-4deg); }
+  html body.has-sidebar .site-nav .nav-links a:hover { transform: translateX(2px); }
+  html body.has-sidebar .site-nav .nav-user::after { animation: av-pulse 2.4s ease-out infinite; }
+
+  /* Chat: messages pop in from their own side, progress fills and shimmers */
+  html body.has-sidebar .chat-head,
+  html body.has-sidebar .chat-progress { animation: av-rise .5s cubic-bezier(.2, .7, .2, 1) backwards; }
+  html body.has-sidebar .chat-progress { animation-delay: .08s; }
+  html body.has-sidebar .chat-thread .msg.user { animation: av-from-right .4s cubic-bezier(.2, .7, .2, 1) backwards; }
+  html body.has-sidebar .chat-thread .msg.bot,
+  html body.has-sidebar .chat-thread .understood { animation: av-from-left .4s cubic-bezier(.2, .7, .2, 1) backwards; }
+  html body.has-sidebar .progress-fill { transform-origin: left center; animation: av-grow .9s .15s cubic-bezier(.2, .7, .2, 1) backwards; }
+  html body.has-sidebar .progress-fill::after { animation: av-shimmer 2.6s 1s ease-in-out infinite; }
+  html body.has-sidebar .choices > * { animation: av-rise .45s cubic-bezier(.2, .7, .2, 1) backwards; }
+  html body.has-sidebar .choices > :nth-child(1) { animation-delay: .25s; }
+  html body.has-sidebar .choices > :nth-child(2) { animation-delay: .31s; }
+  html body.has-sidebar .choices > :nth-child(3) { animation-delay: .37s; }
+  html body.has-sidebar .choices > :nth-child(4) { animation-delay: .43s; }
+  html body.has-sidebar .choices > :nth-child(5) { animation-delay: .49s; }
+  html body.has-sidebar .choice-btn .go { transition: transform .2s ease, background .15s, color .15s; }
+  html body.has-sidebar .choice-btn:hover .go { transform: translateX(3px); }
+
+  /* Other pages: lists of sessions, devices and cards appear in sequence */
+  html body.has-sidebar .session-item,
+  html body.has-sidebar .saved-device-card { animation: av-rise .5s cubic-bezier(.2, .7, .2, 1) backwards; }
+  html body.has-sidebar .session-item:nth-child(2), html body.has-sidebar .saved-device-card:nth-child(2) { animation-delay: .06s; }
+  html body.has-sidebar .session-item:nth-child(3), html body.has-sidebar .saved-device-card:nth-child(3) { animation-delay: .12s; }
+  html body.has-sidebar .session-item:nth-child(4), html body.has-sidebar .saved-device-card:nth-child(4) { animation-delay: .18s; }
+  html body.has-sidebar .session-item:nth-child(n+5), html body.has-sidebar .saved-device-card:nth-child(n+5) { animation-delay: .24s; }
+  html body.has-sidebar .auth-form,
+  html body.has-sidebar .welcome-card { animation: av-rise .6s cubic-bezier(.2, .7, .2, 1) backwards; }
+}
+
+/* Slow drift on the hero photo. Desktop only: on smaller screens the hero is
+   centred with a transform, which this animation would replace. */
+@media (min-width: 1121px) and (prefers-reduced-motion: no-preference) {
+  html body.has-sidebar.page-home .home-page::before { animation: av-hero 28s ease-in-out infinite alternate; }
+}
+
+@keyframes av-page-in   { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes av-rise      { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes av-pop       { from { opacity: 0; transform: translateY(10px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes av-side-in   { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+@keyframes av-from-left { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+@keyframes av-from-right{ from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@keyframes av-bar       { from { opacity: 0; transform: scaleY(.2); } to { opacity: 1; transform: scaleY(1); } }
+@keyframes av-grow      { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes av-shimmer   { 0% { transform: translateX(-100%); } 60%, 100% { transform: translateX(100%); } }
+@keyframes av-pulse     { 0% { box-shadow: 0 0 0 0 rgba(34, 176, 125, .45); } 70%, 100% { box-shadow: 0 0 0 7px rgba(34, 176, 125, 0); } }
+@keyframes av-hero      { from { transform: scale(1) translate3d(0, 0, 0); } to { transform: scale(1.05) translate3d(-.8%, 1%, 0); } }
+@keyframes av-glow      { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(2.5%, -2%, 0) scale(1.04); } }

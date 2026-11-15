@@ -65,7 +65,7 @@ def test_admins_can_open_every_page(client, url):
 def test_admin_link_only_shows_for_admins(client):
     _login(client, "user@example.com")
     assert 'href="/admin"' not in page(client, "/")
-    client.get("/logout")
+    client.post("/logout")
     _login(client, "admin@example.com", role="ADMIN")
     assert 'href="/admin"' in page(client, "/")
 

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}History · alalAI{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
-{% block content %}
+{% block content %}{% from "_icons.html" import icon %}
 <section class="wrap dash">
   <div class="page-head"><div><p class="eyebrow">Saved sessions</p><h1>My troubleshooting history</h1><p class="lead">Pick up unfinished sessions or review what alalAI suggested before.</p></div><a class="btn btn-primary" href="{{ url_for('home.home') }}">New troubleshooting</a></div>
   {% if rows %}
@@ -14,7 +14,7 @@
     {% endfor %}
   </div>
   {% else %}
-  <div class="empty-state"><div class="empty-icon" aria-hidden="true">—</div><h2>No saved sessions yet</h2><p class="lead">Start troubleshooting while signed in and your session will appear here.</p><a class="btn btn-primary" href="{{ url_for('home.home') }}">Start troubleshooting</a></div>
+  <div class="empty-state"><div class="empty-icon" aria-hidden="true">{{ icon('clock-history') }}</div><h2>No saved sessions yet</h2><p class="lead">Start troubleshooting while signed in and your session will appear here.</p><a class="btn btn-primary" href="{{ url_for('home.home') }}">Start troubleshooting</a></div>
   {% endif %}
 </section>
 {% endblock %}
