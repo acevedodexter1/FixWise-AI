@@ -4,7 +4,7 @@
 <h1>Users</h1>
 <div class="table-wrap">
 <table class="admin-table">
-  <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Joined</th><th scope="col" class="num">Sessions</th></tr></thead>
+  <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Joined</th><th scope="col" class="num">Sessions</th><th scope="col">Control</th></tr></thead>
   <tbody>
   {% for u in pagination.items %}
     <tr>
@@ -13,13 +13,22 @@
       <td>{% if u.role == 'ADMIN' %}<span class="badge badge-active">Admin</span>{% else %}User{% endif %}</td>
       <td>{{ u.created_at.strftime('%b %d, %Y') if u.created_at else '' }}</td>
       <td class="num">{{ counts.get(u.id, 0) }}</td>
+      <td>
+        {% if u.id != current_user.id %}
+        <form method="post" action="{{ url_for('admin.set_user_role', user_id=u.id) }}" class="inline-form">
+          {{ confirm_form.csrf_token }}
+          <input type="hidden" name="role" value="{{ 'USER' if u.role == 'ADMIN' else 'ADMIN' }}">
+          <button type="submit" class="btn btn-ghost btn-sm">{{ 'Make user' if u.role == 'ADMIN' else 'Make admin' }}</button>
+        </form>
+        {% else %}<span class="note">Your account</span>{% endif %}
+      </td>
     </tr>
   {% else %}
-    <tr><td colspan="5" class="empty">No users yet.</td></tr>
+    <tr><td colspan="6" class="empty">No users yet.</td></tr>
   {% endfor %}
   </tbody>
 </table>
 </div>
 {% include "admin/_pager.html" %}
-<p class="note">To make someone an admin, they register first, then run <code>python make_admin.py their@email.com</code> on the server.</p>
+<p class="note">You cannot change your own role, and the last admin cannot be demoted. New admins can also be made on the server with <code>python make_admin.py their@email.com</code>.</p>
 {% endblock %}

@@ -22,7 +22,7 @@ def _ai_on(client, monkeypatch, analysis=None, fail=False):
     client.application.config["AI_API_KEY"] = "test-key"
     calls = []
 
-    def fake(image, note, categories):
+    def fake(image, note, categories, language="en"):
         calls.append((image, note))
         if fail:
             raise RuntimeError("model does not accept images")
@@ -119,7 +119,7 @@ def test_unknown_error_still_lets_the_user_continue(client):
 def test_image_without_ai_explains_and_does_not_crash(client):
     html = _upload(client).get_data(as_text=True)
     assert "needs the AI feature" in html
-    assert "Start troubleshooting" not in html
+    assert "Start guided troubleshooting" not in html  # the header link is not the continue button
 
 
 def test_text_from_the_screenshot_is_escaped(client, monkeypatch):
@@ -140,9 +140,9 @@ def test_ai_reads_the_screenshot_and_the_result_is_shown(client, monkeypatch):
 
 def test_ai_failure_falls_back_to_a_message_and_typed_text_still_works(client, monkeypatch):
     _ai_on(client, monkeypatch, fail=True)
-    html = _upload(client, text="printer is offline").get_data(as_text=True)
+    html = _upload(client, text="USB device not recognized").get_data(as_text=True)
     assert "could not read that screenshot" in html
-    assert "Printer is offline" in html  # the typed text was still looked up
+    assert "USB device not recognized" in html  # the typed text was still looked up
 
 
 def test_ai_limit_per_visit_is_enforced(client, monkeypatch):
@@ -166,18 +166,18 @@ def test_each_ai_attempt_counts_even_when_it_fails(client, monkeypatch):
 def test_specific_known_error_beats_the_ai_category(client):
     client.application.config["AI_API_KEY"] = ""
     with client.application.app_context():
-        result = screenshot_service.analyze(None, "Printer is offline", CATEGORIES)
-    assert result["category"] == "printer"
+        result = screenshot_service.analyze(None, "USB device not recognized", CATEGORIES)
+    assert result["category"] == "usb"
 
 
 def test_vague_known_error_defers_to_the_ai(client, monkeypatch):
     client.application.config["AI_API_KEY"] = "test-key"
     monkeypatch.setattr(screenshot_service, "read_with_ai",
-                        lambda *a: _analysis(error_text="printer not responding", category="printer"))
+                        lambda *a: _analysis(error_text="program not responding", category="performance"))
     with client.application.app_context():
         result = screenshot_service.analyze(("image/png", PNG), "", CATEGORIES)
     assert result["match"]["generic"] is True
-    assert result["category"] == "printer"  # not "performance"
+    assert result["category"] == "performance"
 
 
 # ---------- handing over to the normal flow ----------
@@ -191,25 +191,37 @@ def test_the_hint_tests_use_text_no_category_keyword_matches():
 
 
 def test_category_hint_is_used_only_when_nothing_else_knows(client):
-    client.post("/troubleshoot", data={"problem": NO_KEYWORD_TEXT, "category_hint": "network"})
+    client.post("/troubleshoot", data={
+        "problem": NO_KEYWORD_TEXT, "category_hint": "network",
+        "device_brand": "general", "device_model": "Test laptop",
+    })
     with client.session_transaction() as s:
         assert s["ts"]["category"] == "network"
 
 
 def test_category_hint_does_not_override_a_clear_problem(client):
-    client.post("/troubleshoot", data={"problem": "my wifi has no internet", "category_hint": "printer"})
+    client.post("/troubleshoot", data={
+        "problem": "my wifi has no internet", "category_hint": "battery",
+        "device_brand": "general", "device_model": "Test laptop",
+    })
     with client.session_transaction() as s:
         assert s["ts"]["category"] == "network"
 
 
 def test_forged_category_hint_is_ignored(client):
-    client.post("/troubleshoot", data={"problem": NO_KEYWORD_TEXT, "category_hint": "../../etc"})
+    client.post("/troubleshoot", data={
+        "problem": NO_KEYWORD_TEXT, "category_hint": "../../etc",
+        "device_brand": "general", "device_model": "Test laptop",
+    })
     with client.session_transaction() as s:
         assert s["ts"]["category"] == "unknown"
 
 
 def test_safety_rules_still_apply_to_text_from_a_screenshot(client):
-    client.post("/troubleshoot", data={"problem": "Error shown on screen: battery is swollen", "category_hint": "battery"})
+    client.post("/troubleshoot", data={
+        "problem": "Error shown on screen: battery is swollen", "category_hint": "battery",
+        "device_brand": "general", "device_model": "Test laptop",
+    })
     html = page(client)
     assert "Professional assistance recommended" in html
 

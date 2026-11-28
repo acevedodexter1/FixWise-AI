@@ -62,7 +62,8 @@ def build_error_cases(files):
     return cases
 
 
-def load_error_cases(directory=CASES_DIR):
+def load_error_cases(directory=None):
+    directory = CASES_DIR if directory is None else directory
     files = []
     for path in sorted(Path(directory).glob("*.json")):
         try:
@@ -73,6 +74,12 @@ def load_error_cases(directory=CASES_DIR):
 
 
 ERROR_CASES = load_error_cases()
+
+
+def reload():
+    """Reload curated error cases after an admin edit. Raises KnowledgeError if invalid."""
+    global ERROR_CASES
+    ERROR_CASES = load_error_cases()
 
 
 def match_error(text, cases=None):

@@ -1,15 +1,13 @@
-{% if current_user.is_authenticated %}
-  <div class="field device-pick">
+{% if current_user.is_authenticated and devices %}
+  <div class="field device-pick" id="saved-device-field">
     {% if devices %}
       <label for="device_id">{{ tr('Which device is this about?') }} <span class="optional">{{ tr('(optional)') }}</span></label>
       <select id="device_id" name="device_id">
         <option value="">{{ tr('No saved device') }}</option>
         {% for d in devices %}
-          <option value="{{ d.id }}">{{ d.name }} · {{ d.device_type }}{% if d.os %} · {{ d.os }}{% endif %}</option>
+          <option value="{{ d.id }}" data-brand="{{ d.brand|e }}" data-model="{{ d.model|e }}">{{ d.name }} · {{ d.device_type }}{% if d.os %} · {{ d.os }}{% endif %}</option>
         {% endfor %}
       </select>
-    {% else %}
-      <p class="hint"><a href="{{ url_for('devices.add') }}">{{ tr('Add a device') }}</a> {{ tr('so your reports can include its details.') }}</p>
     {% endif %}
   </div>
 {% endif %}

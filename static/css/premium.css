@@ -1,0 +1,296 @@
+/* =====================================================================
+   Premium finishing layer.
+   Loaded last so it can normalize the palette, depth and icon rhythm
+   without changing any template markup, route behaviour or JS hooks.
+   ===================================================================== */
+
+:root {
+  --bg: #f5f7fb;
+  --surface: #ffffff;
+  --surface-soft: #f2f6fc;
+  --ink: #16243b;
+  --muted: #5f6f87;
+  --line: #dde5f0;
+  --signal: #2f61d5;
+  --signal-dark: #244caa;
+  --signal-soft: #edf3ff;
+  --accent: #0f8b79;
+  --accent-soft: #e7f6f2;
+  --warn: #966100;
+  --warn-soft: #fff5df;
+  --danger: #b23a48;
+  --danger-soft: #fdecef;
+  --navy: #0f1b36;
+  --navy-raised: #182948;
+  --violet: #6e57d8;
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 26px;
+  --shadow-sm: 0 3px 10px rgba(24, 42, 78, .06);
+  --shadow-md: 0 18px 44px rgba(24, 42, 78, .10);
+}
+
+html { scroll-padding-top: 5.25rem; }
+body { color: var(--ink); background: var(--bg); }
+
+/* One visual language for headings and inline Bootstrap Icons. */
+main h1, main h2, main h3, .site-footer h3 { font-family: var(--heading); letter-spacing: -.02em; line-height: 1.18; }
+.bi { width: 1.08em; height: 1.08em; flex: 0 0 auto; vertical-align: -.14em; }
+.site-nav .nav-label .bi, .footer-col .bi { width: 18px; height: 18px; }
+.tabbar .tab-icon .bi { width: 21px; height: 21px; }
+.device-card > .bi { width: 28px; height: 28px; margin-bottom: .35rem; color: var(--signal); }
+.quick button > .bi { width: 17px; height: 17px; color: var(--signal); }
+.footer-safety > .bi { width: 22px; height: 22px; color: var(--accent); }
+
+/* Surfaces: consistent borders, radii and soft elevation. */
+.card, .sheet, .auth-form, .welcome-card, .placeholder-card, .ask,
+.feedback-card, .empty-state, .session-item, .saved-device-card,
+.admin-nav, .stats > div, .admin-cols > section, .trend-card, .testimonial-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.card, .sheet, .auth-form, .welcome-card, .placeholder-card, .ask,
+.feedback-card, .empty-state { box-shadow: var(--shadow-md); }
+
+.start-head, .auth-header, .page-head, .ts-top, .admin-header, .section-heading {
+  border: 1px solid rgba(215, 225, 239, .9);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, .84);
+  box-shadow: var(--shadow-sm);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+/* Eyebrows, badges and pills share the same quiet geometry. */
+.eyebrow { border-radius: 999px; font-weight: 700; letter-spacing: .01em; }
+.pill, .badge-resolved, .badge-escalated, .badge-active, .badge-unresolved,
+.risk-low, .risk-medium, .risk-high {
+  border-radius: 999px;
+  padding: .28rem .66rem;
+  font-size: .78rem;
+  font-weight: 700;
+}
+.badge-resolved, .risk-low { background: var(--accent-soft); color: #126f5f; }
+.badge-escalated, .risk-medium { background: var(--warn-soft); color: var(--warn); }
+.badge-active { background: var(--signal-soft); color: var(--signal-dark); }
+.badge-unresolved { background: #eef2f7; color: var(--muted); }
+
+/* Buttons: one predictable focus, hover and active treatment. */
+.btn, .quick button, .choice-btn, .pill-btn {
+  border-radius: var(--radius-sm);
+  font-weight: 650;
+  transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease, border-color .16s ease;
+}
+.btn-primary {
+  border-color: var(--signal-dark);
+  background: linear-gradient(120deg, #356de0, var(--signal-dark));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 8px 18px rgba(47, 97, 213, .22);
+}
+.btn-primary:hover {
+  border-color: #1d3f8d;
+  background: linear-gradient(120deg, #2a5dc8, #1d3f8d);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 11px 24px rgba(47, 97, 213, .28);
+}
+.btn-ghost { border-color: #cfd9e8; background: rgba(255, 255, 255, .95); color: #263952; }
+.btn-ghost .bi { color: var(--signal); }
+.btn-danger { border-color: #ecc8ce; background: #fff; color: var(--danger); }
+.btn-danger:hover { border-color: #e2a7b0; background: var(--danger-soft); color: #8f2431; }
+
+@media (hover: hover) {
+  .btn:hover:not(:disabled), .quick button:hover, .choice-btn:hover { transform: translateY(-1px); }
+  .btn:active:not(:disabled), .quick button:active, .choice-btn:active { transform: translateY(0) scale(.99); }
+}
+
+:is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid rgba(47, 97, 213, .28);
+  outline-offset: 2px;
+}
+
+/* Form controls: generous touch targets and a single focus ring. */
+.field input, .field select, .field textarea, .device-details select,
+.device-details input, .device-brand-field input, .ask textarea,
+.shot-col textarea, .filters input, .filters select {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1rem;
+}
+:is(.field input, .field select, .field textarea, .device-details select,
+   .device-details input, .device-brand-field input, .ask textarea,
+   .shot-col textarea, .filters input, .filters select):focus {
+  border-color: #8faced;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(47, 97, 213, .12);
+  outline: none;
+}
+.field-error { color: var(--danger); font-weight: 600; }
+
+/* The problem box stays directly tappable; dictation is an optional neighbour, not an overlay. */
+.problem-input { position: relative; z-index: 6; display: flex; flex-direction: column; gap: .55rem; }
+.problem-input textarea { position: relative; z-index: 1; pointer-events: auto; touch-action: manipulation; }
+.problem-mic-button {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 40px;
+  padding: .45rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255,255,255,.9);
+  color: var(--ink);
+  font-size: .82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.problem-mic-button .bi { color: var(--signal); }
+.problem-mic-button:disabled { cursor: not-allowed; opacity: .55; }
+.problem-mic-button.is-listening { border-color: var(--signal); background: #eef3ff; color: #23408a; }
+.problem-mic-note, .problem-mic-status { margin: .35rem 0 0; color: var(--muted); font-size: .75rem; line-height: 1.4; }
+.problem-mic-status:empty { display: none; }
+body.page-dark .problem-mic-button { background: var(--surface-soft); color: var(--ink); }
+
+/* Navigation rail: deeper contrast, clearer active state. */
+@media (min-width: 1121px) {
+  .site-header {
+    background: linear-gradient(180deg, var(--navy-raised) 0%, var(--navy) 100%);
+    border-right-color: rgba(174, 194, 235, .16);
+  }
+  .site-nav a { border-radius: 12px; }
+  .site-nav .nav-label .bi { color: #9fb5e2; }
+  .site-nav a[aria-current="page"] { box-shadow: 0 8px 20px rgba(18, 40, 92, .28); }
+  .site-nav a[aria-current="page"] .bi { color: #fff; }
+  .nav-signup { border-radius: 12px; }
+}
+
+/* Home: hero copy, device tiles and the visual model picker. */
+.page-home .start-head h1 { font-size: clamp(2rem, 4vw, 3rem); }
+.home-kicker { color: var(--accent); font-weight: 700; }
+.home-kicker .bi { color: var(--accent); }
+.device-grid { gap: .7rem; }
+.device-card {
+  border-radius: var(--radius-md);
+  background: linear-gradient(160deg, #fff 0%, #f8faff 100%);
+}
+.device:not(.is-soon):hover .device-card {
+  border-color: #a9c0ef;
+  box-shadow: 0 10px 24px rgba(47, 97, 213, .12);
+}
+.device input:focus-visible + .device-card { outline: 3px solid rgba(47, 97, 213, .3); outline-offset: 2px; }
+.device input:checked + .device-card {
+  border-color: var(--signal);
+  background: var(--signal-soft);
+  box-shadow: 0 0 0 3px rgba(47, 97, 213, .13), 0 10px 24px rgba(47, 97, 213, .12);
+}
+
+.model-picker {
+  border-color: #d7e2f1;
+  border-radius: var(--radius-md);
+  background: linear-gradient(160deg, #f8fbff 0%, #f1f6fd 100%);
+}
+.model-picker-head strong { font-family: var(--heading); font-size: 1.02rem; }
+.model-count { color: var(--signal-dark); }
+.model-tab { border-radius: 999px; }
+.model-card { border-radius: 14px; }
+.model-card.is-picked {
+  box-shadow: 0 0 0 3px rgba(47, 97, 213, .14), 0 8px 18px rgba(47, 97, 213, .12);
+}
+.model-photo {
+  height: 82px;
+  border-radius: 11px;
+  background: linear-gradient(150deg, #fff 0%, #eef3fb 100%);
+}
+.model-photo img { object-fit: contain; }
+.model-source { font-size: .76rem; font-weight: 650; }
+.quick button { border-radius: 999px; }
+.quick button.is-picked { border-color: var(--signal); color: var(--signal-dark); }
+
+/* Troubleshooting: frosted chat surfaces and clearer choice cards. */
+.chat-head, .chat-progress, .chat-thread, .chat-dock {
+  border-color: rgba(210, 222, 239, .9);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  backdrop-filter: blur(14px) saturate(1.1);
+}
+.msg { border-radius: 18px; }
+.msg.user { box-shadow: 0 7px 18px rgba(47, 97, 213, .2); }
+.msg.bot { border-color: var(--line); background: #f4f7fc; }
+.msg-latest { border-left-color: var(--signal); }
+.choice-btn {
+  border-color: var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.choice-btn:hover { border-color: #9eb7ea; background: var(--signal-soft); }
+.choice-btn .go { border-radius: 9px; background: var(--signal-soft); color: var(--signal); }
+.choice-btn:hover .go { background: var(--signal); color: #fff; }
+.detail-label { color: var(--signal-dark); font-weight: 700; }
+.command { background: #eef3fb; }
+
+/* Dashboard, history and admin tables. */
+.table-wrap {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.admin-table th { background: #f2f6fc; color: var(--ink); }
+.admin-table tbody tr:hover { background: var(--signal-soft); }
+.session-item, .saved-device-card, .testimonial-card { transition: transform .16s ease, box-shadow .16s ease; }
+@media (hover: hover) {
+  .session-item:hover, .saved-device-card:hover, .testimonial-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+}
+
+/* Footer: calmer divider and safer icon alignment. */
+.site-footer { border-top-color: var(--line); }
+.footer-col a { border-radius: 8px; }
+.footer-bottom { border-top-color: var(--line); }
+
+/* Responsive refinements. Existing breakpoints keep their layout; these
+   rules only tighten spacing and prevent overflow on small screens. */
+@media (max-width: 1120px) {
+  .site-nav { border-top-color: var(--line); }
+  .tabbar { border-top-color: var(--line); }
+  .tabbar .tab-icon { border-radius: 10px; }
+}
+
+@media (max-width: 760px) {
+  .wrap { padding-inline: .9rem; }
+  .model-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .model-tabs::-webkit-scrollbar { display: none; }
+  .model-tab { flex: 0 0 auto; }
+  .model-grid { max-height: min(46vh, 340px); overflow-y: auto; overscroll-behavior: contain; }
+  .table-wrap { overflow-x: auto; }
+}
+
+@media (max-width: 560px) {
+  .start-head, .auth-header, .page-head, .ts-top, .admin-header, .section-heading {
+    padding: .85rem .95rem;
+    border-radius: 14px;
+  }
+  .quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .quick button { min-height: 44px; }
+  .device-card { min-height: 104px; }
+  .model-controls { grid-template-columns: 1fr; }
+  .model-preview { width: 100%; }
+  .footer-grid { gap: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

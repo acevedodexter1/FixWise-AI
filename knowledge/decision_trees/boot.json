@@ -31,7 +31,9 @@
   "windows logo",
   "inaccessible boot",
   "critical process died",
-  "kernel panic"
+  "kernel panic",
+  "stuck on the logo",
+  "pindot power"
  ],
  "start": "w_start",
  "nodes": {
@@ -63,9 +65,29 @@
     {
      "label": "Nothing happens at all, there are no lights",
      "next": "c_start"
+     },
+     {
+     "label": "The laptop powers on briefly, then the light changes or it shuts off again",
+     "next": "w_power_reset"
     }
    ]
   },
+   "w_power_reset": {
+    "type": "step",
+    "sources": ["ms_blank_screen", "dell_power_issues", "hp_power_boot"],
+    "caution": "If the laptop is unusually hot, smells burnt, is smoking, or the battery looks swollen, stop using it and get professional help. Do not keep repeating power attempts.",
+    "title": "Check the power safely",
+    "do": "Unplug USB accessories. Check the charger and cable for visible damage; do not use a damaged charger. Press the power button and Caps Lock: if a light responds, the laptop has power. If nothing responds, reconnect the charger to a working outlet and hold the power button for 20 seconds to force a restart. Do not open the laptop or remove an internal battery.",
+    "why": "Power-light colors differ by manufacturer, so the color alone cannot identify the fault. Dell uses the power button light and Caps Lock to tell whether the laptop has power; Microsoft treats blank-screen checks separately.",
+    "expect": "The power light or Caps Lock responds, and the fan or startup logo appears. If it shuts off again or stays blank, stop and contact a technician.",
+    "fixed": "w_done_power_reset",
+    "not_fixed": "w_pro_nostart"
+   },
+   "w_done_power_reset": {
+    "type": "resolved",
+    "cause": "The laptop completed startup after a safe power reset.",
+    "learn": "A power reset can clear a temporary power state, but it does not explain why the laptop shut down. If it happens again, stop using it and have it checked."
+   },
   "w_unplug": {
    "type": "step",
    "title": "Turn it off and unplug everything extra",

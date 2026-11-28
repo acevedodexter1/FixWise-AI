@@ -7,7 +7,7 @@ from sqlalchemy import func
 
 from extensions import db
 from models import AIAnalysis, AILesson, Device, TroubleshootingSession, User
-from services import decision_tree_service as tree
+from services import ai_service, decision_tree_service as tree
 from services import knowledge_service
 
 STATUSES = ("RESOLVED", "ESCALATED", "ACTIVE", "UNRESOLVED")
@@ -155,7 +155,11 @@ def outline(category):
     """The category's nodes in reading order (depth first from its start node), or None."""
     if category not in tree.START_NODES or category == "unknown":
         return None
-    order, seen, stack = [], set(), [tree.START_NODES[category]]
+    starts = [tree.START_NODES[category]] + [
+        node_id for (key, _), node_id in tree.DEVICE_STARTS.items()
+        if key == category and node_id != tree.START_NODES[category]
+    ]
+    order, seen, stack = [], set(), list(reversed(dict.fromkeys(starts)))
     while stack:
         node_id = stack.pop()
         if node_id in seen or tree.category_of(node_id) != category:
@@ -179,8 +183,12 @@ def error_cases():
 def ai_settings():
     cfg = current_app.config
     host = urlparse(cfg.get("AI_BASE_URL") or "").hostname or ""
+    status = ai_service.ai_status()
     return {
-        "enabled": bool(cfg.get("AI_API_KEY")),
+        "enabled": status["configured"],
+        "available": status["available"],
+        "reason": status["reason"],
+        "admin_disabled": status.get("admin_disabled", False),
         "provider_host": host or "default (OpenAI)",
         "model": cfg.get("AI_MODEL") or "not set",
         "vision_model": cfg.get("AI_VISION_MODEL") or "",

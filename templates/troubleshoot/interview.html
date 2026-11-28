@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Troubleshooting · alalAI{% endblock %}
-{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/troubleshoot.css') }}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/troubleshoot.css', v='studio-2') }}">{% endblock %}
 {% block body_class %}{% if node.type in ('question', 'step') %}chat-mode{% endif %}{% endblock %}
 {% block footer %}{% if node.type not in ('question', 'step') %}{{ super() }}{% endif %}{% endblock %}
 
@@ -8,6 +8,28 @@
 {% from "_icons.html" import icon %}
 
 {% macro restart_btn(label, cls) %}<form class="inline-form" method="post" action="{{ url_for('troubleshoot.restart') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="{{ cls }}">{{ icon('arrow-counterclockwise') }} {{ label }}</button></form>{% endmacro %}
+
+{% macro references_card(ts, refs) %}
+  <details class="references">
+    <summary>{{ icon('file-earmark-text') }} {{ tr('References for this troubleshooting') }} <span class="count">{{ refs|length }}</span><span class="chev">{{ icon('chevron-down') }}</span></summary>
+    <div class="references-body">
+      {% if ts.device_scope %}<p class="note"><strong>{{ tr('Evidence scope:') }}</strong> {{ ts.device_scope }}</p>{% endif %}
+      {% if refs %}
+        <p class="note">{{ tr('Official pages used in this session. alalAI simplifies the wording; follow the source if anything differs.') }}</p>
+        <ul>
+          {% for s in refs %}
+          <li>
+            <a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.title }}</a>
+            <small>{{ s.publisher }}{% if s.applies_to %} · {{ s.applies_to }}{% endif %}{% if s.last_reviewed %} · {{ tr('Checked') }} {{ s.last_reviewed }}{% endif %}</small>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="note">{{ tr('No verified official reference is attached to this session yet. alalAI used general safe checks only; ask the manufacturer or a technician for model-specific steps.') }}</p>
+      {% endif %}
+    </div>
+  </details>
+{% endmacro %}
 
 {% macro understood_card(ts) %}
   {% if ts.analysis and ts.analysis.summary %}
@@ -34,147 +56,212 @@
 {% endmacro %}
 
 {% if node.type in ('question', 'step') %}
-<section class="chat wrap" aria-label="Guided troubleshooting">
+<section class="chat wrap studio-chat" aria-label="{{ tr('Guided troubleshooting') }}">
   <div class="chat-head">
     <div class="chat-title">
       <span class="chat-avatar">{{ icon('wrench-adjustable-circle-fill') }}</span>
-      <div><h1>{{ category_label or 'Troubleshooting' }}</h1><p>{{ {'non_tech': 'Simple language', 'beginner': 'Guided explanations', 'professional': 'Technician detail'}.get(experience_level, 'Guided explanations') }} · one step at a time</p>{% if ts.device_info %}<small class="device-context">{{ ts.device_info.type }}{% if ts.device_info.brand %} · {{ ts.device_info.brand }}{% endif %}</small>{% endif %}</div>
+      <div><h1>{{ tr(category_label or 'Troubleshooting') }}</h1><p>{{ tr({'non_tech': 'Simple language', 'beginner': 'Guided explanations', 'professional': 'Technician detail'}.get(experience_level, 'Guided explanations')) }} · {{ tr('one step at a time') }}</p>{% if ts.device_info %}<small class="device-context">{{ ts.device_info.type }}{% if ts.device_info.brand %} · {{ ts.device_info.brand }}{% endif %}{% if ts.device_info.model %} {{ ts.device_info.model }}{% endif %}</small>{% endif %}</div>
     </div>
-    {{ restart_btn('Start over', 'btn btn-ghost btn-sm') }}
+    {{ restart_btn(tr('Start over'), 'btn btn-ghost btn-sm') }}
   </div>
 
   <div class="chat-progress">
-    <strong>Step {{ done + 1 }} of {{ total }}</strong>
-    <div class="progress" role="progressbar" aria-valuenow="{{ done + 1 }}" aria-valuemin="1" aria-valuemax="{{ total }}"><div class="progress-fill" style="width: {{ (done + 1) / total * 100 }}%"></div></div>
+    <strong>{{ tr('Step') }} {{ done + 1 }} {{ tr('of') }} {{ total }}</strong>
+    <div class="progress" role="progressbar" aria-label="{{ tr('Troubleshooting progress') }}" aria-valuenow="{{ done + 1 }}" aria-valuemin="1" aria-valuemax="{{ total }}"><div class="progress-fill" style="width: {{ (done + 1) / total * 100 }}%"></div></div>
   </div>
 
-  <div class="chat-thread" id="chat-thread" tabindex="0" aria-live="polite" aria-label="Conversation">
+  <div class="chat-context">
     {{ understood_card(ts) }}
-    <div class="msg user">{{ ts.problem }}</div>
-    {% for h in ts.history %}
-      <div class="msg bot">{{ h.text }}</div>
-      <div class="msg user">{{ h.answer }}</div>
-    {% endfor %}
+    {{ references_card(ts, session_references) }}
+  </div>
+
+  <div class="chat-thread" id="chat-thread" tabindex="0" aria-label="{{ tr('Conversation') }}">
+    <div class="msg user studio-problem">{{ ts.problem }}</div>
+    {% if ts.history %}
+    <details class="chat-recap">
+      <summary>{{ icon('clock-history') }} {{ tr('Earlier steps') }} <span class="count">{{ ts.history|length }}</span><span class="chev">{{ icon('chevron-down') }}</span></summary>
+      <div class="conversation-log">
+        {% for h in ts.history %}
+          <div class="msg bot">{{ h.text }}</div>
+          <div class="msg user">{{ h.reply_text or h.answer }}</div>
+        {% endfor %}
+      </div>
+    </details>
+    {% endif %}
 
     {% if node.type == 'question' %}
-      <article class="msg-latest" id="latest-msg">
-        <span class="prompt-label">{{ icon('chat-left-text') }} {{ tr('Next question') }}</span>
-        <h2>{{ node.text }}</h2>
-        {% if node.why %}<div class="why"><strong>{{ tr('Why we ask:') }}</strong> {{ node.why }}</div>{% endif %}
-      </article>
+      <div class="chat-bot-turn">
+        <span class="chat-bot-avatar" aria-hidden="true">{{ icon('wrench-adjustable-circle-fill') }}</span>
+        <article class="msg bot msg-latest question-bubble" id="latest-msg" tabindex="-1">
+          <span class="prompt-label">{{ icon('chat-left-text') }} {{ tr('Next question') }}</span>
+          <h2>{{ tr(node.text) }}</h2>
+          {% if node.why %}<div class="why"><strong>{{ tr('Why we ask:') }}</strong> {{ tr(node.why) }}</div>{% endif %}
+        </article>
+      </div>
     {% else %}
       {% set risk = node.risk or 'low' %}
-      <article class="msg-latest step-msg" id="latest-msg">
+      <div class="chat-bot-turn step-turn">
+      <span class="chat-bot-avatar" aria-hidden="true">{{ icon('wrench-adjustable-circle-fill') }}</span>
+      <article class="msg-latest step-msg" id="latest-msg" tabindex="-1">
         <span class="prompt-label">{{ icon('list-check') }} {{ tr('Try this step') }}</span>
-        <h2>{{ node.title }}</h2>
+        <h2>{{ tr(node.title) }}</h2>
         <span class="risk-pill risk-{{ risk }}">{% if risk == 'low' %}{{ icon('shield-check') }} {{ tr('Low risk') }}{% else %}{{ icon('exclamation-circle') }} {{ tr('Take care') }}{% endif %}</span>
-        {% if node.caution %}<div class="caution" role="note"><strong>{{ tr('Before you start:') }}</strong> {{ node.caution }}</div>{% endif %}
+        {% if node.caution %}<div class="caution" role="note"><strong>{{ tr('Before you start:') }}</strong> {{ tr(node.caution) }}</div>{% endif %}
         <div class="step-detail">
-          <div><span class="detail-label">{{ icon('list-check') }} {{ tr('What to do') }}</span><p>{{ node.do }}</p></div>
+          <div><span class="detail-label">{{ icon('list-check') }} {{ tr('What to do') }}</span><p>{{ tr(node.do) }}</p></div>
           {% if node.command %}<div><span class="detail-label">{{ icon('terminal') }} {{ tr('Command') }}</span><code class="command">{{ node.command }}</code></div>{% endif %}
-          <div><span class="detail-label">{{ icon('lightbulb') }} {{ tr('Why') }}</span><p>{{ node.why }}</p></div>
-          <div><span class="detail-label">{{ icon('eye') }} {{ tr('What to expect') }}</span><p>{{ node.expect }}</p></div>
+          <div><span class="detail-label">{{ icon('lightbulb') }} {{ tr('Why') }}</span><p>{{ tr(node.why) }}</p></div>
+          <div><span class="detail-label">{{ icon('eye') }} {{ tr('What to expect') }}</span><p>{{ tr(node.expect) }}</p></div>
         </div>
         {% if tutorial %}
         <div class="tutorial">
           <span class="detail-label">{{ icon('play-circle-fill') }} {{ tr('Hands-on guide') }}</span>
           <a class="tutorial-link" href="{{ tutorial.url }}" target="_blank" rel="noopener noreferrer"><span class="tutorial-play" aria-hidden="true">{{ icon('play-circle-fill') }}</span><span class="tutorial-text"><strong>{{ tutorial.label }}</strong><small>{{ tutorial.title }}{% if tutorial.source %} &middot; {{ tutorial.source }}{% endif %}</small></span></a>
-          <p class="note">Opens YouTube in a new tab. Videos are made by other people, so follow the steps on this page. If a video asks you to open the case or change BIOS settings, stop.</p>
+          <p class="note">{{ tr('Opens YouTube in a new tab. Videos are made by other people, so follow the steps on this page. If a video asks you to open the case or change BIOS settings, stop.') }}</p>
         </div>
         {% endif %}
         {% if sources %}
         <div class="sources">
-          <span class="detail-label">{{ icon('file-earmark-text') }} {{ tr('Source') }}</span>
-          <ul>{% for s in sources %}<li><a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.title }}</a><small>{{ s.publisher }}{% if s.applies_to %} · {{ s.applies_to }}{% endif %} · last checked {{ s.last_reviewed }}{% if s.stale %} · may be out of date, double-check on the page{% endif %}</small></li>{% endfor %}</ul>
-          <p class="note">The guidance above is based on this official page, in simpler words. If anything differs, follow the source. It opens in a new tab.</p>
+          <span class="detail-label">{{ icon('file-earmark-text') }} {{ tr('Reference') }}</span>
+          <ul>{% for s in sources %}<li><a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.title }}</a><small>{{ s.publisher }}{% if s.applies_to %} · {{ s.applies_to }}{% endif %} · {{ tr('last checked') }} {{ s.last_reviewed }}{% if s.stale %} · {{ tr('may be out of date, double-check on the page') }}{% endif %}</small>
+            {% if s.kind == 'related' %}<small class="reference-note">{{ tr('Related official page for background, not a verified source for this exact step.') }}</small>{% endif %}</li>{% endfor %}</ul>
+          <p class="note">{{ tr('The guidance above is based on official material, in simpler words. If anything differs, follow the source. It opens in a new tab.') }}</p>
+        </div>
+        {% else %}
+        <div class="sources">
+          <span class="detail-label">{{ icon('file-earmark-text') }} {{ tr('Reference') }}</span>
+          <p class="note">{{ tr('No verified official reference is attached to this step yet. This is general safe guidance only.') }}</p>
         </div>
         {% endif %}
-        {% if node.technical %}<details{% if experience_level == 'professional' %} open{% endif %}><summary>Show technical explanation</summary><p>{{ node.technical }}</p></details>{% endif %}
+        {% if node.technical %}<details{% if experience_level == 'professional' %} open{% endif %}><summary>{{ tr('Show technical explanation') }}</summary><p>{{ tr(node.technical) }}</p></details>{% endif %}
       </article>
+      </div>
     {% endif %}
   </div>
 
   <div class="chat-dock">
     {% if node.type == 'question' %}
-      {% set short = (node.options|map(attribute='label')|map('length')|max) <= 14 %}
+      <div class="chat-suggestions">
       <p class="dock-label">{{ icon('chevron-right') }} {{ tr('Choose your answer') }}</p>
-      <form class="choices{% if short %} is-short{% endif %}" method="post" action="{{ url_for('troubleshoot.answer') }}">
+      <form class="choices" method="post" action="{{ url_for('troubleshoot.answer') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        {% for o in node.options %}<button type="submit" class="choice-btn" name="choice" value="{{ loop.index0 }}"><span>{{ o.label }}</span><span class="go">{{ icon('chevron-right') }}</span></button>{% endfor %}
+        <input type="hidden" name="expected_node" value="{{ ts.node }}">
+        <input type="hidden" name="revision" value="{{ ts.get('revision', 0) }}">
+        {% for o in node.options %}<button type="submit" class="choice-btn" name="choice" value="{{ loop.index0 }}"><span>{{ tr(o.label) }}</span><span class="go">{{ icon('chevron-right') }}</span></button>{% endfor %}
       </form>
+      </div>
     {% else %}
+      <div class="chat-suggestions">
       <p class="dock-label">{{ icon('chevron-right') }} {{ tr('Did that fix the problem?') }}</p>
       <form class="dock-actions" method="post" action="{{ url_for('troubleshoot.answer') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit" class="btn btn-primary" name="choice" value="fixed">{{ icon('hand-thumbs-up') }} {{ node.fixed_label or 'It worked' }}</button>
+        <input type="hidden" name="expected_node" value="{{ ts.node }}">
+        <input type="hidden" name="revision" value="{{ ts.get('revision', 0) }}">
+        <button type="submit" class="btn btn-primary" name="choice" value="fixed">{{ icon('hand-thumbs-up') }} {{ tr(node.fixed_label or 'It worked') }}</button>
         <button type="submit" class="btn btn-ghost" name="choice" value="not_fixed">{{ icon('x-circle') }} {{ tr('Still not working') }}</button>
         <button type="submit" class="link-btn" name="choice" value="tried">{{ icon('skip-forward') }} {{ tr('I already tried this') }}</button>
       </form>
+      </div>
     {% endif %}
+
+    <form class="chat-reply-form" method="post" action="{{ url_for('troubleshoot.reply') }}"
+          data-chat-reply
+          data-speech-language="{{ {'en': 'en-US', 'tl': 'fil-PH', 'ceb': 'ceb-PH'}.get(language, 'en-US') }}"
+          data-listening-message="{{ tr('Listening...') }}"
+          data-ready-message="{{ tr('Speech added. Review it, then send your reply.') }}"
+          data-speech-no-result-message="{{ tr('No speech was detected. Try again or type your reply.') }}"
+          data-speech-error-message="{{ tr('Speech input failed. Please type your reply instead.') }}"
+          data-speech-denied-message="{{ tr('Microphone access was denied. You can type your reply instead.') }}"
+          data-speech-unsupported-message="{{ tr('Voice input is not supported by this browser. You can type your reply.') }}">
+      <label for="chat-reply-message">{{ icon('chat-left-text') }} {{ tr('Or answer in your own words') }}</label>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="expected_node" value="{{ ts.node }}">
+      <input type="hidden" name="revision" value="{{ ts.get('revision', 0) }}">
+      <p class="chat-reply-hint">{% if ai_enabled %}{{ tr('English, Tagalog or Bisaya is fine. We match your answer to the safe choices above.') }}{% else %}{{ tr('Type naturally in English, Tagalog or Bisaya. We match your answer to the safe choices above.') }}{% endif %}</p>
+      <div class="chat-reply-controls">
+        <textarea id="chat-reply-message" name="message" rows="2" maxlength="500" required
+                  aria-describedby="chat-reply-note chat-reply-status"
+                  placeholder="{{ tr('Type your answer here. Enter sends, Shift+Enter adds a line.') }}">{{ ts.get('reply_draft', '') }}</textarea>
+        <div class="chat-reply-actions">
+          <button type="button" class="chat-mic-button" data-chat-mic disabled
+                  aria-label="{{ tr('Use microphone to dictate') }}" title="{{ tr('Use microphone to dictate') }}">
+            {{ icon('mic') }}
+          </button>
+          <button type="submit" class="chat-send-button">{{ icon('arrow-right') }} {{ tr('Send') }}</button>
+        </div>
+      </div>
+      <p class="chat-reply-note" id="chat-reply-note">{{ tr('Your browser may process microphone audio. alalAI receives only the transcript when you press Send.') }}</p>
+      <p class="chat-reply-status" id="chat-reply-status" data-chat-status aria-live="polite"></p>
+    </form>
   </div>
+  <p class="chat-status" aria-live="polite"></p>
 </section>
 
 {% else %}
-<section class="ts wrap">
+<section class="ts wrap studio-result">
   <div class="ts-top">
-    <div><div class="eyebrow">{{ tr('Guided troubleshooting') }}</div><h1>{{ category_label or 'Troubleshooting' }}</h1>{% if ts.device_info %}<p class="device-context">{{ tr('Device:') }} {{ ts.device_info.type }}{% if ts.device_info.brand %} · {{ ts.device_info.brand }}{% endif %}</p>{% endif %}</div>
-    {{ restart_btn('Start over', 'btn btn-ghost btn-sm') }}
+    <div><div class="eyebrow">{{ tr('Guided troubleshooting') }}</div><h1>{{ category_label or 'Troubleshooting' }}</h1>{% if ts.device_info %}<p class="device-context">{{ tr('Device:') }} {{ ts.device_info.type }}{% if ts.device_info.brand %} · {{ ts.device_info.brand }}{% endif %}{% if ts.device_info.model %} {{ ts.device_info.model }}{% endif %}</p>{% endif %}</div>
+    {{ restart_btn(tr('Start over'), 'btn btn-ghost btn-sm') }}
   </div>
 
   {% if node.type == 'resolved' %}
     <div class="card card-ok result-card">
-      <div class="result-title"><span class="result-icon">{{ icon('check-circle-fill') }}</span><div><span class="eyebrow">Resolved</span><h2>Great — it looks like that fixed it.</h2></div></div>
+      <div class="result-title"><span class="result-icon">{{ icon('check-circle-fill') }}</span><div><span class="eyebrow">{{ tr('Resolved') }}</span><h2>{{ tr('Great — it looks like that fixed it.') }}</h2></div></div>
       <dl><dt>{{ tr('Possible cause') }}</dt><dd>{{ node.cause }} <span class="note">{{ tr('This is a likely explanation, not a confirmed finding.') }}</span></dd><dt>{{ tr('What you learned') }}</dt><dd>{{ node.learn }}</dd></dl>
       <div class="actions">
-        {% if current_user.is_authenticated %}{{ restart_btn('Fix something else', 'btn btn-primary') }}{% else %}<a class="btn btn-primary" href="{{ url_for('troubleshoot.save_and_restart') }}">{{ icon('box-arrow-in-right') }} Log in to save &amp; fix something else</a>{% endif %}
-        <a class="btn btn-ghost" href="{{ url_for('reports.current_report') }}">{{ icon('file-earmark-text') }} View report</a>
+        {{ restart_btn(tr('Fix something else'), 'btn btn-primary') }}
+        <a class="btn btn-ghost" href="{{ url_for('reports.current_report') }}">{{ icon('file-earmark-text') }} {{ tr('View report') }}</a>
       </div>
     </div>
 
   {% elif node.type == 'escalate' %}
     <div class="card card-warn result-card">
-      <div class="result-title"><span class="result-icon">{{ icon('exclamation-triangle-fill') }}</span><div><span class="eyebrow">Safety first</span><h2>Professional assistance recommended</h2></div></div>
+      <div class="result-title"><span class="result-icon">{{ icon('exclamation-triangle-fill') }}</span><div><span class="eyebrow">{{ tr('Safety first') }}</span><h2>{{ tr('Professional assistance recommended') }}</h2></div></div>
       <p>{{ node.reason }}</p>
       {% if node.hardware %}<p class="note">{{ tr('For safety, alalAI does not provide motherboard-level or electrical repair instructions.') }}</p>{% endif %}
       <dl><dt>{{ tr('Possible causes') }}</dt><dd><ul>{% for c in node.causes %}<li>{{ c }}</li>{% endfor %}</ul></dd></dl>
       <div class="report-callout"><strong>{{ icon('file-earmark-text') }} {{ tr('Bring the report with you.') }}</strong><p>{{ tr('It records the problem and the steps already tried, so a technician does not have to start from zero.') }}</p></div>
       <div class="actions">
-        <a class="btn btn-primary" href="{{ url_for('reports.current_report') }}">{{ icon('file-earmark-text') }} View report</a>
-        <a class="btn btn-ghost" href="{{ url_for('reports.current_pdf') }}">{{ icon('download') }} Download PDF</a>
-        {% if current_user.is_authenticated %}{{ restart_btn('Start another problem', 'btn btn-ghost') }}{% else %}<a class="btn btn-ghost" href="{{ url_for('troubleshoot.save_and_restart') }}">{{ icon('box-arrow-in-right') }} Log in to save &amp; start another</a>{% endif %}
+        <a class="btn btn-primary" href="{{ url_for('reports.current_report') }}">{{ icon('file-earmark-text') }} {{ tr('View report') }}</a>
+        <a class="btn btn-ghost" href="{{ url_for('reports.current_pdf') }}">{{ icon('download') }} {{ tr('Download PDF') }}</a>
+        {{ restart_btn(tr('Start another problem'), 'btn btn-ghost') }}
       </div>
     </div>
   {% endif %}
 
   <div class="after-actions">
     <form method="post" action="{{ url_for('troubleshoot.teach') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="level" value="{{ {'non_tech': 'non_tech', 'beginner': 'beginner', 'professional': 'technical'}.get(ts.experience_level, 'beginner') }}"><button type="submit" class="btn btn-ghost">{{ icon('mortarboard') }} {{ tr('Teach me what happened') }}</button></form>
-    <p class="hint">{% if ts.db_id %}{{ icon('bookmark-plus') }} Saved to your <a href="{{ url_for('history.list_sessions') }}">history</a>.{% else %}Log in or <a href="{{ url_for('auth.register', next=url_for('troubleshoot.save_and_restart')) }}">create an account</a> to save this session.{% endif %}</p>
+    <p class="hint">{% if ts.db_id %}{{ icon('bookmark-plus') }} {{ tr('Saved to your history.') }} <a href="{{ url_for('history.list_sessions') }}">{{ tr('history') }}</a>.{% else %}{{ tr('This session could not be saved. Please start again.') }}{% endif %}</p>
   </div>
 
   {{ understood_card(ts) }}
-  {% if ts.history %}
+  {{ references_card(ts, session_references) }}
+
   <details class="recap">
     <summary>{{ icon('clock-history') }} {{ tr('What you tried') }} <span class="count">{{ ts.history|length }}</span><span class="chev">{{ icon('chevron-down') }}</span></summary>
     <div class="conversation-log"><div class="msg user">{{ ts.problem }}</div>{% for h in ts.history %}<div class="msg bot">{{ h.text }}</div><div class="msg user">{{ h.answer }}</div>{% endfor %}</div>
   </details>
-  {% endif %}
 
   {% if node.type == 'resolved' %}
     {% if feedback_saved %}
-    <section class="feedback-card card" aria-live="polite"><h2>Thanks for your review</h2><p>Your rating helps other people decide whether alalAI can help.</p></section>
+    <section class="feedback-card card" aria-live="polite"><h2>{{ tr('Thanks for your review') }}</h2><p>{{ tr('Your rating helps other people decide whether alalAI can help.') }}</p></section>
     {% else %}
     <section class="feedback-card card" aria-labelledby="feedback-title">
-      <h2 id="feedback-title">How did this fix go?</h2>
-      <p class="hint">Optional. Your feedback will appear on the welcome page to help others.</p>
+      <h2 id="feedback-title">{{ tr('How did this fix go?') }}</h2>
+      <p class="hint">{{ tr('Optional. Your feedback will appear on the welcome page to help others.') }}</p>
       <form method="post" action="{{ url_for('troubleshoot.feedback') }}" class="feedback-form">
         {{ feedback_form.hidden_tag() }}
-        <div class="field"><label for="feedback-rating">Star rating</label><select id="feedback-rating" name="rating" required><option value="">Choose a rating</option>{% for value, label in feedback_form.rating.choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
-        <div class="field"><label for="feedback-comment">Optional comment</label><textarea id="feedback-comment" name="comment" maxlength="500" rows="3" placeholder="What worked well? What could be clearer?"></textarea></div>
-        <button class="btn btn-primary" type="submit">Send feedback</button>
+        <div class="field"><label for="feedback-rating">{{ tr('Star rating') }}</label><select id="feedback-rating" name="rating" required><option value="">{{ tr('Choose a rating') }}</option>{% for value, label in feedback_form.rating.choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="feedback-comment">{{ tr('Optional comment') }}</label><textarea id="feedback-comment" name="comment" maxlength="500" rows="3" placeholder="{{ tr('What worked well? What could be clearer?') }}"></textarea></div>
+        <button class="btn btn-primary" type="submit">{{ tr('Send feedback') }}</button>
       </form>
     </section>
     {% endif %}
   {% endif %}
 </section>
 {% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/troubleshoot.js', v='studio-2') }}" defer></script>
 {% endblock %}

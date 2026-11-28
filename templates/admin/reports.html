@@ -24,7 +24,7 @@
 
 <div class="table-wrap">
 <table class="admin-table">
-  <thead><tr><th scope="col">Started</th><th scope="col">User</th><th scope="col">Problem</th><th scope="col">Area</th><th scope="col">Outcome</th></tr></thead>
+  <thead><tr><th scope="col">Started</th><th scope="col">User</th><th scope="col">Problem</th><th scope="col">Area</th><th scope="col">Outcome</th><th scope="col">Control</th></tr></thead>
   <tbody>
   {% for s, u in pagination.items %}
     <tr>
@@ -33,13 +33,27 @@
       <td>{{ s.problem_description|truncate(80) }}</td>
       <td>{{ categories.get(s.category, s.category) }}</td>
       <td><span class="badge badge-{{ s.status|lower }}">{{ statuses[s.status] }}</span></td>
+      <td>
+        <div class="admin-actions">
+          {% if s.status == 'ACTIVE' %}
+          <form method="post" action="{{ url_for('admin.close_session', session_id=s.id) }}" class="inline-form">
+            {{ confirm_form.csrf_token }}
+            <button type="submit" class="btn btn-ghost btn-sm">Close</button>
+          </form>
+          {% endif %}
+          <form method="post" action="{{ url_for('admin.delete_session', session_id=s.id) }}" class="inline-form">
+            {{ confirm_form.csrf_token }}
+            <button type="submit" class="btn btn-ghost btn-sm btn-danger">Delete</button>
+          </form>
+        </div>
+      </td>
     </tr>
   {% else %}
-    <tr><td colspan="5" class="empty">No sessions match.</td></tr>
+    <tr><td colspan="6" class="empty">No sessions match.</td></tr>
   {% endfor %}
   </tbody>
 </table>
 </div>
 {% include "admin/_pager.html" %}
-<p class="note">Problem text is shown as the user wrote it. Treat it as private.</p>
+<p class="note">Problem text is shown as the user wrote it. Treat it as private. Deleting a session removes its transcript and analysis.</p>
 {% endblock %}

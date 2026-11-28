@@ -2,10 +2,15 @@
 {% block title %}AI · Admin · alalAI{% endblock %}
 {% block admin %}
 <h1>AI settings</h1>
-<p class="lead">Read-only. These come from the <code>.env</code> file, and the API key is never shown here.</p>
+<p class="lead">Model settings come from the <code>.env</code> file. The API key is never shown here. The switch below controls AI at runtime; keyword matching always keeps working.</p>
 
 <dl class="meta ai-meta">
-  <dt>Status</dt><dd>{% if ai.enabled %}<span class="badge badge-resolved">On</span>{% else %}<span class="badge badge-unresolved">Off: keyword matching only</span>{% endif %}</dd>
+  <dt>Status</dt><dd>
+    {% if ai.admin_disabled %}<span class="badge badge-unresolved">Paused by an administrator: local matching only</span>
+    {% elif ai.available %}<span class="badge badge-resolved">On</span>
+    {% elif ai.enabled %}<span class="badge badge-unresolved">On, temporarily unavailable: local fallbacks are in use</span>
+    {% else %}<span class="badge badge-unresolved">Off: keyword matching only</span>{% endif %}
+  </dd>
   <dt>Provider</dt><dd>{{ ai.provider_host }}</dd>
   <dt>Text model</dt><dd>{{ ai.model }}</dd>
   <dt>Screenshot model</dt><dd>{% if ai.uses_model_for_images %}Same as the text model. If screenshots fail, set a model that accepts images in <code>AI_VISION_MODEL</code>.{% else %}{{ ai.vision_model }}{% endif %}</dd>
@@ -14,5 +19,21 @@
   <dt>Teach Me lessons saved</dt><dd>{{ stats.lessons }}</dd>
 </dl>
 
-<p class="note">To change these, edit <code>AI_API_KEY</code>, <code>AI_BASE_URL</code>, <code>AI_MODEL</code> or <code>AI_VISION_MODEL</code> in <code>.env</code> and restart the app. Screenshots are limited to 5 per visitor visit to protect the free AI limit.</p>
+<div class="admin-actions">
+  {% if ai.enabled %}
+  <form method="post" action="{{ url_for('admin.ai_toggle') }}" class="inline-form">
+    {{ confirm_form.csrf_token }}
+    <input type="hidden" name="enabled" value="{{ '1' if ai.admin_disabled else '0' }}">
+    <button type="submit" class="btn btn-ghost btn-sm">{{ 'Resume AI' if ai.admin_disabled else 'Pause AI' }}</button>
+  </form>
+  {% endif %}
+  {% if ai.enabled and not ai.admin_disabled and not ai.available %}
+  <form method="post" action="{{ url_for('admin.ai_retry') }}" class="inline-form">
+    {{ confirm_form.csrf_token }}
+    <button type="submit" class="btn btn-ghost btn-sm">Retry now</button>
+  </form>
+  {% endif %}
+</div>
+
+<p class="note">To change the provider or models, edit <code>AI_API_KEY</code>, <code>AI_BASE_URL</code>, <code>AI_MODEL</code> or <code>AI_VISION_MODEL</code> in <code>.env</code> and restart the app. Screenshots are limited to 5 per visitor visit to protect the free AI limit.</p>
 {% endblock %}

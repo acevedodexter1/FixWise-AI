@@ -15,8 +15,10 @@ from datetime import date
 from pathlib import Path
 from urllib.parse import urlparse
 
+from services import brand_service
+
 SOURCE_FILE = Path(__file__).resolve().parent.parent / "knowledge" / "sources.json"
-TRUSTED_HOSTS = ("support.microsoft.com", "learn.microsoft.com", "dell.com", "www.dell.com")
+TRUSTED_HOSTS = tuple(sorted(brand_service.hosts()))
 STALE_AFTER_DAYS = 365  # older than this: the page tells the reader to double-check
 
 
@@ -53,10 +55,16 @@ def validate(data):
             date.fromisoformat(source.get("last_reviewed", ""))
         except (TypeError, ValueError):
             raise SourceError(f"{source_id}: 'last_reviewed' must be a date like 2026-10-11") from None
+        scopes = source.get("brands", [brand_service.GENERAL])
+        if not isinstance(scopes, list) or not scopes or not all(
+            isinstance(item, str) and brand_service.is_known(item) for item in scopes
+        ):
+            raise SourceError(f"{source_id}: 'brands' must be a non-empty list of known brand keys")
     return sources
 
 
-def load(path=SOURCE_FILE):
+def load(path=None):
+    path = SOURCE_FILE if path is None else path
     try:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
@@ -65,6 +73,12 @@ def load(path=SOURCE_FILE):
 
 
 SOURCES = load()
+
+
+def reload():
+    """Reload reviewed sources after an admin edit. Raises SourceError if invalid."""
+    global SOURCES
+    SOURCES = load()
 
 
 def link(source_id, today=None):
@@ -81,12 +95,17 @@ def link(source_id, today=None):
         "applies_to": source.get("applies_to", ""),
         "url": source["url"],
         "last_reviewed": source["last_reviewed"],
+        "brands": list(source.get("brands", [brand_service.GENERAL])),
         "stale": age > STALE_AFTER_DAYS,
     }
 
 
-def for_node(node, today=None):
-    """The cited sources for a step node (a list, possibly empty)."""
+def for_node(node, today=None, brand=None):
+    """Cited sources for a step, limited to general plus the selected brand."""
     if not node or node.get("type") != "step":
         return []
-    return [item for item in (link(i, today) for i in node.get("sources", [])) if item]
+    allowed = brand_service.allowed(brand)
+    return [
+        item for item in (link(i, today) for i in node.get("sources", []))
+        if item and allowed.intersection(item["brands"])
+    ]

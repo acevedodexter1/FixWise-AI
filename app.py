@@ -1,10 +1,12 @@
 import os
 
-from flask import Flask, render_template
+from flask import Flask, render_template, request, session
+from flask_login import current_user
 from flask_wtf.csrf import CSRFError
+from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.exceptions import RequestEntityTooLarge
 
-from config import Config
+from config import Config, validate_ai_base_url
 from extensions import csrf, db, login_manager
 from routes.admin import admin_bp
 from routes.ai import ai_bp
@@ -20,6 +22,8 @@ from services.i18n_service import get_language, translate
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
+    # Fail fast on an unsafe endpoint instead of silently sending the key to the wrong place.
+    validate_ai_base_url(Config.AI_BASE_URL)
 
     db.init_app(app)
     login_manager.init_app(app)
@@ -28,6 +32,56 @@ def create_app():
     @app.context_processor
     def inject_language_helpers():
         return {"tr": translate, "current_language": get_language}
+
+    @app.context_processor
+    def inject_sidebar_history():
+        """Recent saved chats and the current thread for the desktop sidebar."""
+        empty = {"sidebar_sessions": [], "sidebar_thread": None, "sidebar_status_labels": {}}
+        endpoint = request.endpoint or ""
+        if not current_user.is_authenticated or endpoint.startswith("admin."):
+            return empty
+        from models import TroubleshootingSession
+
+        try:
+            rows = (
+                TroubleshootingSession.query.filter_by(user_id=current_user.id)
+                .order_by(TroubleshootingSession.created_at.desc())
+                .limit(12)
+                .all()
+            )
+        except SQLAlchemyError:
+            db.session.rollback()
+            rows = []
+        sessions = [
+            {
+                "id": row.id,
+                "title": (row.problem_description[:60] if row.problem_description
+                          else translate("Untitled problem")),
+                "status": row.status,
+                "date": row.created_at.strftime("%b %d") if row.created_at else "",
+            }
+            for row in rows
+        ]
+
+        thread = None
+        ts = session.get("ts")
+        if isinstance(ts, dict) and ts.get("problem"):
+            entries = [{"role": "user", "text": str(ts["problem"])[:160]}]
+            for item in (ts.get("history") or [])[-5:]:
+                if not isinstance(item, dict):
+                    continue
+                entries.append({"role": "bot", "text": str(item.get("text") or "")[:160]})
+                entries.append({"role": "user", "text": str(item.get("answer") or "")[:160]})
+            thread = {"id": ts.get("db_id"), "title": str(ts["problem"])[:60], "entries": entries[-8:]}
+
+        return {
+            "sidebar_sessions": sessions,
+            "sidebar_thread": thread,
+            "sidebar_status_labels": {
+                "ACTIVE": "In progress", "RESOLVED": "Resolved",
+                "ESCALATED": "Referred", "UNRESOLVED": "Not finished",
+            },
+        }
 
     @app.errorhandler(CSRFError)
     def csrf_failed(error):
@@ -69,6 +123,8 @@ def create_app():
         ), 500
 
     from models import (  # noqa: F401  (registers all the tables)
+        AdminAudit,
+        AdminSetting,
         Device,
         Feedback,
         SessionDevice,

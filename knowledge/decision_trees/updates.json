@@ -12,7 +12,10 @@
   "stuck updating",
   "installing updates",
   "failed update",
-  "failed install"
+  "failed install",
+  "pag-update",
+  "update is stuck",
+  "installation failed"
  ],
  "start": "up_start",
  "nodes": {

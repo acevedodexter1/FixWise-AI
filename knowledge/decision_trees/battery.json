@@ -11,7 +11,8 @@
   "charge",
   "plugged in",
   "power adapter",
-  "drain"
+  "drain",
+  "magkarga"
  ],
  "start": "c_start",
  "nodes": {

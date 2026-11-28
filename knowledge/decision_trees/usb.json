@@ -11,7 +11,8 @@
   "pen drive",
   "thumb drive",
   "external drive",
-  "external hard"
+  "external hard",
+  "usb mouse"
  ],
  "start": "u_start",
  "nodes": {

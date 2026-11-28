@@ -46,15 +46,15 @@ def test_state_changing_routes_reject_get(client, path):
     assert client.get(path).status_code == 405
 
 
-def test_save_and_restart_get_does_not_change_state(client):
+def test_interview_requires_login_without_clearing_state(client):
     with client.session_transaction() as s:
         s["ts"] = {"node": "x", "history": [], "db_id": None}
-    resp = client.get("/troubleshoot/save-and-restart")
+    resp = client.get("/troubleshoot/interview")
     assert resp.status_code == 302 and "/login" in resp.headers["Location"]
     with client.session_transaction() as s:
-        assert s.get("ts") is not None  # guest session was not cleared by a GET
+        assert s.get("ts") is not None  # a redirect never clears browser state
 
 
-@pytest.mark.parametrize("path", ["/logout", "/troubleshoot/restart", "/troubleshoot/save-and-restart"])
+@pytest.mark.parametrize("path", ["/logout", "/troubleshoot/restart", "/troubleshoot/feedback"])
 def test_post_without_csrf_token_is_rejected(client, path):
     assert client.post(path).status_code == 400

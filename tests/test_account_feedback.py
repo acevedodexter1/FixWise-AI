@@ -32,7 +32,8 @@ def test_password_can_be_changed_only_with_current_password(client):
         assert user.check_password("newpassword456")
 
 
-def test_login_form_submits_credentials_and_establishes_authenticated_session(client):
+def test_login_form_submits_credentials_and_establishes_authenticated_session(anonymous_client):
+    client = anonymous_client
     with client.application.app_context():
         _user()
     login_page = client.get("/login").get_data(as_text=True)
@@ -61,7 +62,8 @@ def test_login_still_completes_if_optional_feedback_table_is_missing(client):
         assert "_user_id" in browser_session
 
 
-def test_new_account_is_sent_to_welcome_even_if_guest_preferences_were_already_set(client):
+def test_new_account_is_sent_to_welcome_even_if_guest_preferences_were_already_set(anonymous_client):
+    client = anonymous_client
     with client.session_transaction() as browser_session:
         browser_session["onboarding_complete"] = True
         browser_session["experience_level"] = "beginner"
@@ -75,7 +77,8 @@ def test_new_account_is_sent_to_welcome_even_if_guest_preferences_were_already_s
         assert browser_session.get("onboarding_complete") is not True
 
 
-def test_password_reset_is_generic_expires_and_is_invalidated_after_use(client, monkeypatch):
+def test_password_reset_is_generic_expires_and_is_invalidated_after_use(anonymous_client, monkeypatch):
+    client = anonymous_client
     with client.application.app_context():
         _user()
     sent = {}
@@ -101,7 +104,7 @@ def test_password_reset_is_generic_expires_and_is_invalidated_after_use(client, 
 
 def test_feedback_is_only_available_after_a_resolved_result_and_becomes_a_testimonial(client):
     # A current step has no feedback form.
-    start(client, "my printer will not print")
+    start(client, "my laptop will not charge")
     assert "How did this fix go?" not in page(client)
     client.post("/troubleshoot/answer", data={"choice": "0"})
     client.post("/troubleshoot/answer", data={"choice": "fixed"})
@@ -118,7 +121,7 @@ def test_feedback_is_only_available_after_a_resolved_result_and_becomes_a_testim
 
 
 def test_feedback_endpoint_rejects_non_resolved_sessions(client):
-    start(client, "my printer will not print")
+    start(client, "my laptop will not charge")
     response = client.post("/troubleshoot/feedback", data={"rating": "5", "comment": "Not eligible"})
     assert response.status_code == 302
     with client.application.app_context():

@@ -43,8 +43,8 @@ def _session(client, user_id, status, category="network", problem="wifi problem"
 # ---------- who can get in ----------
 
 @pytest.mark.parametrize("url", ADMIN_PAGES)
-def test_anonymous_visitors_are_sent_to_log_in(client, url):
-    response = client.get(url)
+def test_anonymous_visitors_are_sent_to_log_in(anonymous_client, url):
+    response = anonymous_client.get(url)
     assert response.status_code == 302 and "/login" in response.headers["Location"]
 
 
@@ -89,7 +89,8 @@ def test_overview_counts(client):
         db.session.add(AIAnalysis(session_id=2, category="network", source="keywords"))
         db.session.commit()
         stats = admin_service.overview()
-    assert stats["users"] == 1 and stats["admins"] == 1 and stats["devices"] == 1
+    # The shared fixture already signs in one workspace user before this test adds an admin.
+    assert stats["users"] == 2 and stats["admins"] == 1 and stats["devices"] == 1
     assert stats["sessions"] == 7 and stats["recent_sessions"] == 6
     # 4 resolved and 1 escalated reached a result: unfinished sessions do not count against success
     assert stats["resolved_rate"] == 80

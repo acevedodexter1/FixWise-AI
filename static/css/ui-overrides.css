@@ -38,7 +38,7 @@
 
 /* Hero treatment is deliberately scoped to the existing home intake only. */
 .home-page { position: relative; isolation: isolate; width: 100%; max-width: none; padding: clamp(2.5rem, 6vw, 5rem) max(1rem, calc((100% - 1160px) / 2)) 3.5rem; }
-.home-page::before { position: absolute; z-index: -1; inset: 0 0 auto; height: 450px; content: ""; background: radial-gradient(ellipse at 72% 12%, rgba(93, 93, 225, .42), transparent 42%), linear-gradient(125deg, #101a32 0%, #17294b 58%, #202650 100%); }
+.home-page::before { position: absolute; z-index: -1; inset: 0 0 auto; height: 450px; pointer-events: none; content: ""; background: radial-gradient(ellipse at 72% 12%, rgba(93, 93, 225, .42), transparent 42%), linear-gradient(125deg, #101a32 0%, #17294b 58%, #202650 100%); }
 .home-page .start-head { max-width: 760px; margin: 0 auto 1.5rem; text-align: left; }
 .home-page .start-head h1 { max-width: 14ch; color: #fff; }
 .home-page .start-head .lead { color: #d6e0f5; }
@@ -185,6 +185,38 @@ body.page-dark .num { background: rgba(79, 134, 255, .18); }
 body.page-dark .experience-label { color: #9bbcff; }
 body.page-dark .device.is-soon .device-card { background: rgba(255, 255, 255, .02); border-color: #34466f; }
 body.page-dark .device-card .soon { color: #f2c56b; }
+
+/* Visual model picker: keep product photos on white, darken the surrounding chrome. */
+body.page-dark .model-picker {
+  border-color: rgba(143, 170, 235, .22);
+  background: rgba(255, 255, 255, .035);
+}
+body.page-dark .model-tab,
+body.page-dark .model-card {
+  border-color: var(--line);
+  background: rgba(255, 255, 255, .035);
+  color: var(--ink);
+}
+body.page-dark .model-tab:hover { border-color: #5b7fd6; }
+body.page-dark .model-tab.is-active,
+body.page-dark .model-card.is-picked {
+  border-color: #6b94ff;
+  background: rgba(79, 134, 255, .2);
+  color: #fff;
+  box-shadow: 0 0 0 3px rgba(107, 148, 255, .25);
+}
+body.page-dark .model-option:focus-visible,
+body.page-dark .model-tab:focus-visible { outline-color: rgba(107, 148, 255, .6); }
+body.page-dark .model-meta small,
+body.page-dark .model-source { color: #9bbcff; }
+body.page-dark .model-controls select,
+body.page-dark .model-preview {
+  color: var(--ink);
+  background: rgba(255, 255, 255, .035);
+  border-color: var(--line);
+}
+body.page-dark .model-controls select:focus { border-color: #6b94ff; box-shadow: 0 0 0 4px rgba(107, 148, 255, .25); }
+body.page-dark .model-preview-copy small { color: #9bbcff; }
 
 /* Fields */
 body.page-dark .ask textarea,
@@ -586,7 +618,7 @@ body:not(.chat-mode) .tabbar a[aria-current="page"] .tab-icon { background: #edf
     radial-gradient(ellipse at 16% 18%, rgba(109,151,231,.18), transparent 32%),
     radial-gradient(ellipse at 86% 78%, rgba(102,190,171,.15), transparent 30%),
     linear-gradient(90deg, rgba(245,248,253,.76) 0%, rgba(245,248,253,.62) 26%, rgba(245,248,253,.32) 58%, rgba(245,248,253,.08) 100%),
-    url("https://images.pexels.com/photos/450035/pexels-photo-450035.jpeg?auto=compress&cs=tinysrgb&w=1920");
+    url("../images/backgrounds/welcome.webp");
   background-position: center, center, center, center 54%;
   background-size: cover;
 }
@@ -597,25 +629,25 @@ body:not(.chat-mode) .tabbar a[aria-current="page"] .tab-icon { background: #edf
 .welcome-photo-credit:hover { color: #3158dc !important; text-decoration: underline; }
 @media (max-width: 900px) {
   .welcome-page { grid-template-columns: 1fr; max-width: none; padding: 2.5rem max(1rem, calc((100% - 680px) / 2)); }
-  .welcome-page::before { background-image: linear-gradient(180deg, rgba(245,248,253,.42), rgba(245,248,253,.62) 58%, #f5f8fd 100%), url("https://images.pexels.com/photos/450035/pexels-photo-450035.jpeg?auto=compress&cs=tinysrgb&w=1200"); background-position: center; }
+  .welcome-page::before { background-image: linear-gradient(180deg, rgba(245,248,253,.42), rgba(245,248,253,.62) 58%, #f5f8fd 100%), url("../images/backgrounds/welcome.webp"); background-position: center; }
   .welcome-intro h1 { max-width: 14ch; }
 }
 @media (max-width: 560px) {
   .welcome-page { padding: 1.5rem .625rem 2rem; }
-  .welcome-page::before { background-image: linear-gradient(180deg, rgba(245,248,253,.34), rgba(245,248,253,.66) 58%, #f5f8fd 100%), url("https://images.pexels.com/photos/450035/pexels-photo-450035.jpeg?auto=compress&cs=tinysrgb&w=900"); background-position: center top; }
+  .welcome-page::before { background-image: linear-gradient(180deg, rgba(245,248,253,.34), rgba(245,248,253,.66) 58%, #f5f8fd 100%), url("../images/backgrounds/welcome.webp"); background-position: center top; }
   .welcome-intro h1 { font-size: clamp(2.5rem, 11vw, 3.35rem); }
 }
 
 /* Distinct, route-family photography across the rest of the app. The light
    veil is deliberately subtle; cards remain opaque where text needs focus. */
-body.page-onboarding { background-image: linear-gradient(rgba(245,248,253,.28), rgba(245,248,253,.28)), url("https://images.pexels.com/photos/450035/pexels-photo-450035.jpeg?auto=compress&cs=tinysrgb&w=1920"); background-position: center; background-size: cover; background-attachment: fixed; }
-body.page-home { background-image: radial-gradient(ellipse at 12% 12%, rgba(112,151,232,.19), transparent 34%), radial-gradient(ellipse at 86% 80%, rgba(111,195,177,.17), transparent 30%), linear-gradient(rgba(245,248,253,.3), rgba(245,248,253,.3)), url("https://images.pexels.com/photos/8524593/pexels-photo-8524593.jpeg?auto=compress&cs=tinysrgb&w=1920"); background-position: center; background-size: cover; background-attachment: fixed; }
+body.page-onboarding { background-image: linear-gradient(rgba(245,248,253,.28), rgba(245,248,253,.28)), url("../images/backgrounds/welcome.webp"); background-position: center; background-size: cover; background-attachment: fixed; }
+body.page-home { background-image: radial-gradient(ellipse at 12% 12%, rgba(112,151,232,.19), transparent 34%), radial-gradient(ellipse at 86% 80%, rgba(111,195,177,.17), transparent 30%), linear-gradient(rgba(245,248,253,.3), rgba(245,248,253,.3)), url("../images/backgrounds/home.webp"); background-position: center; background-size: cover; background-attachment: fixed; }
 body.page-home .home-page::before { display: none; }
-body.page-troubleshooting { background-image: radial-gradient(ellipse at 12% 12%, rgba(112,151,232,.19), transparent 34%), radial-gradient(ellipse at 86% 80%, rgba(111,195,177,.17), transparent 30%), linear-gradient(rgba(245,248,253,.32), rgba(245,248,253,.32)), url("https://images.pexels.com/photos/37821110/pexels-photo-37821110.jpeg?auto=compress&cs=tinysrgb&w=1920"); background-position: center; background-size: cover; background-attachment: fixed; }
-body.page-account { background-image: radial-gradient(ellipse at 12% 12%, rgba(112,151,232,.19), transparent 34%), radial-gradient(ellipse at 86% 80%, rgba(111,195,177,.17), transparent 30%), linear-gradient(rgba(245,248,253,.34), rgba(245,248,253,.34)), url("https://images.pexels.com/photos/8004076/pexels-photo-8004076.jpeg?auto=compress&cs=tinysrgb&w=1920"); background-position: center; background-size: cover; background-attachment: fixed; }
-body.page-dashboard { background-image: radial-gradient(ellipse at 12% 12%, rgba(112,151,232,.19), transparent 34%), radial-gradient(ellipse at 86% 80%, rgba(111,195,177,.17), transparent 30%), linear-gradient(rgba(245,248,253,.34), rgba(245,248,253,.34)), url("https://images.pexels.com/photos/3183185/pexels-photo-3183185.jpeg?auto=compress&cs=tinysrgb&w=1920"); background-position: center; background-size: cover; background-attachment: fixed; }
-body.page-learning { background-image: radial-gradient(ellipse at 12% 12%, rgba(112,151,232,.19), transparent 34%), radial-gradient(ellipse at 86% 80%, rgba(111,195,177,.17), transparent 30%), linear-gradient(rgba(245,248,253,.32), rgba(245,248,253,.32)), url("https://images.pexels.com/photos/8199761/pexels-photo-8199761.jpeg?auto=compress&cs=tinysrgb&w=1920"); background-position: center; background-size: cover; background-attachment: fixed; }
-body.page-admin { background-image: radial-gradient(ellipse at 12% 12%, rgba(112,151,232,.19), transparent 34%), radial-gradient(ellipse at 86% 80%, rgba(111,195,177,.17), transparent 30%), linear-gradient(rgba(245,248,253,.34), rgba(245,248,253,.34)), url("https://images.pexels.com/photos/7988114/pexels-photo-7988114.jpeg?auto=compress&cs=tinysrgb&w=1920"); background-position: center; background-size: cover; background-attachment: fixed; }
+body.page-troubleshooting { background-image: radial-gradient(ellipse at 12% 12%, rgba(112,151,232,.19), transparent 34%), radial-gradient(ellipse at 86% 80%, rgba(111,195,177,.17), transparent 30%), linear-gradient(rgba(245,248,253,.32), rgba(245,248,253,.32)), url("../images/backgrounds/troubleshooting.webp"); background-position: center; background-size: cover; background-attachment: fixed; }
+body.page-account { background-image: radial-gradient(ellipse at 12% 12%, rgba(112,151,232,.19), transparent 34%), radial-gradient(ellipse at 86% 80%, rgba(111,195,177,.17), transparent 30%), linear-gradient(rgba(245,248,253,.34), rgba(245,248,253,.34)), url("../images/backgrounds/account.webp"); background-position: center; background-size: cover; background-attachment: fixed; }
+body.page-dashboard { background-image: radial-gradient(ellipse at 12% 12%, rgba(112,151,232,.19), transparent 34%), radial-gradient(ellipse at 86% 80%, rgba(111,195,177,.17), transparent 30%), linear-gradient(rgba(245,248,253,.34), rgba(245,248,253,.34)), url("../images/backgrounds/dashboard.webp"); background-position: center; background-size: cover; background-attachment: fixed; }
+body.page-learning { background-image: radial-gradient(ellipse at 12% 12%, rgba(112,151,232,.19), transparent 34%), radial-gradient(ellipse at 86% 80%, rgba(111,195,177,.17), transparent 30%), linear-gradient(rgba(245,248,253,.32), rgba(245,248,253,.32)), url("../images/backgrounds/learning.webp"); background-position: center; background-size: cover; background-attachment: fixed; }
+body.page-admin { background-image: radial-gradient(ellipse at 12% 12%, rgba(112,151,232,.19), transparent 34%), radial-gradient(ellipse at 86% 80%, rgba(111,195,177,.17), transparent 30%), linear-gradient(rgba(245,248,253,.34), rgba(245,248,253,.34)), url("../images/backgrounds/admin.webp"); background-position: center; background-size: cover; background-attachment: fixed; }
 @media (max-width: 760px) {
   body.page-onboarding, body.page-home, body.page-troubleshooting, body.page-account, body.page-dashboard, body.page-learning, body.page-admin { background-attachment: scroll; }
 }
@@ -721,7 +753,7 @@ body.page-onboarding .welcome-page::before {
     radial-gradient(ellipse at 16% 18%, rgba(109,151,231,.12), transparent 32%),
     radial-gradient(ellipse at 86% 78%, rgba(102,190,171,.11), transparent 30%),
     linear-gradient(90deg, rgba(245,248,253,.91) 0%, rgba(245,248,253,.82) 26%, rgba(245,248,253,.67) 58%, rgba(245,248,253,.48) 100%),
-    url("https://images.pexels.com/photos/450035/pexels-photo-450035.jpeg?auto=compress&cs=tinysrgb&w=1920");
+    url("../images/backgrounds/welcome.webp");
 }
 body.page-onboarding .welcome-page::after {
   position: absolute;
@@ -764,7 +796,7 @@ body.page-onboarding .language-page .welcome-card { animation: onboarding-card-i
 @media (max-width: 900px) {
   body.page-onboarding .language-page { grid-template-columns: minmax(0, 1fr); }
   body.page-onboarding .welcome-page::before {
-    background-image: radial-gradient(ellipse at 16% 18%, rgba(109,151,231,.1), transparent 32%), linear-gradient(180deg, rgba(245,248,253,.84), rgba(245,248,253,.92) 58%, #f5f8fd 100%), url("https://images.pexels.com/photos/450035/pexels-photo-450035.jpeg?auto=compress&cs=tinysrgb&w=1200");
+    background-image: radial-gradient(ellipse at 16% 18%, rgba(109,151,231,.1), transparent 32%), linear-gradient(180deg, rgba(245,248,253,.84), rgba(245,248,253,.92) 58%, #f5f8fd 100%), url("../images/backgrounds/welcome.webp");
   }
 }
 @media (max-width: 1020px) {
@@ -773,7 +805,7 @@ body.page-onboarding .language-page .welcome-card { animation: onboarding-card-i
 @media (max-width: 560px) {
   body.page-onboarding .welcome-page::after { opacity: .2; background-size: 18px 18px; }
   body.page-onboarding .welcome-page::before {
-    background-image: radial-gradient(ellipse at 16% 18%, rgba(109,151,231,.08), transparent 32%), linear-gradient(180deg, rgba(245,248,253,.88), rgba(245,248,253,.94) 58%, #f5f8fd 100%), url("https://images.pexels.com/photos/450035/pexels-photo-450035.jpeg?auto=compress&cs=tinysrgb&w=900");
+    background-image: radial-gradient(ellipse at 16% 18%, rgba(109,151,231,.08), transparent 32%), linear-gradient(180deg, rgba(245,248,253,.88), rgba(245,248,253,.94) 58%, #f5f8fd 100%), url("../images/backgrounds/welcome.webp");
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -805,7 +837,7 @@ body.page-home .home-page::before {
   background-image:
     linear-gradient(105deg, rgba(244,248,254,.84) 0%, rgba(244,248,254,.72) 45%, rgba(244,248,254,.54) 100%),
     radial-gradient(ellipse at 12% 0%, rgba(99,143,226,.18), transparent 42%),
-    url("https://images.unsplash.com/photo-1554196278-f6a49cff326c?auto=format&fit=crop&fm=jpg&w=2200&q=82");
+    url("../images/backgrounds/home.webp");
   background-position: center, center, center 45%;
   background-size: cover;
   background-repeat: no-repeat;
@@ -911,7 +943,7 @@ body.page-home .site-nav .nav-links a[aria-current="page"] .bi { color: #2854b4;
   body.page-home .home-page { padding: 1.5rem .75rem 2rem; }
   body.page-home .home-page::before {
     height: 410px;
-    background-image: linear-gradient(180deg, rgba(244,248,254,.86), rgba(244,248,254,.93)), radial-gradient(ellipse at 12% 0%, rgba(99,143,226,.14), transparent 42%), url("https://images.unsplash.com/photo-1554196278-f6a49cff326c?auto=format&fit=crop&fm=jpg&w=1200&q=78");
+    background-image: linear-gradient(180deg, rgba(244,248,254,.86), rgba(244,248,254,.93)), radial-gradient(ellipse at 12% 0%, rgba(99,143,226,.14), transparent 42%), url("../images/backgrounds/home.webp");
     background-position: center, center, center top;
   }
   body.page-home .home-page .quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }

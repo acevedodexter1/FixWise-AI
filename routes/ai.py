@@ -1,23 +1,27 @@
 """Screenshot analyzer page: upload a picture of an error (or type the message) and get a clear problem."""
-from flask import Blueprint, current_app, flash, make_response, render_template, request, session
-from flask_login import current_user
+from flask import Blueprint, flash, make_response, render_template, request, session
+from flask_login import current_user, login_required
 
 from services import decision_tree_service as tree
-from services import device_service, screenshot_service
+from services import ai_service, brand_service, device_service, model_catalog_service, screenshot_service
 
 ai_bp = Blueprint("ai", __name__, url_prefix="/troubleshoot")
 
 
 def _devices():
-    return device_service.list_for(current_user.id) if current_user.is_authenticated else []
+    return device_service.list_for(current_user.id)
 
 
 def _page(result=None):
+    status = ai_service.ai_status()
     html = render_template(
         "troubleshoot/screenshot.html",
         result=result,
         devices=_devices(),
-        ai_enabled=bool(current_app.config.get("AI_API_KEY")),
+        brand_choices=brand_service.choices(),
+        ai_enabled=status["available"],
+        ai_unavailable=status["configured"] and not status["available"],
+        **model_catalog_service.context(),
     )
     response = make_response(html)
     response.headers["Cache-Control"] = "no-store"  # the page can show text read from a private screenshot
@@ -25,6 +29,7 @@ def _page(result=None):
 
 
 @ai_bp.route("/screenshot", methods=["GET", "POST"])
+@login_required
 def screenshot():
     if request.method == "GET":
         return _page()

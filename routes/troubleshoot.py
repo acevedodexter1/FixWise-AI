@@ -1,28 +1,47 @@
 import secrets
 
 from flask import Blueprint, current_app, flash, redirect, render_template, request, session, url_for
-from flask_login import current_user
+from flask_login import current_user, login_required
 from sqlalchemy.exc import SQLAlchemyError
 
 from services import decision_tree_service as tree
 from services import troubleshooting_service as store
 from services import ai_service
+from services import brand_service
+from services import conversation_service
 from services import device_service
 from services import knowledge_service
 from services import learning_service as learning
+from services import reference_service
 from services import safety_service
-from services import source_service
 from services import symptom_service
 from services import tutorial_service
-from services.i18n_service import LANGUAGE_LABELS
+from services.i18n_service import detect_language
 from extensions import db
 from models import Feedback
 from forms import FeedbackForm
 
 troubleshoot_bp = Blueprint("troubleshoot", __name__, url_prefix="/troubleshoot")
-DEVICE_KINDS = {"laptop": "Laptop", "desktop": "Desktop PC"}  # the home page device cards
+DEVICE_KINDS = {"laptop": "Laptop", "desktop": "Desktop PC", "router": "Router / Wi-Fi"}  # the home page device cards
 MAX_PROBLEM_LENGTH = 1000
+MAX_REPLY_LENGTH = 500
 MAX_DEVICE_BRAND_LENGTH = 60
+MAX_DEVICE_MODEL_LENGTH = 80
+
+# A router card must not turn a blank or unrelated description into a network session.
+_ROUTER_PROBLEM_TERMS = (
+    "wifi", "wi-fi", "wi fi", "internet", "network", "router", "modem", "hotspot",
+    "access point", "extender", "ethernet", "connection", "connect", "online",
+    "website", "browser", "signal", "dns", "lan", "wan",
+    # Local wording: an explicit Router card should still work in Tagalog/Bisaya.
+    "konek", "koneksyon", "koneksiyon", "makakonekta", "walang net", "walay net",
+    "walang internet", "walay internet", "mabagal ang internet", "hinay ang internet",
+)
+
+
+def _describes_router_problem(text):
+    lower = (text or "").lower()
+    return any(term in lower for term in _ROUTER_PROBLEM_TERMS)
 
 
 def _back_home():
@@ -30,10 +49,10 @@ def _back_home():
 
 
 def _get_ts():
-    """Current interview from the browser session. Drops the database link if it isn't this user's."""
+    """Current interview from the browser session, never another user's saved row."""
     ts = session.get("ts")
     if ts and ts.get("db_id") and not store.owned_by(ts["db_id"], current_user):
-        ts["db_id"] = None
+        ts.pop("db_id", None)
         session["ts"] = ts
     return ts
 
@@ -50,7 +69,104 @@ def _feedback_status(key):
         return None
 
 
+def _node_or_none(ts):
+    """A saved row can point at a removed decision-tree node; do not let that 500."""
+    try:
+        return tree.get_node(ts["node"])
+    except KeyError:
+        return None
+
+
+def _stale_session():
+    session.pop("ts", None)
+    flash("This session can no longer continue because its saved steps are unavailable. Please start again.", "error")
+    return _back_home()
+
+
+def _state_is_current(ts):
+    """Reject an answer from an old tab without breaking token-less scripted clients."""
+    posted_node = request.form.get("expected_node")
+    posted_revision = request.form.get("revision")
+    if posted_node is None and posted_revision is None:
+        return True
+    return (
+        posted_node == ts.get("node")
+        and posted_revision == str(ts.get("revision", 0))
+    )
+
+
+def _bump_revision(ts):
+    try:
+        ts["revision"] = int(ts.get("revision", 0)) + 1
+    except (TypeError, ValueError):
+        ts["revision"] = 1
+
+
+def _refer_mid_session(ts, referral):
+    """Stop the guided steps immediately when a new reply reveals a hazard."""
+    ts["node"] = referral
+    ts["category"] = "unknown"
+    ts.pop("reply_draft", None)
+    _bump_revision(ts)
+    session["ts"] = ts
+    if ts.get("db_id"):
+        store.mark_escalated(ts["db_id"], referral)
+
+
+def _advance_answer(ts, node, choice, reply_text=None):
+    history = list(ts["history"])
+    position = len(history) + 1
+
+    if node["type"] == "question":
+        try:
+            choice_index = int(choice)
+        except (TypeError, ValueError):
+            return False
+        if not 0 <= choice_index < len(node["options"]):
+            return False
+        option = node["options"][choice_index]
+        entry = {"text": node["text"], "answer": option["label"], "node_id": ts["node"]}
+        next_node = option["next"]
+    elif node["type"] == "step":
+        if choice == "fixed":
+            result, next_node = node.get("fixed_label", "It worked"), node["fixed"]
+        elif choice == "not_fixed":
+            result, next_node = node.get("not_fixed_label", "Still not working"), node["not_fixed"]
+        elif choice == "tried":
+            result, next_node = "Already tried (skipped)", node["not_fixed"]
+        else:
+            return False
+        entry = {"text": node["title"], "answer": result, "node_id": ts["node"]}
+    else:
+        return False
+
+    if reply_text:
+        entry["reply_text"] = reply_text
+    # The brand gate was answered by the device selector, so never ask it again.
+    next_node = tree.resolve_brand_gate(next_node, ts.get("brand_key"))
+    next_category = tree.category_of(next_node) or ts["category"]
+
+    # Persist first. A DB failure must not leave the browser ahead of the saved history.
+    if ts.get("db_id") and not store.record_progress(
+        ts["db_id"], position, node, entry, next_node, next_category
+    ):
+        # None means persistence failed (different from an invalid choice, False).
+        return None
+
+    for old_reply in history[:-1]:
+        old_reply.pop("reply_text", None)
+    history.append(entry)
+    ts.pop("reply_draft", None)
+    ts["history"] = history
+    ts["node"] = next_node
+    ts["category"] = next_category
+    _bump_revision(ts)
+    session["ts"] = ts
+    return True
+
+
 @troubleshoot_bp.route("", methods=["GET", "POST"])
+@login_required
 def start():
     if request.method == "POST":
         problem = request.form.get("problem", "").strip()
@@ -59,32 +175,84 @@ def start():
         if len(problem) > MAX_PROBLEM_LENGTH:
             flash(f"Please keep the problem description to {MAX_PROBLEM_LENGTH} characters or fewer.", "error")
             return _back_home()
+        # Hazards are referred before any router-specific wording check, so even a
+        # brief "may sunog" on the router card still reaches the safety referral.
+        referral = safety_service.check_request(problem)
         intake_version = request.form.get("intake_version", "")
         kind = request.form.get("device_kind", "")
-        brand = request.form.get("device_brand", "").strip()
-        if len(brand) > MAX_DEVICE_BRAND_LENGTH:
-            flash(f"Please keep the device brand to {MAX_DEVICE_BRAND_LENGTH} characters or fewer.", "error")
-            return _back_home()
-        if intake_version == "pc-v1" and kind not in DEVICE_KINDS:
-            flash("Choose Laptop PC or Desktop PC to continue.", "error")
-            return _back_home()
+        is_router = kind == "router"
+        # Router fields have their own names so a laptop brand/model can never be
+        # submitted for a router, even when JavaScript is unavailable.
+        if is_router:
+            # The new studio form uses dedicated router fields. Older clients and
+            # scripted posts may still send the generic names, so accept both.
+            brand = (request.form.get("router_brand") or request.form.get("device_brand") or "").strip()
+            model = (request.form.get("router_model") or request.form.get("device_model") or "").strip()
+        else:
+            brand = request.form.get("device_brand", "").strip()
+            model = request.form.get("device_model", "").strip()
+
+        # A referral is safety-first: it must never be held hostage by a missing brand
+        # or model. Normal troubleshooting still requires both fields below.
+        if not referral:
+            if len(brand) > MAX_DEVICE_BRAND_LENGTH:
+                flash(f"Please keep the device brand to {MAX_DEVICE_BRAND_LENGTH} characters or fewer.", "error")
+                return _back_home()
+            if len(model) > MAX_DEVICE_MODEL_LENGTH:
+                flash(f"Please keep the device model to {MAX_DEVICE_MODEL_LENGTH} characters or fewer.", "error")
+                return _back_home()
+            if intake_version == "pc-v1" and kind not in DEVICE_KINDS:
+                flash("Choose Laptop PC, Desktop PC or Router / Wi-Fi to continue.", "error")
+                return _back_home()
+            if is_router and not _describes_router_problem(problem):
+                flash("Describe the Wi-Fi or router problem first, for example: no internet or Wi-Fi will not connect.", "error")
+                return _back_home()
         experience_level = session.get("experience_level", "beginner")
         if experience_level not in ("non_tech", "beginner", "professional"):
             experience_level = "beginner"
-        language = session.get("language", "en")
-        if language not in LANGUAGE_LABELS:
-            language = "en"
+        # The language the user wrote in wins, so the explanation matches the question.
+        # An explicit setting cannot override a clear English request, or vice versa.
+        language = detect_language(problem)
+        session["language"] = language
 
         device = None  # only signed-in users have devices, and only their own can be chosen
         device_id = request.form.get("device_id", "")
-        if current_user.is_authenticated and device_id.isdigit():
+        # Saved devices are computers. A router session always uses the brand/model entered here.
+        if not referral and not is_router and current_user.is_authenticated and device_id.isdigit():
             device = device_service.get_owned(int(device_id), current_user.id)
+
+        # The device selector is required before troubleshooting. A saved device already
+        # carries a brand and model, so its owner does not have to retype them; anything
+        # missing on the saved record must still be supplied on this form.
+        saved_brand = (device.brand or "").strip() if device else ""
+        saved_model = (device.model or "").strip() if device else ""
+        if referral:
+            brand_key = brand_service.GENERAL
+            model_value = ""
+        else:
+            # Router brands live in their own catalog; a laptop brand cannot leak into a router session.
+            brand_key = brand_service.normalize(saved_brand or brand, "networking" if is_router else None)
+            if not brand_key:
+                flash(
+                    "Choose a router brand from the list before troubleshooting." if is_router
+                    else "Choose a device brand from the list before troubleshooting.",
+                    "error",
+                )
+                return _back_home()
+            model_value = saved_model or model
+            if not model_value:
+                flash(
+                    "Enter the router model before troubleshooting." if is_router
+                    else "Enter the device model before troubleshooting.",
+                    "error",
+                )
+                return _back_home()
+        brand_label = saved_brand or brand_service.label(brand_key)
 
         old = session.get("ts")
         if old and old.get("db_id") and store.owned_by(old["db_id"], current_user):
             store.mark_abandoned(old["db_id"])
 
-        referral = safety_service.check_request(problem)  # hazards / repairs we never guide
         if referral:
             analysis = safety_service.empty_analysis("unknown")  # the AI is not called at all
             category, node = "unknown", referral
@@ -93,6 +261,7 @@ def start():
             analysis = ai_service.analyze_problem(
                 problem, categories, fallback=symptom_service.detect_category,
                 experience_level=experience_level, language=language,
+                device_info={"type": DEVICE_KINDS.get(kind, ""), "brand": brand_label, "model": model_value},
             )
             known = knowledge_service.match_error(problem)  # a curated error beats the AI's guess
             if known and not known.get("generic"):
@@ -106,41 +275,59 @@ def start():
             hint = request.form.get("category_hint", "")  # from the screenshot analyzer
             if analysis["category"] == "unknown" and hint in categories:
                 analysis["category"] = hint  # only used when nothing else could tell
+            if is_router:
+                # The router card is explicit: keep the answer in the Wi-Fi/router flow even
+                # when the description is vague or the AI guessed another area.
+                analysis["category"] = "network"
+                analysis["category_confidence"] = None
+                analysis["low_confidence"] = False
             category = analysis["category"] if analysis["category"] in tree.START_NODES else "unknown"
-            node = tree.START_NODES[category]
+            node = tree.start_for(category, "networking" if is_router else None)
 
-        if kind in DEVICE_KINDS and analysis["device_type"] in ("unknown", "computer"):
+        if is_router:
+            analysis["device_type"], analysis["device"] = "networking", DEVICE_KINDS[kind]
+        elif kind in DEVICE_KINDS:
+            # The selected PC card is explicit, so it wins over a broad keyword guess.
             analysis["device_type"], analysis["device"] = "computer", DEVICE_KINDS[kind]
 
-        device_info = device.snapshot() if device else None
-        if not device_info and kind in DEVICE_KINDS:
-            device_info = {
-                "name": "",
-                "type": DEVICE_KINDS[kind],
-                "brand": brand,
-                "model": "",
-                "os": "",
-                "notes": "",
-            }
+        node = tree.resolve_brand_gate(node, brand_key)
+        device_info = None if referral else (device.snapshot() if device else None)
+        if not referral:
+            if not device_info and kind in DEVICE_KINDS:
+                device_info = {
+                    "name": "",
+                    "type": DEVICE_KINDS[kind],
+                    "brand": brand_label,
+                    "model": model_value,
+                    "os": "",
+                    "notes": "",
+                }
+            elif device_info:
+                device_info = dict(device_info)
+                device_info["brand"] = device_info.get("brand") or brand_label
+                device_info["model"] = device_info.get("model") or model_value
 
-        db_id = None
-        if current_user.is_authenticated:  # guests are not saved
-            db_id = store.create_session(current_user.id, problem, category, node)
-            if db_id and device:
-                device_service.attach(db_id, device)
-            elif db_id and device_info:
-                device_service.attach_snapshot(db_id, device_info)
-            if db_id and referral:
-                store.mark_escalated(db_id, node)
-            elif db_id:
-                store.save_analysis(db_id, analysis)
+        # Every interview belongs to the signed-in workspace account from the start.
+        db_id = store.create_session(current_user.id, problem, category, node)
+        if db_id and device:
+            device_service.attach(db_id, device)
+        elif db_id and device_info:
+            device_service.attach_snapshot(db_id, device_info)
+        if db_id and referral:
+            store.mark_escalated(db_id, node)
+        elif db_id:
+            store.save_analysis(db_id, analysis)
         session["ts"] = {
             "problem": problem,
             "category": category,
             "node": node,
+            "start_node": node,
+            "revision": 1,
             "experience_level": experience_level,
             "language": language,
             "device_info": device_info,
+            "brand_key": brand_key,
+            "device_scope": brand_service.scope_label(brand_key),
             "history": [],
             "db_id": db_id,
             "feedback_key": secrets.token_urlsafe(24),
@@ -149,6 +336,7 @@ def start():
                 for k in (
                     "summary", "symptoms", "possible_causes", "warning", "source", "evidence_sources",
                     "device", "device_type", "device_confidence", "category_confidence", "low_confidence",
+                    "scope", "raw",
                 )
             },
         }
@@ -159,11 +347,14 @@ def start():
 
 
 @troubleshoot_bp.route("/interview")
+@login_required
 def interview():
     ts = _get_ts()
     if not ts:
         return _back_home()
-    node = tree.get_node(ts["node"])
+    node = _node_or_none(ts)
+    if node is None:
+        return _stale_session()
     done = len(ts["history"])
     total = done + tree.steps_remaining(ts["node"])
     percent = int(done / total * 100) if total else 100
@@ -176,66 +367,104 @@ def interview():
         percent=percent,
         category_label=tree.CATEGORY_LABELS.get(ts["category"], ""),
         tutorial=tutorial_service.for_node(node),
-        sources=source_service.for_node(node),
+        sources=reference_service.for_node(node, brand=ts.get("brand_key"), category=ts.get("category")),
+        session_references=reference_service.for_session(
+            ts, brand=ts.get("brand_key"), category=ts.get("category"), current_node=node,
+        ),
         experience_level=ts.get("experience_level", "beginner"),
         language=ts.get("language", "en"),
+        ai_enabled=ai_service.ai_available(),
         feedback_form=FeedbackForm(),
         feedback_saved=_feedback_status(ts.get("feedback_key")),
     )
 
 
 @troubleshoot_bp.route("/answer", methods=["POST"])
+@login_required
 def answer():
     ts = _get_ts()
     if not ts:
         return _back_home()
-    node = tree.get_node(ts["node"])
+    node = _node_or_none(ts)
+    if node is None:
+        return _stale_session()
+    if not _state_is_current(ts):
+        flash("This page is out of date. Use the latest steps on the interview page.", "error")
+        return redirect(url_for("troubleshoot.interview"))
     choice = request.form.get("choice", "")
-    history = ts["history"]
-    position = len(history) + 1
+    if _advance_answer(ts, node, choice) is None:
+        flash("We couldn't save that answer. Please try again.", "error")
+    return redirect(url_for("troubleshoot.interview"))
 
-    if node["type"] == "question":
-        try:
-            choice_index = int(choice)
-        except (TypeError, ValueError):
-            return redirect(url_for("troubleshoot.interview"))
-        if not 0 <= choice_index < len(node["options"]):
-            return redirect(url_for("troubleshoot.interview"))
-        option = node["options"][choice_index]
-        entry = {"text": node["text"], "answer": option["label"]}
-        next_node = option["next"]
-    elif node["type"] == "step":
-        if choice == "fixed":
-            result, next_node = node.get("fixed_label", "It worked"), node["fixed"]
-        elif choice == "not_fixed":
-            result, next_node = node.get("not_fixed_label", "Still not working"), node["not_fixed"]
-        elif choice == "tried":
-            # "I already tried this": record it and move on without repeating the step
-            result, next_node = "Already tried (skipped)", node["not_fixed"]
-        else:
-            return redirect(url_for("troubleshoot.interview"))
-        entry = {"text": node["title"], "answer": result}
-    else:
+
+@troubleshoot_bp.route("/reply", methods=["POST"])
+@login_required
+def reply():
+    ts = _get_ts()
+    if not ts:
+        return _back_home()
+    node = _node_or_none(ts)
+    if node is None:
+        return _stale_session()
+    if node["type"] not in ("question", "step"):
+        return redirect(url_for("troubleshoot.interview"))
+    if not _state_is_current(ts):
+        flash("This page is out of date. Use the latest steps on the interview page.", "error")
+        return redirect(url_for("troubleshoot.interview"))
+    message = request.form.get("message", "").strip()
+    if not message:
+        flash("Type a reply or choose one of the answer buttons.", "error")
+        return redirect(url_for("troubleshoot.interview"))
+    if len(message) > MAX_REPLY_LENGTH:
+        flash(f"Please keep your reply to {MAX_REPLY_LENGTH} characters or fewer.", "error")
         return redirect(url_for("troubleshoot.interview"))
 
-    history.append(entry)
-    ts["history"] = history
-    ts["node"] = next_node
-    ts["category"] = tree.category_of(next_node) or ts["category"]
-    session["ts"] = ts
+    # A reply can reveal a hazard that was not in the original problem description.
+    referral = safety_service.check_request(message)
+    if referral:
+        _refer_mid_session(ts, referral)
+        flash("For your safety, we stopped the guided steps and prepared a professional referral.", "ok")
+        return redirect(url_for("troubleshoot.interview"))
 
-    if ts.get("db_id"):
-        store.record_progress(ts["db_id"], position, node, entry, next_node, ts["category"])
+    written_language = detect_language(message)
+    if written_language != "en":
+        ts["language"] = written_language
+        session["language"] = written_language
+        session["ts"] = ts
+
+    choice, issue = conversation_service.interpret_reply(
+        message, node, ts["problem"], ts.get("language", "en"),
+    )
+    if issue:
+        ts["reply_draft"] = message
+        session["ts"] = ts
+        flash({
+            "unclear": "I couldn't match that to an answer. Please rephrase it or choose one of the buttons.",
+            "ai_error": "I couldn't process that reply right now. Please try again or choose one of the buttons.",
+        }.get(issue, "I couldn't match that to an answer. Please choose one of the buttons."), "error")
+        return redirect(url_for("troubleshoot.interview"))
+
+    advanced = _advance_answer(ts, node, choice, reply_text=message)
+    if advanced is None:
+        flash("We couldn't save that answer. Please try again.", "error")
+    elif advanced is False:
+        flash("I couldn't match that to an answer. Please choose one of the buttons.", "error")
     return redirect(url_for("troubleshoot.interview"))
 
 
 @troubleshoot_bp.route("/feedback", methods=["POST"])
+@login_required
 def feedback():
     """Accept an optional review only for this browser's resolved troubleshooting run."""
     ts = _get_ts()
-    if not ts or tree.get_node(ts["node"])["type"] != "resolved":
+    if not ts:
         return _back_home()
-    key = ts.get("feedback_key")
+    node = _node_or_none(ts)
+    if node is None:
+        return _stale_session()
+    if node["type"] != "resolved":
+        return redirect(url_for("troubleshoot.interview"))
+    key = ts.get("feedback_key") or (f"saved-{ts['db_id']}" if ts.get("db_id") else None)
     if not isinstance(key, str) or not key:
         return redirect(url_for("troubleshoot.interview"))
     feedback_status = _feedback_status(key)
@@ -259,7 +488,7 @@ def feedback():
             comment=(form.comment.data or "").strip(),
         ))
         db.session.commit()
-        flash("Thanks for sharing your feedback.", "ok")
+        flash("Thanks for your review", "ok")
     except Exception:
         db.session.rollback()
         flash("We could not save your feedback right now. You can continue without it.", "error")
@@ -267,49 +496,25 @@ def feedback():
 
 
 @troubleshoot_bp.route("/restart", methods=["POST"])  # changes session/DB state, so POST + CSRF only
+@login_required
 def restart():
-    ts = session.get("ts")
-    if ts and not ts.get("db_id") and tree.get_node(ts["node"])["type"] in ("resolved", "escalate"):
-        return save_and_restart()  # a finished, unsaved session is saved (or the guest is sent to log in) first
+    # The interview was already saved when it started. Starting over only clears the
+    # in-progress browser state and marks an unfinished saved row as abandoned.
     ts = session.pop("ts", None)
     if ts and ts.get("db_id") and store.owned_by(ts["db_id"], current_user):
         store.mark_abandoned(ts["db_id"])
     return _back_home()
 
 
-@troubleshoot_bp.route("/save-and-restart", methods=["GET", "POST"])
-def save_and_restart():
-    # GET never changes anything: it is only where login/register send people back to (?next=).
-    # Saving and clearing the session happens on POST (with CSRF token).
-    ts = session.get("ts")
-    if not ts:
-        return _back_home()
-    if not current_user.is_authenticated:
-        return redirect(url_for("auth.login", next=url_for("troubleshoot.save_and_restart")))
-    if request.method == "GET":
-        if tree.get_node(ts["node"])["type"] in ("resolved", "escalate") and not ts.get("db_id"):
-            flash("You're signed in. Use the button below to save this session and start another.", "ok")
-        return redirect(url_for("troubleshoot.interview"))
-    if ts.get("db_id"):
-        return restart()
-
-    db_id = store.save_guest_session(current_user.id, ts)
-    if not db_id:
-        flash("We couldn't save this session. Your answers are still here; please try again.", "error")
-        return redirect(url_for("troubleshoot.interview"))
-
-    session.pop("ts", None)
-    flash("Your troubleshooting session and answers were saved. You can start another issue now.", "ok")
-    return _back_home()
-
-
-
 @troubleshoot_bp.route("/teach", methods=["POST"])
+@login_required
 def teach():
     ts = _get_ts()
     if not ts:
         return _back_home()
-    node = tree.get_node(ts["node"])
+    node = _node_or_none(ts)
+    if node is None:
+        return _stale_session()
     if node["type"] not in ("resolved", "escalate"):
         return redirect(url_for("troubleshoot.interview"))
 
@@ -321,11 +526,13 @@ def teach():
         level = "beginner"
 
     made = session.get("lessons_made", 0)  # protects the free AI limit
+    device_info = ts.get("device_info") or {}
     lesson, source = learning.get_lesson(
         ts.get("db_id"), level, ts["problem"], ts["history"], node,
         allow_ai=made < learning.MAX_AI_LESSONS_PER_VISIT,
         language=ts.get("language", "en"),
         category=ts.get("category"),
+        brand=ts.get("brand_key"), model=device_info.get("model"),
     )
     if source == "ai":
         session["lessons_made"] = made + 1

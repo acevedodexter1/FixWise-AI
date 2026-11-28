@@ -1,6 +1,6 @@
 """Normalization: turn the many ways people name a device or a problem into one standard value.
 
-"cp", "cellphone", "selpon" and "my android" all mean the same device type, and "wala'y internet"
+"router", "modem" and "access point" all mean the same device type, and "walang internet"
 and "no net" are the same problem. This module holds those mappings so the rest of the app only
 ever sees standard values. It is used in two places:
   - to check and fill in what the AI says about the device, and
@@ -15,10 +15,8 @@ from services import decision_tree_service as tree
 UNKNOWN = "unknown"
 DEVICE_LABELS = {
     "computer": "Computer",
-    "mobile": "Mobile phone",
     "tablet": "Tablet",
     "networking": "Router / network device",
-    "printer": "Printer",
     "electronics": "Electronics / microcontroller",
     "other": "Other",
 }
@@ -27,13 +25,9 @@ DEVICE_TYPES = tuple(DEVICE_LABELS)
 # Below this the app asks the user instead of guessing (see safety_service.apply_confidence).
 LOW_CONFIDENCE = 0.5
 
-# Whole-word (or whole-phrase) aliases. When a text names several devices ("my phone cannot
+# Whole-word (or whole-phrase) aliases. When a text names several devices ("my modem cannot
 # reach the router") the one mentioned first wins, because it is usually what is broken.
 _DEVICE_ALIASES = {
-    "mobile": (
-        "cp", "cellphone", "cell phone", "celphone", "cellular phone", "mobile phone", "mobile",
-        "smartphone", "smart phone", "phone", "selpon", "selfon", "android", "iphone", "ios",
-    ),
     "tablet": ("tablet", "ipad", "galaxy tab"),
     "computer": (
         "laptop", "notebook", "desktop", "pc", "computer", "kompyuter", "cpu", "windows",
@@ -43,7 +37,6 @@ _DEVICE_ALIASES = {
         "router", "modem", "wifi router", "wi-fi router", "access point", "range extender",
         "wifi extender", "repeater",
     ),
-    "printer": ("printer", "inkjet", "laserjet", "thermal printer"),
     "electronics": (
         "arduino", "esp32", "esp8266", "raspberry pi", "microcontroller", "breadboard", "servo",
     ),
@@ -57,16 +50,22 @@ _DEVICE_REGEXES = {
 # Matched from the start of a word, like tree.detect_category.
 _LOCAL_KEYWORDS = {
     "battery": ["baterya", "bateria", "lowbat", "nagcharge", "nagcha-charge", "magcharge", "mag-charge",
-                "nauubos", "maubos", "naubos"],
-    "network": ["walang internet", "wala internet", "walay internet", "walang net", "wala net", "walay net"],
-    "audio": ["tunog", "walang tunog", "walay tunog", "dungog"],
-    "display": ["blanko", "blangko", "mitim", "nag-black"],
-    "storage": ["napuno", "puno na", "walang space", "wala nang space", "kulang sa space"],
-    "usb": ["flashdrive", "flashdisk", "flash-drive"],
-    "boot": ["asul na screen", "ayaw mag-on", "ayaw mag on", "ayaw magon", "hindi mag-on", "dili mo-on",
-             "dili mag-on", "ayaw mag-boot", "nagre-restart", "nag-restart", "nagrestart", "mirestart",
-             "mi-restart", "restart ng restart"],
+                "nauubos", "maubos", "naubos", "hindi nagkakarga", "hindi nag charge", "dili magcharge",
+                "dili mag-karga", "battery health"],
+    "network": ["walang internet", "wala internet", "walay internet", "walang net", "wala net", "walay net",
+                "walang wifi", "walay wifi", "hindi makakonekta", "dili makakonekta", "away sa internet"],
+    "audio": ["tunog", "walang tunog", "walay tunog", "dungog", "walang sounds", "dili madungog"],
+    "display": ["blanko", "blangko", "mitim", "nag-black", "nag-itim", "nag-itom", "itom nga iskrin",
+                "itim na screen", "walang display", "walay display", "naka on ang power"],
+    "storage": ["napuno", "puno na", "walang space", "wala nang space", "kulang sa space", "walay space"],
+    "usb": ["flashdrive", "flashdisk", "flash-drive", "hindi nakikilala", "dili mailhan"],
+    "boot": ["asul na screen", "asul nga iskrin", "ayaw mag-on", "ayaw mag on", "ayaw magon", "hindi mag-on",
+             "dili mo-on", "dili mag-on", "ayaw mag-boot", "ayaw bumukas", "ayaw magbukas", "hindi bumukas",
+             "biglang namatay", "bigla namatay", "namatay habang ginagamit", "nagre-restart", "nag-restart",
+             "nagrestart", "mirestart", "mi-restart", "restart ng restart"],
     "performance": ["mabagal", "bagal", "hinay", "naghang", "nagfreeze", "nag-freeze"],
+    "overheating": ["sobrang init", "sobra ang init", "mainit na laptop", "nag-iinit", "nag-iinit ang",
+                    "sobra nga kainit", "init kaayo", "nag-init", "mainit kaayo"],
 }
 _USB_DETECTION_TERMS = (
     "not detected", "isn't detected", "is not detected", "not recognized", "isn't recognized",
@@ -74,6 +73,20 @@ _USB_DETECTION_TERMS = (
     "doesn't appear", "does not appear", "can't see", "cannot see", "can't find",
     "cannot find", "missing",
 )
+_SUDDEN_SHUTDOWN_PATTERNS = (
+    re.compile(
+        r"\bbigla(?:ng)?\b.{0,60}\b(?:namatay|namtay|nmatay|namay|nag[-\s]?off|"
+        r"nag[-\s]?shutdown|nag[-\s]?shut\s*down)\b"
+    ),
+    re.compile(r"\b(?:namatay|namtay|nmatay|namay)\b.{0,40}\b(?:habang ginagamit|while using|during use)\b"),
+    re.compile(r"\b(?:suddenly|randomly)\b.{0,40}\b(?:shut(?:ting)?\s+down|turned\s+off|died)\b"),
+    re.compile(r"\bkalit\b.{0,60}\b(?:namatay|napatay|nag[-\s]?off|natay)\b"),
+)
+_POWER_INDICATOR_PATTERN = re.compile(
+    r"\b(?:power|pwr)[\s-]*(?:led|light|indicator|indcator|incator)\b"
+)
+_POWER_BUTTON_PATTERN = re.compile(r"\b(?:power|start)\s+button\b")
+_POWER_LIGHT_CHANGE_PATTERN = re.compile(r"\b(?:yellow|orange|amber)\b")
 
 
 def detect_devices(text):
@@ -103,8 +116,8 @@ def reconcile_device(ai_type, text):
     """Combine the AI's device type with the user's own words. Returns (device_type, overridden).
 
     The user's words win when they name exactly one kind of device and the AI disagrees
-    ("cp" is a phone, whatever the AI thinks). When several devices are named, or none, the AI's
-    judgement stands, and the words only fill in a gap if the AI said 'unknown'.
+    ("router" is a network device, whatever the AI thinks). When several devices are named, or
+    none, the AI's judgement stands, and the words only fill in a gap if the AI said 'unknown'.
     """
     named = detect_devices(text)
     if len(named) == 1 and ai_type != named[0]:
@@ -121,8 +134,6 @@ def normalize_device(value):
     cleaned = value.strip().lower().replace(" ", "_")
     if cleaned in DEVICE_TYPES:
         return cleaned
-    if cleaned in ("mobile_device", "smartphone", "phone", "mobile_phone"):
-        return "mobile"
     return detect_device(value)
 
 
@@ -163,8 +174,21 @@ def local_category(text):
     return best if scores[best] > 0 else UNKNOWN
 
 
+def is_power_startup_problem(text):
+    """Detect sudden shutdowns followed by an unstable power indicator/button response."""
+    text = (text or "").lower()
+    sudden_shutdown = any(pattern.search(text) for pattern in _SUDDEN_SHUTDOWN_PATTERNS)
+    indicator_change = bool(
+        _POWER_INDICATOR_PATTERN.search(text)
+        or (_POWER_BUTTON_PATTERN.search(text) and _POWER_LIGHT_CHANGE_PATTERN.search(text))
+    )
+    return sudden_shutdown and indicator_change
+
+
 def detect_category(text):
     """Keyword fallback used when the AI is off: the English keywords first, then local words."""
+    if is_power_startup_problem(text):
+        return "boot"
     category = tree.detect_category(text)
     return category if category != UNKNOWN else local_category(text)
 

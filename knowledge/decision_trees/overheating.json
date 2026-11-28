@@ -97,6 +97,7 @@
     },
     "h_brand": {
       "type": "question",
+      "brand_gate": "dell",
       "text": "Is this a Dell computer?",
       "why": "The verified BIOS and diagnostic steps available here apply to Dell systems.",
       "options": [
@@ -119,8 +120,8 @@
     "h_other_brand_pending": {
       "type": "step",
       "pending_source": true,
-      "title": "Manufacturer update and diagnostic guidance — pending_source",
-      "do": "pending_source: Manufacturer-specific BIOS/driver and diagnostic instructions have not been verified for this device. Do not guess or apply Dell instructions to another brand; contact the device maker or a technician.",
+      "title": "Manufacturer update and diagnostic guidance",
+      "do": "Manufacturer-specific BIOS, driver and diagnostic instructions have not been verified for this device. Do not guess or apply another brand's instructions; contact the device maker or a technician.",
       "why": "Updates and diagnostics must match the exact manufacturer and model.",
       "expect": "You have a route to the correct manufacturer support guidance.",
       "fixed": "h_pro_system",

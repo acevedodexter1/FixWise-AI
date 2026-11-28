@@ -18,21 +18,37 @@
  "nodes": {
   "d_start": {
    "type": "question",
-   "text": "Is the blank screen a laptop's built-in screen, or a separate monitor connected to a computer?",
-   "why": "The checks are different for each, so I need to know which one to start with.",
+   "text": "For a blank screen, what happens after you press power?",
+   "why": "First we need to know whether the laptop stays powered on or shuts off again. The screen checks are different in each case.",
    "options": [
     {
-     "label": "Laptop's built-in screen",
+     "label": "The laptop stays on, but its built-in screen is blank",
      "next": "d_lap_bright"
     },
     {
-     "label": "Separate monitor",
+     "label": "The power light changes or goes off, or the laptop shuts down again",
+     "next": "d_power_check"
+    },
+    {
+     "label": "A separate monitor is blank, but the computer stays on",
      "next": "d_mon_cable"
     }
    ]
   },
+  "d_power_check": {
+   "type": "step",
+   "sources": ["ms_blank_screen", "dell_power_issues", "hp_power_boot"],
+   "caution": "If the laptop is unusually hot, smells burnt, is smoking, or the battery looks swollen, stop using it and get professional help. Do not keep repeating power attempts.",
+   "title": "Check the power safely",
+   "do": "Unplug USB accessories. Check the charger and cable for visible damage; do not use a damaged charger. Press the power button and Caps Lock: if a light responds, the laptop has power. If nothing responds, reconnect the charger to a working outlet and hold the power button for 20 seconds to force a restart. Do not open the laptop or remove an internal battery.",
+   "why": "Power-light colors differ by manufacturer, so the color alone cannot identify the fault. Dell uses the power button light and Caps Lock to tell whether the laptop has power; Microsoft treats blank-screen checks separately.",
+   "expect": "The power light or Caps Lock responds, and the fan or startup logo appears. If it shuts off again or stays blank, stop and contact a technician.",
+   "fixed": "d_done_power",
+   "not_fixed": "d_pro_general"
+  },
   "d_lap_bright": {
    "type": "step",
+   "sources": ["ms_blank_screen", "dell_power_issues"],
    "title": "Check brightness and wake the laptop",
    "do": "Press the brightness-up key on your keyboard several times. Then press any key or tap the touchpad to wake the laptop.",
    "why": "Brightness can be at its lowest, or the laptop may be asleep with the screen off while the power light is still on.",
@@ -57,6 +73,7 @@
   },
   "d_lap_ext_test": {
    "type": "step",
+   "sources": ["ms_blank_screen", "dell_power_issues"],
    "title": "Test with an external monitor",
    "do": "Connect the monitor or TV to the laptop's HDMI port, turn it on, and select the matching input. Then press the Windows key + P and choose 'Duplicate'.",
    "why": "If the external screen works, the laptop is producing a picture and the problem is likely its own screen.",
@@ -79,9 +96,10 @@
   },
   "d_power": {
    "type": "step",
+   "sources": ["ms_blank_screen", "hp_power_boot"],
    "title": "Do a power reset",
-   "do": "Hold the power button for 10 seconds to turn the laptop off. Unplug the charger and any USB devices. Hold the power button for 30 seconds, then plug in only the charger and turn it on.",
-   "why": "Holding the power button drains leftover electricity, which can clear a stuck power or display state.",
+   "do": "Hold the power button for 20 seconds to force a restart. Unplug any USB devices first. Then plug in only the charger and try again. Do not open the laptop or remove an internal battery.",
+   "why": "A forced restart clears a stuck power or display state. Microsoft lists this as a basic blank-screen step.",
    "expect": "The laptop may start more slowly than usual and the fan may spin up briefly.",
    "fixed": "d_done_power",
    "not_fixed": "d_pro_general"

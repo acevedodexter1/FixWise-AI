@@ -9,7 +9,7 @@ Read `PROJECT_CONTEXT.md`, then inspect the relevant files and tests before edit
 ## 2. Non-negotiable rules
 
 - Preserve the current architecture: safety checks run before AI; AI may analyze/classify but **must never generate troubleshooting steps**; curated decision trees remain the source of guided steps.
-- Preserve guest troubleshooting, language selection, keyword fallback, screenshot flow, CSRF, login/ownership checks, saved history, and reports.
+- Guest access has been intentionally removed; preserve language selection, keyword fallback, screenshot flow, CSRF, login/ownership checks, saved history, and reports for signed-in workspace accounts.
 - Do not rewrite decision trees, routes, models, or services unnecessarily. Do not remove or rename existing routes, fields, categories, or session keys without a compatibility plan.
 - Make one focused change at a time. Add/update tests with each change. Avoid unrelated refactors and new dependencies unless necessary.
 - Never delete data, reset databases, weaken security, expose secrets, or change production configuration just to make tests pass.
@@ -21,7 +21,7 @@ Read `PROJECT_CONTEXT.md`, then inspect the relevant files and tests before edit
 2. **Reject invalid answer indexes.** In `routes/troubleshoot.py`, validate `choice` is an integer and `0 <= choice_index < len(node["options"])` before indexing. Add tests for `-1`, out-of-range, and non-numeric values.
 3. **Correct logout tests.** Some tests call `client.get("/logout")`, but logout is POST-only. Update those test actions to `client.post("/logout")`; retain tests proving GET is rejected and CSRF protection remains active where applicable.
 4. **Test configuration.** `tests/conftest.py` does not set a test `SECRET_KEY` before importing the app. Check whether the test environment supplies one; if not, set a strong test-only key before app import. Never add a weak fallback to production config.
-5. **Review session state.** `routes/troubleshoot.py` stores problem text, analysis, and answer history in Flask's client-side signed session. Assess cookie size and privacy. If moving state server-side is justified, propose/implement it as a separate, tested change; preserve guest sessions and resume behavior. Do not silently change session structure.
+5. **Review session state.** `routes/troubleshoot.py` stores problem text, analysis, and answer history in Flask's client-side signed session. Assess cookie size and privacy. If moving state server-side is justified, propose/implement it as a separate, tested change; preserve saved-session resume behavior. Do not silently change session structure.
 
 ## 4. Security and reliability improvements
 

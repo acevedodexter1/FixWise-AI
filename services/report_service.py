@@ -20,7 +20,7 @@ from services import device_service, safety_service, source_service
 
 TITLE = "alalAI Troubleshooting Report"
 MAX_PROBLEM = 1500  # characters of the user's description shown in the report
-GUEST_REFERENCE = "Guest session (not saved)"
+PENDING_REFERENCE = "Current session (not yet saved)"
 HARDWARE_NOTE = "For safety, alalAI does not provide motherboard-level or electrical repair instructions."
 
 STATUS_LABELS = {
@@ -34,7 +34,7 @@ STATUS_LABELS = {
 # ---------- building the report ----------
 
 def reference_for(db_id):
-    """Report number for a saved session, e.g. FW-000042. None for a guest."""
+    """Report number for a saved session, e.g. FW-000042. None before the first save."""
     return f"FW-{int(db_id):06d}" if db_id else None
 
 
@@ -117,17 +117,18 @@ def _sources_for(history):
 
 
 def build_report(problem, category, node, history, status=None, analysis=None,
-                 reference=None, started=None, now=None, device=None):
+                 reference=None, started=None, now=None, device=None, references=None):
     """Collect everything the report needs.
 
     node:    the session's current decision-tree node (a result node once it is finished)
     history: [{"text": question or step, "answer": what the user answered}, ...] in order
     device:  the saved device facts (see Device.snapshot) or None
+    references: the session's scoped reference list; cited steps are used when it is omitted
     status:  ACTIVE / RESOLVED / ESCALATED / UNRESOLVED. Worked out from the node if omitted.
     """
     status = status or _status_from_node(node)
-    reference = reference or GUEST_REFERENCE
-    file_part = reference if reference.startswith("FW-") else "guest"
+    reference = reference or PENDING_REFERENCE
+    file_part = reference if reference.startswith("FW-") else "current"
     return {
         "reference": reference,
         "filename": f"fixwise-report-{file_part}.pdf",
@@ -144,7 +145,7 @@ def build_report(problem, category, node, history, status=None, analysis=None,
             for number, item in enumerate(history, start=1)
         ],
         "outcome": _outcome(status, node),
-        "sources": _sources_for(history),
+        "sources": references if references is not None else _sources_for(history),
         "disclaimer": safety_service.WARNING,
     }
 

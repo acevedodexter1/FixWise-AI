@@ -1,6 +1,7 @@
 """Device profiles: the computers a signed-in user has saved."""
-from flask import Blueprint, abort, flash, redirect, render_template, url_for
+from flask import Blueprint, abort, current_app, flash, redirect, render_template, url_for
 from flask_login import current_user, login_required
+from sqlalchemy.exc import SQLAlchemyError
 
 from extensions import db
 from forms import DeviceForm
@@ -17,6 +18,18 @@ def _own_or_404(device_id):
     if device is None:
         abort(404)
     return device
+
+
+def _commit_or_flash(message):
+    try:
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        current_app.logger.exception("Could not save device changes")
+        flash("We couldn't save that device right now. Please try again.", "error")
+        return False
+    flash(message, "ok")
+    return True
 
 
 def _save(device, form):
@@ -47,8 +60,8 @@ def add():
         device = Device(user_id=current_user.id)
         _save(device, form)
         db.session.add(device)
-        db.session.commit()
-        flash(f"Saved {device.name}.", "ok")
+        if not _commit_or_flash(f"Saved {device.name}."):
+            return redirect(url_for("devices.list_devices"))
         return redirect(url_for("devices.list_devices"))
     return render_template("dashboard/add_device.html", form=form, device=None)
 
@@ -60,8 +73,8 @@ def edit(device_id):
     form = DeviceForm(obj=device)
     if form.validate_on_submit():
         _save(device, form)
-        db.session.commit()
-        flash(f"Updated {device.name}.", "ok")
+        if not _commit_or_flash(f"Updated {device.name}."):
+            return redirect(url_for("devices.list_devices"))
         return redirect(url_for("devices.list_devices"))
     return render_template("dashboard/add_device.html", form=form, device=device)
 
@@ -74,6 +87,6 @@ def delete(device_id):
     # Old reports keep their own copy of the device facts, so only the link is cleared.
     SessionDevice.query.filter_by(device_id=device.id).update({"device_id": None})
     db.session.delete(device)
-    db.session.commit()
-    flash(f"Deleted {name}. Reports you already made keep their device details.", "ok")
+    if not _commit_or_flash(f"Deleted {name}. Reports you already made keep their device details."):
+        return redirect(url_for("devices.list_devices"))
     return redirect(url_for("devices.list_devices"))

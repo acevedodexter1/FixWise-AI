@@ -7,9 +7,10 @@
     <a href="{{ url_for('admin.dashboard') }}"{% if request.endpoint == 'admin.dashboard' %} aria-current="page"{% endif %}>Overview</a>
     <a href="{{ url_for('admin.users') }}"{% if request.endpoint == 'admin.users' %} aria-current="page"{% endif %}>Users</a>
     <a href="{{ url_for('admin.sessions') }}"{% if request.endpoint == 'admin.sessions' %} aria-current="page"{% endif %}>Sessions</a>
-    <a href="{{ url_for('admin.knowledge') }}"{% if request.endpoint in ('admin.knowledge', 'admin.decision_tree') %} aria-current="page"{% endif %}>Knowledge base</a>
-    <a href="{{ url_for('admin.error_cases') }}"{% if request.endpoint == 'admin.error_cases' %} aria-current="page"{% endif %}>Error cases</a>
+    <a href="{{ url_for('admin.knowledge') }}"{% if request.endpoint in ('admin.knowledge', 'admin.decision_tree', 'admin.error_cases') %} aria-current="page"{% endif %}>Knowledge base</a>
+    <a href="{{ url_for('admin.knowledge_files') }}"{% if request.endpoint in ('admin.knowledge_files', 'admin.knowledge_editor') %} aria-current="page"{% endif %}>Edit files</a>
     <a href="{{ url_for('admin.ai_settings') }}"{% if request.endpoint == 'admin.ai_settings' %} aria-current="page"{% endif %}>AI</a>
+    <a href="{{ url_for('admin.audit') }}"{% if request.endpoint == 'admin.audit' %} aria-current="page"{% endif %}>Audit log</a>
   </nav>
   {% block admin %}{% endblock %}
 </section>

@@ -11,7 +11,7 @@
   {
    "id": "net_dns",
    "title": "Website address could not be found (DNS error)",
-   "patterns": ["dns_probe_finished_no_internet", "dns_probe_finished_bad_config", "err_name_not_resolved", "server dns address could not be found", "dns server isn't responding"],
+   "patterns": ["dns_probe_finished_no_internet", "dns_probe_finished_bad_config", "err_name_not_resolved", "server dns address could not be found", "dns server isn't responding", "dns server is not responding"],
    "category": "network",
    "meaning": "The computer is on a network but could not turn a website name into an address. Other devices on the same network may or may not have the same problem.",
    "causes": ["The DNS server given by the router is not answering", "A stale DNS cache on the computer", "The internet connection behind the router is down"]
@@ -47,38 +47,6 @@
    "category": "usb",
    "meaning": "Windows tried to use the USB device and it failed to respond properly.",
    "causes": ["The device or its cable has a fault", "A driver problem", "A port that is not supplying stable power"]
-  },
-  {
-   "id": "print_offline",
-   "title": "Printer is offline",
-   "patterns": ["printer is offline", "printer offline", "printer status: offline"],
-   "category": "printer",
-   "meaning": "The computer cannot currently reach the printer, even if the printer looks switched on.",
-   "causes": ["The printer lost its Wi-Fi or cable connection", "The printer is set to 'Use Printer Offline'", "The print queue or spooler is stuck"]
-  },
-  {
-   "id": "print_driver",
-   "title": "Printer driver is unavailable",
-   "patterns": ["printer driver is unavailable", "driver is unavailable"],
-   "category": "printer",
-   "meaning": "Windows has the printer listed but the software that lets it talk to the printer is missing or damaged.",
-   "causes": ["The driver was removed or damaged after an update", "The wrong driver is installed for this printer model"]
-  },
-  {
-   "id": "print_connect",
-   "title": "Windows cannot connect to the printer",
-   "patterns": ["windows cannot connect to the printer", "0x0000011b", "0x00000709", "0x00000bcb"],
-   "category": "printer",
-   "meaning": "Windows could not connect to a shared or network printer. This often appears after a Windows update or when the sharing computer is off.",
-   "causes": ["The computer sharing the printer is off or unreachable", "A security change from a recent Windows update", "A missing or mismatched driver"]
-  },
-  {
-   "id": "print_spooler",
-   "title": "Print spooler is not running",
-   "patterns": ["print spooler service is not running", "spooler subsystem app"],
-   "category": "printer",
-   "meaning": "The Windows service that manages print jobs has stopped, so nothing can be sent to any printer.",
-   "causes": ["The spooler service was stopped or crashed", "A stuck print job blocking the queue"]
   },
   {
    "id": "disp_tdr",

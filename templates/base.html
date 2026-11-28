@@ -15,6 +15,8 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-overrides.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/sidebar.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/visuals.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/premium.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/studio.css', v='studio-2') }}">
 </head>
 {% set current_ep = request.endpoint or '' %}
 {% set page_group = 'learning' if current_ep in ('troubleshoot.teach', 'home.learn') or current_ep.startswith('learning.') else 'troubleshooting' if current_ep.startswith('troubleshoot.') or current_ep in ('ai.screenshot', 'reports.current_report') else 'account' if current_ep.startswith('auth.') else 'dashboard' if current_ep.startswith(('history.', 'devices.')) or current_ep == 'reports.session_report' else 'admin' if current_ep.startswith('admin.') else 'home' if current_ep == 'home.home' else '' %}
@@ -29,6 +31,38 @@
         <span>alal<span class="brand-accent">AI</span></span>
       </a>
 
+      {% if current_user.is_authenticated and not current_ep.startswith('admin.') %}
+      <section class="side-chats" aria-label="{{ tr('Conversations') }}">
+        <div class="side-chats-head">
+          <span>{{ icon('chat-left-text') }} {{ tr('Conversations') }}</span>
+          <a href="{{ url_for('home.home') }}" title="{{ tr('Start a new troubleshooting chat') }}">+ {{ tr('New') }}</a>
+        </div>
+
+        {% if sidebar_thread %}
+        <div class="side-chat-current">
+          <a class="side-chat-title" href="{{ url_for('troubleshoot.interview') }}">{{ sidebar_thread.title }}</a>
+          <ul class="side-thread">
+            {% for entry in sidebar_thread.entries %}
+            <li class="side-thread-{{ entry.role }}">{{ entry.text }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+
+        <nav class="side-chat-list" aria-label="{{ tr('Saved chats') }}">
+          {% for chat in sidebar_sessions %}
+          <a class="side-chat-item{% if sidebar_thread and sidebar_thread.id == chat.id %} is-current{% endif %}"
+             href="{{ url_for('history.conversation', session_id=chat.id) }}">
+            <span class="side-chat-dot status-{{ chat.status|lower }}"></span>
+            <span class="side-chat-text"><strong>{{ chat.title }}</strong><small>{{ chat.date }}{% if chat.status in sidebar_status_labels %} · {{ tr(sidebar_status_labels[chat.status]) }}{% endif %}</small></span>
+          </a>
+          {% else %}
+          <p class="side-chats-empty">{{ tr('Your saved troubleshooting chats will appear here.') }}</p>
+          {% endfor %}
+        </nav>
+      </section>
+      {% endif %}
+
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="{{ tr('Open menu') }}" data-open-label="{{ tr('Open menu') }}" data-close-label="{{ tr('Close menu') }}">
         <span></span><span></span><span></span>
       </button>
@@ -36,11 +70,10 @@
       <nav id="site-nav" class="site-nav" aria-label="{{ tr('Primary navigation') }}">
         {% set ep = request.endpoint or '' %}
         <div class="nav-links">
-          <a href="{{ url_for('home.home') }}"{% if ep == 'home.home' %} aria-current="page"{% endif %}><span class="nav-label">{{ icon('house') }} {{ tr('Home') }}</span></a>
-          <a href="{{ url_for('ai.screenshot') }}"{% if ep == 'ai.screenshot' %} aria-current="page"{% endif %}><span class="nav-label">{{ icon('bug') }} {{ tr('Check an error') }}</span></a>
+          <a class="nav-desktop-hidden" href="{{ url_for('home.home') }}"{% if ep == 'home.home' %} aria-current="page"{% endif %}><span class="nav-label">{{ icon('house') }} {{ tr('Home') }}</span></a>
+          <a class="nav-desktop-hidden" href="{{ url_for('ai.screenshot') }}"{% if ep == 'ai.screenshot' %} aria-current="page"{% endif %}><span class="nav-label">{{ icon('bug') }} {{ tr('Check an error') }}</span></a>
           {% if current_user.is_authenticated %}
-            <a href="{{ url_for('history.list_sessions') }}"{% if ep in ('history.list_sessions', 'history.detail', 'history.resume') %} aria-current="page"{% endif %}><span class="nav-label">{{ icon('clock-history') }} {{ tr('History') }}</span></a>
-            <a href="{{ url_for('devices.list_devices') }}"{% if ep in ('devices.list_devices', 'devices.add', 'devices.edit') %} aria-current="page"{% endif %}><span class="nav-label">{{ icon('laptop') }} {{ tr('My devices') }}</span></a>
+            <a class="nav-desktop-hidden" href="{{ url_for('history.list_sessions') }}"{% if ep in ('history.list_sessions', 'history.detail', 'history.conversation', 'history.resume') %} aria-current="page"{% endif %}><span class="nav-label">{{ icon('clock-history') }} {{ tr('History') }}</span></a>
             {% if current_user.is_admin %}<a href="{{ url_for('admin.dashboard') }}"{% if ep.startswith('admin.') %} aria-current="page"{% endif %}><span class="nav-label">{{ icon('shield-lock') }} {{ tr('Admin') }}</span></a>{% endif %}
           {% endif %}
         </div>
@@ -95,7 +128,6 @@
           {% if current_user.is_authenticated %}
             <a href="{{ url_for('auth.change_password') }}">Change password</a>
             <a href="{{ url_for('history.list_sessions') }}">{{ icon('clock-history') }} {{ tr('History') }}</a>
-            <a href="{{ url_for('devices.list_devices') }}">{{ icon('laptop') }} {{ tr('My devices') }}</a>
           {% else %}
             <a href="{{ url_for('auth.login') }}">{{ icon('box-arrow-in-right') }} {{ tr('Log in') }}</a>
             <a href="{{ url_for('auth.register') }}">{{ icon('person-plus') }} {{ tr('Create account') }}</a>
@@ -124,8 +156,7 @@
     <a href="{{ url_for('home.home') }}"{% if tab_ep == 'home.home' or tab_ep.startswith('troubleshoot.') %} aria-current="page"{% endif %}><span class="tab-icon">{{ icon('house') }}</span><span>{{ tr('Home') }}</span></a>
     <a href="{{ url_for('ai.screenshot') }}"{% if tab_ep == 'ai.screenshot' %} aria-current="page"{% endif %}><span class="tab-icon">{{ icon('bug') }}</span><span>{{ tr('Check an error') }}</span></a>
     {% if current_user.is_authenticated %}
-    <a href="{{ url_for('history.list_sessions') }}"{% if tab_ep in ('history.list_sessions', 'history.detail', 'history.resume') %} aria-current="page"{% endif %}><span class="tab-icon">{{ icon('clock-history') }}</span><span>{{ tr('History') }}</span></a>
-    <a href="{{ url_for('devices.list_devices') }}"{% if tab_ep in ('devices.list_devices', 'devices.add', 'devices.edit') %} aria-current="page"{% endif %}><span class="tab-icon">{{ icon('laptop') }}</span><span>{{ tr('Devices') }}</span></a>
+    <a href="{{ url_for('history.list_sessions') }}"{% if tab_ep in ('history.list_sessions', 'history.detail', 'history.conversation', 'history.resume') %} aria-current="page"{% endif %}><span class="tab-icon">{{ icon('clock-history') }}</span><span>{{ tr('History') }}</span></a>
     {% else %}
     <a href="{{ url_for('auth.login') }}"{% if tab_ep == 'auth.login' %} aria-current="page"{% endif %}><span class="tab-icon">{{ icon('box-arrow-in-right') }}</span><span>{{ tr('Log in') }}</span></a>
     <a href="{{ url_for('auth.register') }}"{% if tab_ep == 'auth.register' %} aria-current="page"{% endif %}><span class="tab-icon">{{ icon('person-plus') }}</span><span>{{ tr('Sign up') }}</span></a>

@@ -28,7 +28,7 @@ import json
 import re
 from pathlib import Path
 
-from services import source_service, tutorial_service
+from services import brand_service, source_service, tutorial_service
 
 TREE_DIR = Path(__file__).resolve().parent.parent / "knowledge" / "decision_trees"
 SHARED_FILE = "_shared.json"  # nodes not tied to one category, e.g. the safety referrals
@@ -42,6 +42,9 @@ REQUIRED_FIELDS = {
 }
 RISK_LEVELS = ("low", "medium", "high")
 CATEGORY_FIELDS = ("category", "label", "prefix", "pick_label", "keywords", "start", "nodes")
+
+# Optional per-device entry points, e.g. ("network", "networking") -> router question.
+DEVICE_STARTS = {}
 
 
 class TreeError(ValueError):
@@ -114,8 +117,9 @@ def _validate_nodes(tree):
                 raise TreeError(f"{node_id} points to a missing node '{target}'")
 
 
-def _check_reachable(tree, start, own_nodes, category):
-    seen, queue = {start}, [start]
+def _check_reachable(tree, starts, own_nodes, category):
+    starts = [starts] if isinstance(starts, str) else list(starts)
+    seen, queue = set(starts), list(starts)
     while queue:
         for target in _targets(tree[queue.pop()]):
             if target not in seen:
@@ -151,6 +155,7 @@ def _check_acyclic(tree):
 def build_knowledge_base(files, shared_nodes=None):
     """Validate category dicts and return (TREE, START_NODES, CATEGORY_LABELS, KEYWORDS, prefixes)."""
     tree, starts, labels, keywords, prefixes = {}, {}, {}, {}, {}
+    device_starts = {}
 
     def add(node_id, node, where):
         if node_id in tree or node_id == PICK_NODE:
@@ -172,6 +177,15 @@ def build_knowledge_base(files, shared_nodes=None):
             raise TreeError(f"{key}: prefix '{prefix}' is already used")
         if data["start"] not in data["nodes"]:
             raise TreeError(f"{key}: start node '{data['start']}' does not exist")
+        alternate = data.get("start_nodes", {})
+        if not isinstance(alternate, dict):
+            raise TreeError(f"{key}: 'start_nodes' must be an object of device type to node id")
+        for device, node_id in alternate.items():
+            if not isinstance(device, str) or not device.strip():
+                raise TreeError(f"{key}: start_nodes has an empty device type")
+            if node_id not in data["nodes"]:
+                raise TreeError(f"{key}: start node '{node_id}' for {device} does not exist")
+            device_starts[(key, device)] = node_id
         for node_id, node in data["nodes"].items():
             if not node_id.startswith(prefix):
                 raise TreeError(f"{key}: node '{node_id}' must start with '{prefix}'")
@@ -196,12 +210,16 @@ def build_knowledge_base(files, shared_nodes=None):
 
     _validate_nodes(tree)
     for key, node_ids in own.items():
-        _check_reachable(tree, starts[key], node_ids, key)
+        entries = [starts[key]] + [
+            node_id for (category, _), node_id in device_starts.items() if category == key
+        ]
+        _check_reachable(tree, entries, node_ids, key)
     _check_acyclic(tree)
     return tree, starts, labels, keywords, prefixes
 
 
-def load_knowledge_base(directory=TREE_DIR):
+def load_knowledge_base(directory=None):
+    directory = TREE_DIR if directory is None else directory
     files, shared = [], {}
     for path in sorted(Path(directory).glob("*.json")):
         try:
@@ -212,11 +230,37 @@ def load_knowledge_base(directory=TREE_DIR):
             shared = data.get("nodes", {})
         else:
             files.append(data)
-    return build_knowledge_base(files, shared)
+    built = build_knowledge_base(files, shared)
+    # Synthetic builds in tests must not erase the real device-specific starts.
+    starts = {
+        (data["category"], device): node_id
+        for data in files
+        for device, node_id in data.get("start_nodes", {}).items()
+    }
+    DEVICE_STARTS.clear()
+    DEVICE_STARTS.update(starts)
+    return built
 
 
 TREE, START_NODES, CATEGORY_LABELS, KEYWORDS, _PREFIX = load_knowledge_base()
 _cache = {}
+
+
+def reload():
+    """Reload validated trees after an admin edits a JSON file. Raises TreeError if invalid."""
+    global TREE, START_NODES, CATEGORY_LABELS, KEYWORDS, _PREFIX, DEVICE_STARTS, _cache
+    TREE, START_NODES, CATEGORY_LABELS, KEYWORDS, _PREFIX = load_knowledge_base()
+    DEVICE_STARTS = dict(DEVICE_STARTS)  # load_knowledge_base refreshes the same dict in place
+    _cache = {}
+
+
+def start_for(category, device_type=None):
+    """The first node for a category, using a device-specific entry when one exists."""
+    if device_type:
+        alternate = DEVICE_STARTS.get((category, device_type))
+        if alternate:
+            return alternate
+    return START_NODES.get(category, PICK_NODE)
 
 
 def detect_category(text):
@@ -240,6 +284,34 @@ def category_of(node_id):
 
 def get_node(node_id):
     return TREE[node_id]
+
+
+def resolve_brand_gate(node_id, brand=None):
+    """Skip a 'which brand' question when the device selection already answered it.
+
+    A gate is a question with "brand_gate": "<key>". It is only skipped for a known
+    selected brand; with no selection the question is still asked as before.
+    """
+    key = brand_service.normalize(brand)
+    if not key or key == brand_service.GENERAL:
+        return node_id
+    seen = set()
+    while node_id not in seen:
+        seen.add(node_id)
+        node = TREE.get(node_id) or {}
+        needed = node.get("brand_gate")
+        options = node.get("options", [])
+        if node.get("type") != "question" or not needed or len(options) < 2:
+            return node_id
+        yes = next((
+            i for i, option in enumerate(options)
+            if str(option.get("label", "")).strip().lower() in ("yes", "oo", "oui")
+        ), None)
+        no = next((i for i in range(len(options)) if i != yes), None)
+        if yes is None or no is None:
+            return node_id
+        node_id = options[yes if key == needed else no]["next"]
+    return node_id
 
 
 def steps_remaining(node_id):

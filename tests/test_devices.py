@@ -5,7 +5,7 @@ import pytest
 from conftest import page, start
 from extensions import db
 from models import Device, SessionDevice, TroubleshootingSession, User
-from services import device_service, report_service, troubleshooting_service
+from services import device_service, report_service
 from services import decision_tree_service as tree
 
 
@@ -42,9 +42,9 @@ def _device_id(client, name="School laptop"):
 
 # ---------- the device pages ----------
 
-def test_devices_need_a_login(client):
+def test_devices_need_a_login(anonymous_client):
     for url in ("/dashboard/devices", "/dashboard/devices/add"):
-        response = client.get(url)
+        response = anonymous_client.get(url)
         assert response.status_code == 302 and "/login" in response.headers["Location"]
 
 
@@ -107,25 +107,24 @@ def test_device_limit(client):
 
 
 def test_device_name_cannot_break_out_of_the_delete_prompt(client):
-    import re
     _login(client)
     _add(client, name="O'Brien'); alert(1); ('")
     html = page(client, "/dashboard/devices")
-    handler = re.search(r'onsubmit="([^"]*)"', html).group(1)
-    assert "alert" not in handler and "Brien" not in handler  # the name is never inside the script
-    assert 'data-name="O&#39;Brien&#39;); alert(1); (&#39;"' in html  # it travels as escaped data
+    assert "onsubmit=" not in html  # confirmation is delegated to main.js, not inline script
+    assert "<script>alert(1)" not in html  # the payload never becomes executable markup
+    assert "O&#39;Brien&#39;); alert(1); (&#39;" in html  # it travels as escaped, inert text
 
 
 # ---------- choosing a device for a troubleshooting session ----------
 
-def test_home_offers_the_picker_only_to_signed_in_users_with_devices(client):
+def test_home_offers_the_picker_only_to_signed_in_users_with_saved_devices(client):
     with client.session_transaction() as browser_session:
         browser_session["experience_level"] = "beginner"
         browser_session["language"] = "en"
         browser_session["onboarding_complete"] = True
     assert "Which device is this about" not in page(client, "/")
     _login(client)
-    assert "Add a device" in page(client, "/")
+    assert "Add a device" not in page(client, "/")
     _add(client)
     assert "Which device is this about" in page(client, "/")
 
@@ -134,7 +133,10 @@ def test_session_remembers_the_chosen_device(client):
     _login(client)
     _add(client)
     device_id = _device_id(client)
-    client.post("/troubleshoot", data={"problem": "my wifi has no internet", "device_id": str(device_id)})
+    client.post("/troubleshoot", data={
+        "problem": "my wifi has no internet", "device_id": str(device_id),
+        "device_brand": "general", "device_model": "Test laptop",
+    })
     with client.application.app_context():
         row = SessionDevice.query.one()
         assert row.device_id == device_id
@@ -147,23 +149,57 @@ def test_someone_elses_device_id_is_ignored(client):
     device_id = _device_id(client)
     client.post("/logout")
     _login(client, "other@example.com")
-    client.post("/troubleshoot", data={"problem": "my wifi has no internet", "device_id": str(device_id)})
+    client.post("/troubleshoot", data={
+        "problem": "my wifi has no internet", "device_id": str(device_id),
+        "device_brand": "general", "device_model": "Test laptop",
+    })
     with client.application.app_context():
         assert SessionDevice.query.count() == 0
 
 
 def test_guests_cannot_attach_a_device(client):
     start(client, "my wifi has no internet")
-    client.post("/troubleshoot", data={"problem": "my wifi has no internet", "device_id": "1"})
+    client.post("/troubleshoot", data={
+        "problem": "my wifi has no internet", "device_id": "1",
+        "device_brand": "general", "device_model": "Test laptop",
+    })
     with client.application.app_context():
         assert SessionDevice.query.count() == 0
+
+
+def test_saved_device_without_a_model_still_requires_the_model(client):
+    _login(client)
+    _add(client, name="No model", brand="", model="")
+    device_id = _device_id(client, "No model")
+    response = client.post("/troubleshoot", data={
+        "problem": "my wifi has no internet", "device_id": str(device_id),
+        "device_brand": "Acer",  # the saved record has no brand or model of its own
+    }, follow_redirects=True)
+    assert "Enter the device model" in response.get_data(as_text=True)
+    with client.session_transaction() as browser_session:
+        assert "ts" not in browser_session
+
+
+def test_saved_device_can_borrow_form_brand_and_model_when_they_are_blank(client):
+    _login(client)
+    _add(client, name="No details", brand="", model="")
+    device_id = _device_id(client, "No details")
+    client.post("/troubleshoot", data={
+        "problem": "my wifi has no internet", "device_id": str(device_id),
+        "device_brand": "Acer", "device_model": "Aspire 5",
+    })
+    with client.session_transaction() as browser_session:
+        ts = browser_session["ts"]
+        assert ts["brand_key"] == "acer"
+        assert ts["device_info"]["brand"] == "Acer"
+        assert ts["device_info"]["model"] == "Aspire 5"
 
 
 def test_custom_pc_brand_is_saved_to_session_snapshot_without_creating_a_device(client):
     _login(client)
     client.post("/troubleshoot", data={
         "intake_version": "pc-v1", "device_kind": "laptop", "device_brand": "Acer",
-        "problem": "my laptop has no sound",
+        "device_model": "Aspire 5", "problem": "my laptop has no sound",
     })
 
     with client.application.app_context():
@@ -175,11 +211,10 @@ def test_custom_pc_brand_is_saved_to_session_snapshot_without_creating_a_device(
         assert Device.query.count() == 0
 
 
-def test_guest_pc_brand_is_preserved_when_completed_session_is_saved(client):
-    user_id = _make_user(client)
+def test_pc_brand_is_preserved_in_the_saved_session(client):
     client.post("/troubleshoot", data={
         "intake_version": "pc-v1", "device_kind": "desktop", "device_brand": "ASUS",
-        "problem": "my printer will not print",
+        "device_model": "ZenBook", "problem": "my laptop will not charge",
     })
     for _ in range(20):
         with client.session_transaction() as browser_session:
@@ -190,12 +225,10 @@ def test_guest_pc_brand_is_preserved_when_completed_session_is_saved(client):
         choice = "0" if node["type"] == "question" else "fixed"
         client.post("/troubleshoot/answer", data={"choice": choice})
     else:
-        raise AssertionError("the printer troubleshooting interview did not finish")
+        raise AssertionError("the battery troubleshooting interview did not finish")
 
     with client.session_transaction() as browser_session:
-        guest_ts = browser_session["ts"]
-    with client.application.app_context():
-        saved_id = troubleshooting_service.save_guest_session(user_id, guest_ts)
+        saved_id = browser_session["ts"]["db_id"]
 
     assert saved_id is not None
     with client.application.app_context():
@@ -207,7 +240,10 @@ def test_guest_pc_brand_is_preserved_when_completed_session_is_saved(client):
 @pytest.mark.parametrize("bad", ["abc", "-1", "1; DROP TABLE devices", "", "99999"])
 def test_bad_device_ids_are_harmless(client, bad):
     _login(client)
-    response = client.post("/troubleshoot", data={"problem": "my wifi has no internet", "device_id": bad})
+    response = client.post("/troubleshoot", data={
+        "problem": "my wifi has no internet", "device_id": bad,
+        "device_brand": "general", "device_model": "Test laptop",
+    })
     assert response.status_code == 302
     with client.application.app_context():
         assert SessionDevice.query.count() == 0
@@ -227,7 +263,10 @@ def _escalated_session_with_device(client, **device_overrides):
     _login(client)
     _add(client, **device_overrides)
     device_id = _device_id(client, device_overrides.get("name", "School laptop"))
-    client.post("/troubleshoot", data={"problem": "my wifi has no internet", "device_id": str(device_id)})
+    client.post("/troubleshoot", data={
+        "problem": "my wifi has no internet", "device_id": str(device_id),
+        "device_brand": "general", "device_model": "Test laptop",
+    })
     for _ in range(40):
         with client.session_transaction() as s:
             node = tree.TREE[s["ts"]["node"]]

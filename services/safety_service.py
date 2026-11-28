@@ -32,6 +32,7 @@ _OUT_OF_SCOPE = re.compile(
 # walked through normal steps for a dangerous situation, so they are checked the same way:
 # before any troubleshooting or AI call. A false alarm only sends the user to a technician,
 # which is the safe direction to be wrong in.
+# "cp"/"phone" stay here only so liquid-damage referrals still work; phone troubleshooting is no longer offered.
 _DEVICE_WORD = r"(?:laptop|cp|phone|cellphone|celphone|smartphone|keyboard|computer|pc|charger|battery|baterya|tablet)"
 _BATTERY = r"(?:bat+er\w*|batt)"  # battery, baterya, bateria
 _SWOLLEN = r"(?:namamaga|namaga|nagmamaga|umumbok|umbok|bumubukol|nabukol|bukol|mihubag|nahubag|naghubag|hubag|bloated|puffy)"

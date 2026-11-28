@@ -14,12 +14,12 @@
     "battery": [
       {"input":"My laptop battery is not charging","expected":"battery"},
       {"input":"Ayaw mag-charge ng laptop ko","expected":"battery"},
-      {"input":"Lowbat agad ang cellphone ko","expected":"battery"},
+      {"input":"Lowbat agad ang laptop ko","expected":"battery"},
       {"input":"Dili magkarga ang akong laptop","expected":"battery"},
       {"input":"The charger is plugged in but the battery drains fast","expected":"battery"},
       {"input":"Nagcha-charge pero mabilis maubos ang baterya","expected":"battery"},
       {"input":"Akong tablet dili mo-charge","expected":"battery"},
-      {"input":"My phone battery dies quickly","expected":"battery"}
+      {"input":"My laptop battery dies quickly","expected":"battery"}
     ],
     "bluetooth": [
       {"input":"Bluetooth will not pair with my headphones","expected":"bluetooth"},
@@ -28,7 +28,7 @@
       {"input":"My Bluetooth device keeps disconnecting","expected":"bluetooth"},
       {"input":"Ayaw mo-connect sa Bluetooth akong speaker","expected":"bluetooth"},
       {"input":"Bluetooth pairing failed on Windows","expected":"bluetooth"},
-      {"input":"Dili ma-pair ang akong cellphone sa earbuds","expected":"bluetooth"},
+      {"input":"Dili ma-pair ang akong Bluetooth earbuds","expected":"bluetooth"},
       {"input":"My AirPods will not connect","expected":"bluetooth"}
     ],
     "boot": [
@@ -47,7 +47,7 @@
       {"input":"Dili moandar ang webcam sa akong computer","expected":"camera"},
       {"input":"Camera is black in video calls","expected":"camera"},
       {"input":"Hindi makita ng Zoom ang camera","expected":"camera"},
-      {"input":"The front camera on my phone is blurry","expected":"camera"},
+      {"input":"The webcam on my laptop is blurry","expected":"camera"},
       {"input":"Webcam permission is blocked in Teams","expected":"camera"},
       {"input":"Dili mugana ang camera sa tablet","expected":"camera"}
     ],
@@ -76,7 +76,7 @@
       {"input":"Walang internet sa laptop ko","expected":"network"},
       {"input":"Walay internet ang akong computer","expected":"network"},
       {"input":"Websites keep timing out in my browser","expected":"network"},
-      {"input":"Hindi maka-connect sa Wi-Fi ang cellphone ko","expected":"network"},
+      {"input":"Hindi maka-connect sa Wi-Fi ang laptop ko","expected":"network"},
       {"input":"Dili mo-connect sa router akong laptop","expected":"network"},
       {"input":"DNS server is not responding","expected":"network"},
       {"input":"My internet connection keeps dropping","expected":"network"}
@@ -90,16 +90,6 @@
       {"input":"My PC has high CPU usage and lag","expected":"performance"},
       {"input":"Nag-freeze ang laptop pagkatapos mag-login","expected":"performance"},
       {"input":"My computer takes forever to respond","expected":"performance"}
-    ],
-    "printer": [
-      {"input":"My printer is offline","expected":"printer"},
-      {"input":"Hindi nagpi-print ang printer ko","expected":"printer"},
-      {"input":"Dili mo-print ang akong printer","expected":"printer"},
-      {"input":"The printer has a paper jam","expected":"printer"},
-      {"input":"Printer queue is stuck","expected":"printer"},
-      {"input":"Ubos na ang ink sa printer","expected":"printer"},
-      {"input":"My scanner is not detected","expected":"printer"},
-      {"input":"Offline ang printer kahit naka-Wi-Fi","expected":"printer"}
     ],
     "software": [
       {"input":"The application crashes when I open it","expected":"software"},
@@ -116,7 +106,7 @@
       {"input":"Puno na ang storage ng laptop ko","expected":"storage"},
       {"input":"Walay space sa akong computer","expected":"storage"},
       {"input":"There is not enough disk space to install this","expected":"storage"},
-      {"input":"Ubos na ang storage sa phone ko","expected":"storage"},
+      {"input":"Ubos na ang storage sa laptop ko","expected":"storage"},
       {"input":"My SSD is almost full","expected":"storage"},
       {"input":"Dili na kasulod ang files kay puno ang drive","expected":"storage"},
       {"input":"How do I free up space on my PC","expected":"storage"}

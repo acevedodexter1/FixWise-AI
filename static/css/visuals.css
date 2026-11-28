@@ -18,16 +18,16 @@ html body.has-sidebar {
   --veil-b: .86;                 /* veil strength at the bottom */
   --stage-blur: 0px;
   --stage-image: none;
-  --hero-image: url("https://images.unsplash.com/photo-1554196278-f6a49cff326c?auto=format&fit=crop&fm=jpg&w=2200&q=82");
+  --hero-image: url("../images/backgrounds/home.webp");
   background-image: none;
   background-color: #f4f7fc;
 }
-html body.has-sidebar.page-onboarding     { --stage-image: url("https://images.pexels.com/photos/450035/pexels-photo-450035.jpeg?auto=compress&cs=tinysrgb&w=1920"); --veil-a: .5;  --veil-b: .78; }
-html body.has-sidebar.page-troubleshooting{ --stage-image: url("https://images.pexels.com/photos/37821110/pexels-photo-37821110.jpeg?auto=compress&cs=tinysrgb&w=1920"); --veil-a: .6; --veil-b: .76; --stage-blur: 2px; }
-html body.has-sidebar.page-account        { --stage-image: url("https://images.pexels.com/photos/8004076/pexels-photo-8004076.jpeg?auto=compress&cs=tinysrgb&w=1920"); }
-html body.has-sidebar.page-dashboard      { --stage-image: url("https://images.pexels.com/photos/3183185/pexels-photo-3183185.jpeg?auto=compress&cs=tinysrgb&w=1920"); }
-html body.has-sidebar.page-learning       { --stage-image: url("https://images.pexels.com/photos/8199761/pexels-photo-8199761.jpeg?auto=compress&cs=tinysrgb&w=1920"); --veil-a: .62; }
-html body.has-sidebar.page-admin          { --stage-image: url("https://images.pexels.com/photos/7988114/pexels-photo-7988114.jpeg?auto=compress&cs=tinysrgb&w=1920"); --veil-a: .78; --veil-b: .92; }
+html body.has-sidebar.page-onboarding     { --stage-image: url("../images/backgrounds/welcome.webp"); --veil-a: .5;  --veil-b: .78; }
+html body.has-sidebar.page-troubleshooting{ --stage-image: url("../images/backgrounds/troubleshooting.webp"); --veil-a: .6; --veil-b: .76; --stage-blur: 2px; }
+html body.has-sidebar.page-account        { --stage-image: url("../images/backgrounds/account.webp"); }
+html body.has-sidebar.page-dashboard      { --stage-image: url("../images/backgrounds/dashboard.webp"); }
+html body.has-sidebar.page-learning       { --stage-image: url("../images/backgrounds/learning.webp"); --veil-a: .62; }
+html body.has-sidebar.page-admin          { --stage-image: url("../images/backgrounds/admin.webp"); --veil-a: .78; --veil-b: .92; }
 
 html body.has-sidebar::before {
   content: "";

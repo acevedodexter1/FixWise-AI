@@ -1,0 +1,102 @@
+{% from "_icons.html" import icon %}
+{% if model_picker %}
+<div class="model-picker" data-model-picker>
+  <div class="model-picker-head">
+    <div>
+      <strong>{{ tr('Pick a popular model') }}</strong>
+      <p class="hint">{{ tr('Tap a picture to fill the brand and model. You can still type your own below.') }}</p>
+    </div>
+    <span class="model-count">{{ model_count }} {{ tr('models') }}</span>
+  </div>
+
+  <div class="model-quickpick" role="group" aria-label="{{ tr('Tap a popular model picture to choose it') }}">
+    {% for brand_key, models in model_picker %}
+      {% for model in models[:2] %}
+      <button type="button" class="model-option model-quick" data-model-pick
+              data-brand-key="{{ brand_key }}" data-brand-label="{{ brand_labels[brand_key] }}"
+              data-model-label="{{ model.label }}" aria-pressed="false">
+        <span class="model-photo">
+          <span class="model-fallback">{{ icon('laptop') }}</span>
+          <img src="{{ url_for('static', filename=model.image) }}"
+               alt="{{ tr('Official product photo of') }} {{ brand_labels[brand_key] }} {{ model.label }}"
+               loading="lazy" decoding="async">
+        </span>
+        <span class="model-meta"><strong>{{ model.label }}</strong><small>{{ brand_labels[brand_key] }}</small></span>
+      </button>
+      {% endfor %}
+    {% endfor %}
+  </div>
+
+  <details class="model-more">
+    <summary>{{ icon('chevron-down') }} {{ tr('See all models or type your own') }}</summary>
+    <div class="model-more-body">
+      <div class="model-tabs" role="tablist" aria-label="{{ tr('Choose a brand from the picture list') }}">
+        {% for brand_key, models in model_picker %}
+          <button type="button" class="model-tab{% if loop.first %} is-active{% endif %}"
+                  data-model-tab="{{ brand_key }}" data-brand-label="{{ brand_labels[brand_key] }}"
+                  role="tab" aria-selected="{{ 'true' if loop.first else 'false' }}"
+                  aria-controls="model-panel-{{ brand_key }}">{{ brand_labels[brand_key] }}</button>
+        {% endfor %}
+        <button type="button" class="model-tab" data-model-tab="general"
+                data-brand-label="{{ brand_labels['general'] }}" role="tab" aria-selected="false"
+                aria-controls="model-panel-general">{{ brand_labels['general'] }}</button>
+      </div>
+
+      <div class="model-controls" data-model-controls hidden
+           data-static-base="{{ url_for('static', filename='') }}"
+           data-preview-alt="{{ tr('Official product photo of') }}">
+        <label for="model_choice">{{ tr('Model list') }}</label>
+        <select id="model_choice" data-model-select disabled
+                data-placeholder="{{ tr('Choose a model') }}">
+          <option value="">{{ tr('Choose a model') }}</option>
+        </select>
+        <div class="model-preview" data-model-preview hidden>
+          <span class="model-photo model-preview-photo">
+            <span class="model-fallback">{{ icon('laptop') }}</span>
+            <img data-preview-image alt="">
+          </span>
+          <span class="model-preview-copy">
+            <strong data-preview-label></strong>
+            <small data-preview-family></small>
+          </span>
+        </div>
+      </div>
+
+      {% for brand_key, models in model_picker %}
+      <div class="model-panel" id="model-panel-{{ brand_key }}" role="tabpanel"
+           data-model-panel="{{ brand_key }}"{% if not loop.first %} hidden{% endif %}>
+        <div class="model-grid">
+          {% for model in models %}
+            <div class="model-card">
+              <button type="button" class="model-option" data-model-pick
+                      data-brand-key="{{ brand_key }}"
+                      data-brand-label="{{ brand_labels[brand_key] }}" data-model-label="{{ model.label }}"
+                      aria-pressed="false">
+                <span class="model-photo">
+                  <span class="model-fallback">{{ icon('laptop') }}</span>
+                  <img src="{{ url_for('static', filename=model.image) }}"
+                       alt="{{ tr('Official product photo of') }} {{ brand_labels[brand_key] }} {{ model.label }}"
+                       loading="lazy" decoding="async">
+                </span>
+                <span class="model-meta"><strong>{{ model.label }}</strong><small>{{ model.family }}</small></span>
+              </button>
+              <a class="model-source" href="{{ model.source }}" target="_blank" rel="noopener noreferrer nofollow"
+                 aria-label="{{ tr('View official source for') }} {{ brand_labels[brand_key] }} {{ model.label }}">
+                {{ model.source_label }} {{ icon('arrow-right') }}
+              </a>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+
+      <div class="model-panel" id="model-panel-general" role="tabpanel" data-model-panel="general" hidden>
+        <p class="hint model-empty">{{ tr('Type the brand and model in the boxes below. Choose “Other / not sure” if you cannot find the brand.') }}</p>
+      </div>
+    </div>
+  </details>
+
+  <script type="application/json" data-model-catalog>{{ model_picker|tojson }}</script>
+  <script type="application/json" data-model-labels>{{ brand_labels|tojson }}</script>
+</div>
+{% endif %}

@@ -7,13 +7,13 @@ from services import decision_tree_service as tree
 from services import tutorial_service as guides
 
 GOOD_VIDEO = {"kind": "video", "title": "A video", "url": "https://youtu.be/qzpKGFDmd-Y"}
-GOOD_SEARCH = {"kind": "search", "title": "A search", "query": "restart print spooler"}
+GOOD_SEARCH = {"kind": "search", "title": "A search", "query": "restart Wi-Fi adapter"}
 
 # Steps with a guide, and the guide each one uses.
 EXPECTED = {
     "a_driver": "driver_reinstall", "c_driver": "driver_reinstall", "b_driver": "driver_reinstall",
     "ca_driver": "driver_reinstall", "k_driver": "driver_reinstall", "u_devmgr": "driver_reinstall",
-    "a_service": "restart_audio_service", "r_spooler": "restart_print_spooler", "r_driver": "reinstall_printer",
+    "a_service": "restart_audio_service",
     "n_adapter": "restart_wifi_adapter", "n_dns": "flush_dns", "u_disk": "disk_management_drive",
     "p_space": "free_disk_space", "s_sense": "free_disk_space", "s_big": "free_disk_space",
     "w_recovery": "open_recovery", "w_repair": "startup_repair", "w_update": "uninstall_recovery_update",

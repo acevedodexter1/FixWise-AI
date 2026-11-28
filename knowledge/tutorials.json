@@ -12,16 +12,6 @@
       "title": "Restart the Windows Audio service",
       "query": "restart Windows Audio service Windows 11"
     },
-    "restart_print_spooler": {
-      "kind": "search",
-      "title": "Restart the print spooler",
-      "query": "restart print spooler Windows 11"
-    },
-    "reinstall_printer": {
-      "kind": "search",
-      "title": "Remove and add a printer again",
-      "query": "remove and add printer again Windows 11"
-    },
     "restart_wifi_adapter": {
       "kind": "search",
       "title": "Disable and enable the Wi-Fi adapter",

@@ -5,13 +5,23 @@
   <div class="auth-header">
     <div class="eyebrow">Welcome back</div>
     <h1>Log in</h1>
-    <p class="lead">Save your troubleshooting history and keep your devices in one place.</p>
+    <p class="lead">Sign in with your {{ domain_label }} workspace account to save sessions and devices.</p>
   </div>
+
+  {% if google_ready %}
+  <a class="btn btn-google" href="{{ url_for('auth.google_login', next=request.args.get('next')) }}">Continue with Google Workspace</a>
+  <p class="hint auth-note">Only verified {{ domain_label }} accounts are accepted.</p>
+  {% else %}
+  <p class="auth-setup" role="status">Google sign-in is not configured yet. Set <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code> in <code>.env</code>, then restart the app.</p>
+  {% endif %}
+
+  {% if local_login %}
+  <div class="auth-divider"><span>Temporary password access</span></div>
   <form method="post" class="auth-form" novalidate>
     {{ form.hidden_tag() }}
     <div class="field">
       {{ form.email.label }}
-      {{ form.email(autocomplete="email", placeholder="you@example.com") }}
+      {{ form.email(autocomplete="email", placeholder="you" + domain_label) }}
       {% for e in form.email.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
     </div>
     <div class="field">
@@ -23,5 +33,8 @@
   </form>
   <p class="hint auth-note"><a href="{{ url_for('auth.forgot_password') }}">Forgot password?</a></p>
   <p class="hint auth-note">No account yet? <a href="{{ url_for('auth.register', next=request.args.get('next')) }}">Create one</a></p>
+  {% else %}
+  <p class="hint auth-note">Password sign-in is disabled. Use your workspace account above.</p>
+  {% endif %}
 </section>
 {% endblock %}

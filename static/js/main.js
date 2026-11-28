@@ -135,6 +135,105 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
+  // ---- Home: optional voice dictation for the problem description ----
+  const dictate = document.querySelector("[data-problem-dictate]");
+  const problemMic = document.querySelector("[data-problem-mic]");
+  const problemMicStatus = document.querySelector("[data-problem-mic-status]");
+  if (problem && dictate && problemMic && problemMicStatus) {
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (typeof Recognition !== "function") {
+      problemMicStatus.textContent = dictate.dataset.speechUnsupportedMessage;
+    } else {
+      problemMic.disabled = false;
+      problemMic.addEventListener("click", function () {
+        const recognition = new Recognition();
+        recognition.lang = dictate.dataset.speechLanguage || "en-US";
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+        let receivedSpeech = false;
+        let recognitionError = false;
+
+        problemMic.disabled = true;
+        problemMic.classList.add("is-listening");
+        problemMicStatus.textContent = dictate.dataset.listeningMessage;
+
+        recognition.onresult = function (event) {
+          const transcript = event.results[0][0].transcript.trim();
+          if (!transcript) return;
+          problem.value = [problem.value.trim(), transcript].filter(Boolean).join(" ");
+          problem.dispatchEvent(new Event("input", { bubbles: true }));
+          problem.focus();
+          problem.setSelectionRange(problem.value.length, problem.value.length);
+          receivedSpeech = true;
+          problemMicStatus.textContent = dictate.dataset.readyMessage;
+        };
+        recognition.onerror = function (event) {
+          recognitionError = true;
+          if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+            problemMicStatus.textContent = dictate.dataset.speechDeniedMessage;
+          } else if (event.error === "no-speech") {
+            problemMicStatus.textContent = dictate.dataset.speechNoResultMessage;
+          } else {
+            problemMicStatus.textContent = dictate.dataset.speechErrorMessage;
+          }
+        };
+        recognition.onend = function () {
+          problemMic.disabled = false;
+          problemMic.classList.remove("is-listening");
+          if (!receivedSpeech && !recognitionError) {
+            problemMicStatus.textContent = dictate.dataset.speechNoResultMessage;
+          }
+        };
+        try {
+          recognition.start();
+        } catch (error) {
+          problemMic.disabled = false;
+          problemMic.classList.remove("is-listening");
+          problemMicStatus.textContent = dictate.dataset.speechErrorMessage;
+        }
+      });
+
+      const homeForm = problem.closest("form");
+      if (homeForm) {
+        homeForm.addEventListener("submit", function () {
+          problemMic.disabled = true;
+        });
+      }
+      // A restored page from the browser back/forward cache must not leave the
+      // microphone stuck in its submitting state.
+      window.addEventListener("pageshow", function (event) {
+        if (event.persisted) {
+          problemMic.disabled = false;
+          problemMic.classList.remove("is-listening");
+        }
+      });
+    }
+  }
+
+  // ---- Home: a saved device fills the required brand and model selector ----
+  const savedDevice = document.getElementById("device_id");
+  const brandSelect = document.getElementById("device_brand");
+  const modelInput = document.getElementById("device_model");
+  if (savedDevice && brandSelect && modelInput) {
+    const fillFromSavedDevice = function () {
+      // Router sessions use their own fields and ignore saved laptops.
+      if (savedDevice.hidden || brandSelect.disabled) return;
+      const option = savedDevice.selectedOptions[0];
+      if (!option || !option.dataset.brand) return;
+      const wanted = option.dataset.brand;
+      const match = Array.from(brandSelect.options).find(function (item) {
+        return item.value.toLowerCase() === wanted.toLowerCase();
+      });
+      if (match) brandSelect.value = match.value;
+      modelInput.value = option.dataset.model || "";
+      // Keep the visual model picker in sync with a saved device.
+      brandSelect.dispatchEvent(new Event("change", { bubbles: true }));
+      modelInput.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    savedDevice.addEventListener("change", fillFromSavedDevice);
+    fillFromSavedDevice();
+  }
+
   // ---- Header gets a soft shadow once the page scrolls ----
   const header = document.querySelector(".site-header");
   if (header) {

@@ -22,8 +22,8 @@ The main user journey is: choose experience level and language → describe a pr
 - Guided decision-tree interviews with progress, steps, outcomes, feedback, and safety referral paths.
 - Curated error-message matching, evidence retrieval with source links, and step-specific tutorial/video-search links.
 - Optional “Teach Me” lesson after troubleshooting, plus on-screen and PDF reports.
-- Accounts, password reset/change, saved session history and resume, device management, and admin read-only views.
-- Guest troubleshooting is supported; persistent history and saved devices require sign-in.
+- Workspace-restricted accounts (Google sign-in when configured, temporary workspace-only password fallback), password reset/change, saved session history and resume, device management, and an admin control panel.
+- Guest access is disabled: troubleshooting, screenshots, reports, history and devices require a signed-in workspace account. Every session is saved from the start.
 
 ## Main flow and important boundaries
 
@@ -38,7 +38,7 @@ Treat user input, screenshots, retrieved documents, and AI output as untrusted d
 
 ## Knowledge base
 
-Sixteen category trees are present: `audio`, `battery`, `bluetooth`, `boot`, `camera`, `display`, `input`, `malware_popups`, `network`, `overheating`, `performance`, `printer`, `software`, `storage`, `updates`, and `usb`. `unknown` is the fallback/referral category, not a category-specific flow. Shared nodes are in `_shared.json`.
+Fifteen category trees are present: `audio`, `battery`, `bluetooth`, `boot`, `camera`, `display`, `input`, `malware_popups`, `network`, `overheating`, `performance`, `software`, `storage`, `updates`, and `usb`. `unknown` is the fallback/referral category, not a category-specific flow. Shared nodes are in `_shared.json`. The `network` tree has a separate `networking` start node for the Router / Wi-Fi card, and router brands/models come from a device-scoped catalog rather than the computer catalog.
 
 - `knowledge/decision_trees/*.json`: interview nodes, branches, steps, outcomes, and optional safety/source/tutorial metadata.
 - `knowledge/categories/*.json`: category descriptions.

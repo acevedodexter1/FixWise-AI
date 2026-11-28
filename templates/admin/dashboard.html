@@ -9,7 +9,7 @@
   <div><dt>Solved</dt><dd>{% if stats.resolved_rate is none %}n/a{% else %}{{ stats.resolved_rate }}%{% endif %}</dd><span class="note">of sessions that reached a result</span></div>
   <div><dt>Saved devices</dt><dd>{{ stats.devices }}</dd><span class="note">across all users</span></div>
 </dl>
-<p class="note">Guest sessions are not saved, so these numbers cover registered users only.</p>
+<p class="note">Every troubleshooting session belongs to a registered workspace account.</p>
 
 <script type="application/json" id="admin-chart-data">{{ {
   "status": stats.by_status | map('list') | list,

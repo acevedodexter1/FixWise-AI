@@ -46,8 +46,13 @@ def attach(session_id, device):
         current_app.logger.exception("Could not attach the device to the session")
 
 
-def attach_snapshot(session_id, snapshot):
-    """Save device details supplied for this troubleshooting run without creating a profile."""
+def attach_snapshot(session_id, snapshot, commit=True):
+    """Save device details supplied for this troubleshooting run without creating a profile.
+
+    Pass commit=False when the caller is committing a larger transaction itself; in that
+    case failures are re-raised so the caller can roll back instead of leaving a half-saved
+    session.
+    """
     try:
         db.session.add(SessionDevice(
             session_id=session_id,
@@ -61,10 +66,14 @@ def attach_snapshot(session_id, snapshot):
                 "notes": snapshot.get("notes", ""),
             }),
         ))
-        db.session.commit()
+        if commit:
+            db.session.commit()
     except Exception:
-        db.session.rollback()
-        current_app.logger.exception("Could not save the device details for this session")
+        if commit:
+            db.session.rollback()
+            current_app.logger.exception("Could not save the device details for this session")
+            return
+        raise
 
 
 def snapshot_for(session_id):

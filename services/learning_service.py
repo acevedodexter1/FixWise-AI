@@ -89,10 +89,8 @@ def builtin_lesson(node):
 
 
 def _parse(text):
-    start, end = text.find("{"), text.rfind("}")
-    if start == -1 or end <= start:
-        raise ValueError("No JSON object in the AI reply")
-    return json.loads(text[start : end + 1])
+    """Use the same tolerant parser as problem analysis (fences and trailing prose are fine)."""
+    return ai_service.parse_json_object(text)
 
 
 def _save(db_id, level, lesson):
@@ -104,7 +102,8 @@ def _save(db_id, level, lesson):
         current_app.logger.exception("Could not save the lesson")
 
 
-def get_lesson(db_id, level, problem, history, node, allow_ai=True, language="en", category=None):
+def get_lesson(db_id, level, problem, history, node, allow_ai=True, language="en", category=None,
+               brand=None, model=None):
     """Return (lesson, source). The source is 'saved', 'ai' or 'builtin'."""
     language = language if language in ("en", "tl", "ceb") else "en"
     if language == "en":
@@ -120,15 +119,15 @@ def get_lesson(db_id, level, problem, history, node, allow_ai=True, language="en
                 if isinstance(lesson, dict):
                     sources = lesson.get("evidence_sources", [])
                     source_ids = [item.get("id") for item in sources if isinstance(item, dict)] if isinstance(sources, list) else []
-                    lesson["evidence_sources"] = retrieval_service.cited_sources(source_ids)
+                    lesson["evidence_sources"] = retrieval_service.cited_sources(source_ids, brand=brand)
                     return lesson, "saved"
             except ValueError:
                 pass
-    if allow_ai and current_app.config.get("AI_API_KEY"):
+    if allow_ai and ai_service.ai_available():
         try:
             facts = _facts(problem, history, node)
             try:
-                evidence = retrieval_service.retrieve(facts, category_hint=category)
+                evidence = retrieval_service.retrieve(facts, category_hint=category, brand=brand, model=model)
             except Exception:
                 current_app.logger.exception("RAG retrieval failed for lesson; continuing without evidence")
                 evidence = []
@@ -140,11 +139,17 @@ def get_lesson(db_id, level, problem, history, node, allow_ai=True, language="en
             if not isinstance(cited_ids, list):
                 cited_ids = []
             lesson["evidence_sources"] = retrieval_service.sources_for_ids(
-                [item for item in cited_ids if isinstance(item, str) and item in allowed_ids]
+                [item for item in cited_ids if isinstance(item, str) and item in allowed_ids],
+                brand=brand,
             )
             if db_id:
                 _save(db_id, cache_level, lesson)
             return lesson, "ai"
+        except ai_service.AIUnavailableError as exc:
+            current_app.logger.warning(
+                "Teach Me lesson unavailable (%s); using the built-in explanation",
+                ai_service._safe_reason(exc),
+            )
         except Exception:
             current_app.logger.exception("Teach Me lesson failed, using the built-in explanation")
     return builtin_lesson(node), "builtin"

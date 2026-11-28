@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ row.problem_description|truncate(60) }} · alalAI{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/troubleshoot.css', v='studio-2') }}">{% endblock %}
+{% block content %}
+{% from "_icons.html" import icon %}
+
+<section class="wrap studio-chat saved-conversation" aria-label="{{ tr('Saved conversation') }}">
+  <div class="chat-head">
+    <div class="chat-title">
+      <span class="chat-avatar">{{ icon('chat-left-text') }}</span>
+      <div>
+        <h1>{{ row.problem_description }}</h1>
+        <p>{{ category_label }} · {{ row.created_at.strftime('%b %d, %Y, %I:%M %p') }} · <span class="badge badge-{{ row.status|lower }}">{{ status_labels[row.status] }}</span></p>
+      </div>
+    </div>
+    {% if row.status == 'ACTIVE' %}<a class="btn btn-primary btn-sm" href="{{ url_for('history.resume', session_id=row.id) }}">{{ icon('arrow-right') }} {{ tr('Continue') }}</a>{% endif %}
+  </div>
+
+  <div class="chat-thread saved-thread" tabindex="0" aria-label="{{ tr('Conversation') }}">
+    <div class="msg user studio-problem">{{ row.problem_description }}</div>
+    {% for item in timeline %}
+      <div class="msg bot">{{ item.text }}</div>
+      <div class="msg user">{{ item.answer }}</div>
+    {% else %}
+      <p class="note">{{ tr('No steps were recorded in this conversation.') }}</p>
+    {% endfor %}
+    {% if outcome %}<div class="msg bot saved-outcome">{{ outcome }}</div>{% endif %}
+  </div>
+
+  <div class="actions saved-conversation-actions">
+    <a class="btn btn-ghost" href="{{ url_for('reports.session_report', session_id=row.id) }}">{{ tr('View report') }}</a>
+    <a class="btn btn-ghost" href="{{ url_for('reports.session_pdf', session_id=row.id) }}">{{ tr('Download PDF') }}</a>
+  </div>
+</section>
+{% endblock %}

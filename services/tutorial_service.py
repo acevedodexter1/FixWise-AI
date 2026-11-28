@@ -59,7 +59,8 @@ def validate(data):
     return guides
 
 
-def load(path=TUTORIAL_FILE):
+def load(path=None):
+    path = TUTORIAL_FILE if path is None else path
     try:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
@@ -68,6 +69,12 @@ def load(path=TUTORIAL_FILE):
 
 
 TUTORIALS = load()
+
+
+def reload():
+    """Reload hands-on guides after an admin edit. Raises TutorialError if invalid."""
+    global TUTORIALS
+    TUTORIALS = load()
 
 
 def link(guide_id):

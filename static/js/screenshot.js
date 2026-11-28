@@ -90,7 +90,14 @@
   });
 
   document.addEventListener('paste', function (event) {
-    var items = (event.clipboardData && event.clipboardData.items) || [];
+    var clipboard = event.clipboardData || window.clipboardData;
+    var active = document.activeElement;
+    var editingText = active && (active.tagName === 'TEXTAREA' ||
+      (active.tagName === 'INPUT' && active.type !== 'file'));
+    var pastedText = clipboard ? (clipboard.getData('text') || clipboard.getData('text/plain') || '') : '';
+    // Never steal a text paste that the user aimed at a description box.
+    if (editingText && pastedText.trim()) return;
+    var items = (clipboard && clipboard.items) || [];
     for (var i = 0; i < items.length; i++) {
       if (items[i].kind === 'file' && items[i].type.indexOf('image/') === 0) {
         setFile(items[i].getAsFile());

@@ -12,16 +12,14 @@ CATEGORIES = {"battery": "Battery and charging", "network": "Internet and networ
 # --- normalization ----------------------------------------------------------------------------
 
 @pytest.mark.parametrize("text, expected", [
-    ("di mo connect akong wifi sa cp", "mobile"),
-    ("my android keeps restarting", "mobile"),
-    ("dili mo-charge akong selpon", "mobile"),
+    ("router won't connect my laptop", "networking"),  # the first device named wins
+    ("my modem has no internet", "networking"),
     ("my iPad screen is black", "tablet"),
     ("laptop ko ay mabagal", "computer"),
     ("the pc is slow", "computer"),
-    ("router won't connect my phone", "networking"),  # the first device named wins
-    ("phone can't reach the router", "mobile"),
     ("Arduino sensor reading is wrong", "electronics"),
-    ("my headphone is broken", "unknown"),  # "headphone" must not match "phone"
+    ("my headphone is broken", "unknown"),
+    ("dili mo-charge akong selpon", "unknown"),  # phone troubleshooting is no longer offered
     ("something is wrong", "unknown"),
 ])
 def test_detect_device(text, expected):
@@ -29,8 +27,8 @@ def test_detect_device(text, expected):
 
 
 @pytest.mark.parametrize("value, expected", [
-    ("Android phone", "mobile"),
-    ("mobile_device", "mobile"),
+    ("Router / Wi-Fi", "networking"),
+    ("mobile_device", "unknown"),
     ("computer", "computer"),
     ("Windows PC", "computer"),
     ("toaster", "unknown"),
@@ -61,15 +59,27 @@ def test_local_words_work_without_the_ai(text, expected):
     assert symptom_service.detect_category(text) == expected
 
 
+@pytest.mark.parametrize("text", [
+    "akong laptop bigla nalang siya namatay habang ginagamit ko, power led incator nag yellow tapos orange at no display",
+    "laptop ko bigla nlng namtay habang ginagamit, power led indcator nag yellow tapos orange at blank screen",
+])
+def test_taglish_power_shutdown_with_common_typos_routes_to_boot(text):
+    assert symptom_service.detect_category(text) == "boot"
+
+
+def test_power_light_and_black_screen_without_shutdown_stays_display():
+    assert symptom_service.detect_category("laptop power LED is on but the screen is black") == "display"
+
+
 # --- validation and confidence ----------------------------------------------------------------
 
 def test_validate_analysis_adds_standard_device_and_confidence():
     clean = safety_service.validate_analysis({
-        "category": "battery", "problem_summary": "Phone will not charge",
-        "device": "Android Phone", "device_type": "Android phone",
+        "category": "battery", "problem_summary": "Laptop will not charge",
+        "device": "Laptop PC", "device_type": "computer",
         "device_confidence": "94%", "category_confidence": 0.89,
     }, CATEGORIES)
-    assert clean["device_type"] == "mobile"
+    assert clean["device_type"] == "computer"
     assert clean["device_confidence"] == 0.94 and clean["category_confidence"] == 0.89
     assert clean["low_confidence"] is False
 
@@ -107,14 +117,14 @@ def _fake_reply(monkeypatch, payload):
 
 def test_analyze_problem_returns_device_and_confidence(ai_on, monkeypatch):
     _fake_reply(monkeypatch, {
-        "device": "Android phone", "device_type": "mobile", "device_confidence": 0.94,
-        "category": "battery", "category_confidence": 0.89, "problem_summary": "Phone is not charging",
+        "device": "Laptop PC", "device_type": "computer", "device_confidence": 0.94,
+        "category": "battery", "category_confidence": 0.89, "problem_summary": "Laptop is not charging",
         "symptoms": ["charging stops"], "possible_causes": ["cable"], "priority": "Low",
     })
     with ai_on.app_context():
-        result = ai_service.analyze_problem("dili mo-charge akong cp", CATEGORIES, fallback=lambda p: "unknown")
+        result = ai_service.analyze_problem("dili mo-charge akong laptop", CATEGORIES, fallback=lambda p: "unknown")
     assert result["source"] == "ai" and result["category"] == "battery"
-    assert result["device_type"] == "mobile" and result["device_confidence"] == 0.94
+    assert result["device_type"] == "computer" and result["device_confidence"] == 0.94
 
 
 def test_analyze_problem_low_confidence_becomes_unknown(ai_on, monkeypatch):
@@ -127,9 +137,9 @@ def test_analyze_problem_low_confidence_becomes_unknown(ai_on, monkeypatch):
 def test_analyze_problem_fills_in_the_device_from_the_words(ai_on, monkeypatch):
     _fake_reply(monkeypatch, {"category": "battery", "category_confidence": 0.9, "device_type": "unknown"})
     with ai_on.app_context():
-        result = ai_service.analyze_problem("mabilis maubos ang baterya ng cp ko", CATEGORIES,
+        result = ai_service.analyze_problem("mabilis maubos ang baterya ng laptop ko", CATEGORIES,
                                             fallback=lambda p: "unknown")
-    assert result["device_type"] == "mobile"
+    assert result["device_type"] == "computer"
 
 
 def test_analyze_problem_falls_back_to_keywords_when_the_ai_fails(ai_on, monkeypatch):
@@ -137,15 +147,16 @@ def test_analyze_problem_falls_back_to_keywords_when_the_ai_fails(ai_on, monkeyp
         raise RuntimeError("provider down")
     monkeypatch.setattr(ai_service, "_call_model", boom)
     with ai_on.app_context():
-        result = ai_service.analyze_problem("walay internet akong cp", CATEGORIES,
+        result = ai_service.analyze_problem("walay internet sa router ko", CATEGORIES,
                                             fallback=symptom_service.detect_category)
     assert result["source"] == "keywords" and result["category"] == "network"
-    assert result["device_type"] == "mobile"
+    assert result["device_type"] == "networking"
 
 
 def test_the_prompt_lists_the_device_types_and_asks_for_confidence():
     prompt = ai_service._build_prompt(CATEGORIES)
-    assert '"mobile"' in prompt and "category_confidence" in prompt and "device_confidence" in prompt
+    assert '"networking"' in prompt and '"computer"' in prompt
+    assert "category_confidence" in prompt and "device_confidence" in prompt
 
 
 def test_classification_prompt_automatically_lists_new_tree_categories():
@@ -175,31 +186,45 @@ def test_original_overheating_input_routes_to_overheating_in_ai_mode(
         assert browser_session["ts"]["category"] == "overheating"
 
 
+def test_taglish_power_shutdown_overrides_ai_display_guess(client, monkeypatch):
+    monkeypatch.setitem(client.application.config, "AI_API_KEY", "mock-key")
+    monkeypatch.setattr(ai_service, "_call_model", lambda *args, **kwargs: json.dumps({
+        "category": "display",
+        "category_confidence": 0.95,
+        "problem_summary": "The screen is blank.",
+    }))
+
+    start(client, "akong laptop bigla nalang siya namatay habang ginagamit ko, power led incator nag yellow tapos orange at no display")
+
+    with client.session_transaction() as browser_session:
+        assert browser_session["ts"]["category"] == "boot"
+
+
 # --- end to end, AI off -----------------------------------------------------------------------
 
 def test_taglish_problem_without_ai_reaches_the_right_area(client):
     html = start(client, "walang tunog ang laptop ko")
-    assert "<h1>Audio</h1>" in html
+    assert "<h1>Tunog</h1>" in html
     with client.session_transaction() as browser_session:
         analysis = browser_session["ts"]["analysis"]
     assert analysis["device_type"] == "computer" and analysis["source"] == "keywords"
 
 
-def test_phone_problem_is_recognised_as_a_phone_without_ai(client):
-    start(client, "dili mo-charge akong selpon")
+def test_router_problem_is_recognised_as_a_network_device_without_ai(client):
+    start(client, "my router has no internet")
     with client.session_transaction() as browser_session:
-        assert browser_session["ts"]["analysis"]["device_type"] == "mobile"
-        assert browser_session["ts"]["category"] == "battery"
+        assert browser_session["ts"]["analysis"]["device_type"] == "networking"
+        assert browser_session["ts"]["category"] == "network"
 
 
 def test_device_and_confidence_are_shown_when_the_ai_understood(client, monkeypatch):
     monkeypatch.setitem(client.application.config, "AI_API_KEY", "test-key")
     monkeypatch.setattr(ai_service, "_call_model", lambda *a, **k: json.dumps({
-        "device": "Android phone", "device_type": "mobile", "device_confidence": 0.94,
-        "category": "battery", "category_confidence": 0.89, "problem_summary": "The phone is not charging",
+        "device": "Laptop PC", "device_type": "computer", "device_confidence": 0.94,
+        "category": "battery", "category_confidence": 0.89, "problem_summary": "The laptop is not charging",
     }))
-    html = start(client, "dili mo-charge akong cp")
-    assert "Device:" in html and "Android phone" in html and "94% sure" in html
+    html = start(client, "dili mo-charge akong laptop")
+    assert "Gamit:" in html and "Laptop PC" in html and "94% kasiguroan" in html
 
 
 def test_low_confidence_shows_the_note_and_the_pick_question(client, monkeypatch):
@@ -208,32 +233,33 @@ def test_low_confidence_shows_the_note_and_the_pick_question(client, monkeypatch
         "category": "network", "category_confidence": 0.3, "problem_summary": "The problem is unclear",
     }))
     html = start(client, "hindi gumagana")
-    assert "ask instead of guessing" in html and "Which sounds closest" in html
+    assert "magtatanong ako sa halip na manghula" in html and "pinakamalapit" in html
 
 
 def test_unknown_problem_still_asks_which_area(client):
     html = start(client, "hello po")
-    assert "which sounds closest" in html.lower() or "not sure yet" in html.lower()
+    assert ("pinakamalapit" in html or "hindi pa ko sigurado" in html.lower()
+            or "which sounds closest" in html.lower() or "not sure yet" in html.lower())
 
 
 # --- the user's own words beat the AI about the device ----------------------------------------
 
 def test_detect_devices_lists_every_device_in_order():
-    assert symptom_service.detect_devices("my phone cannot reach the router") == ["mobile", "networking"]
+    assert symptom_service.detect_devices("my laptop cannot reach the router") == ["computer", "networking"]
     assert symptom_service.detect_devices("hello") == []
 
 
 def test_device_hint_only_when_exactly_one_kind_is_named():
-    assert symptom_service.device_hint("yung cp ko ay mainit") == "mobile"
-    assert symptom_service.device_hint("my phone cannot reach the router") is None
+    assert symptom_service.device_hint("yung laptop ko ay mainit") == "computer"
+    assert symptom_service.device_hint("my laptop cannot reach the router") is None
     assert symptom_service.device_hint("hindi gumagana") is None
 
 
 @pytest.mark.parametrize("ai_type, text, expected", [
-    ("computer", "yung cp ko 5 mins lang gagamitin sobrang init", ("mobile", True)),
-    ("mobile", "yung cp ko ay mainit", ("mobile", False)),
-    ("computer", "my phone cannot reach the router", ("computer", False)),  # two devices: trust the AI
-    ("unknown", "my phone cannot reach the router", ("mobile", False)),  # AI had no idea: first named
+    ("computer", "yung router ko 5 mins lang gagamitin sobrang init", ("networking", True)),
+    ("networking", "yung router ko ay mainit", ("networking", False)),
+    ("computer", "my laptop cannot reach the router", ("computer", False)),  # two devices: trust the AI
+    ("unknown", "my laptop cannot reach the router", ("computer", False)),  # AI had no idea: first named
     ("computer", "hindi gumagana", ("computer", False)),  # no device words: trust the AI
     ("unknown", "hindi gumagana", ("unknown", False)),
 ])
@@ -241,16 +267,16 @@ def test_reconcile_device(ai_type, text, expected):
     assert symptom_service.reconcile_device(ai_type, text) == expected
 
 
-def test_cp_is_a_phone_even_when_the_ai_says_computer(ai_on, monkeypatch):
+def test_router_words_beat_an_ai_guess_of_computer(ai_on, monkeypatch):
     _fake_reply(monkeypatch, {
         "device": "computer", "device_type": "computer", "device_confidence": 0.8,
-        "category": "performance", "category_confidence": 0.8, "problem_summary": "The computer gets very hot",
+        "category": "performance", "category_confidence": 0.8, "problem_summary": "The device gets very hot",
     })
     with ai_on.app_context():
-        result = ai_service.analyze_problem("yung cp ko 5 mins lang gagamitin sobrang initna", CATEGORIES,
+        result = ai_service.analyze_problem("yung router ko 5 mins lang gagamitin sobrang initna", CATEGORIES,
                                             fallback=lambda p: "unknown")
-    assert result["device_type"] == "mobile"
-    assert result["device"] == "Mobile phone" and result["device_confidence"] is None
+    assert result["device_type"] == "networking"
+    assert result["device"] == "Router / network device" and result["device_confidence"] is None
 
 
 def test_the_ai_is_told_which_device_the_words_point_to(ai_on, monkeypatch):
@@ -261,8 +287,8 @@ def test_the_ai_is_told_which_device_the_words_point_to(ai_on, monkeypatch):
         return json.dumps({"category": "battery", "category_confidence": 0.9})
     monkeypatch.setattr(ai_service, "_call_model", capture)
     with ai_on.app_context():
-        ai_service.analyze_problem("yung cp ko ay mainit", CATEGORIES, fallback=lambda p: "unknown")
+        ai_service.analyze_problem("yung router ko ay mainit", CATEGORIES, fallback=lambda p: "unknown")
         ai_service.analyze_problem("hindi gumagana", CATEGORIES, fallback=lambda p: "unknown")
-    assert 'point to the device type "mobile"' in seen[0]
+    assert 'point to the device type "networking"' in seen[0]
     assert "Keyword check" not in seen[1]
 

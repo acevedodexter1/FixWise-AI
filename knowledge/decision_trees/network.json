@@ -12,9 +12,13 @@
   "website",
   "online",
   "router",
-  "browser"
+  "browser",
+  "dns server"
  ],
  "start": "n_start",
+ "start_nodes": {
+  "networking": "n_router_start"
+ },
  "nodes": {
   "n_start": {
    "type": "question",
@@ -94,6 +98,75 @@
    "expect": "All devices lose internet for a few minutes.",
    "fixed": "n_done_router",
    "not_fixed": "n_pro_isp"
+  },
+  "n_router_start": {
+   "type": "question",
+   "text": "Is the router powered on, with its Wi-Fi and internet lights on?",
+   "why": "This checks the router itself before asking about computers or phones.",
+   "options": [
+    {
+     "label": "Yes, the lights look normal",
+     "next": "n_router_devices"
+    },
+    {
+     "label": "No, a light is off or missing",
+     "next": "n_router_power"
+    }
+   ]
+  },
+  "n_router_power": {
+   "type": "step",
+   "title": "Check the router's power and cables",
+   "do": "Make sure the router and modem (if separate) are plugged into a working wall outlet. Check that the power light is on and the cables are seated. If the router is very hot, smells burnt or is damaged, stop and get professional help.",
+   "why": "A loose power or internet cable stops the router before any device can connect.",
+   "expect": "The power light is on and the internet or WAN light is not red.",
+   "technical": "General power and cable check; no manufacturer-specific source is cited for this step.",
+   "fixed": "n_router_done_power",
+   "not_fixed": "n_pro_isp"
+  },
+  "n_router_devices": {
+   "type": "question",
+   "text": "Can another device use the same Wi-Fi and open a website?",
+   "why": "If other devices work, the router is online and the problem is with one device. If none work, the router or provider needs checking.",
+   "options": [
+    {
+     "label": "Yes, other devices work",
+     "next": "n_pro_router_device"
+    },
+    {
+     "label": "No, every device fails",
+     "next": "n_router_restart"
+    },
+    {
+     "label": "I can't check right now",
+     "next": "n_router_restart"
+    }
+   ]
+  },
+  "n_router_restart": {
+   "type": "step",
+   "sources": ["ms_wifi_issues"],
+   "title": "Restart the router and modem",
+   "do": "Unplug the router (and the modem, if it is separate) for 30 seconds, plug it back in, and wait about 2 minutes for the lights to settle.",
+   "why": "Routers can get stuck after running for a long time. Restarting makes them reconnect to your internet provider.",
+   "expect": "All devices lose internet for a few minutes, then reconnect.",
+   "fixed": "n_done_router",
+   "not_fixed": "n_pro_isp"
+  },
+  "n_router_done_power": {
+   "type": "resolved",
+   "cause": "The router had lost power or had a loose cable.",
+   "learn": "A router needs power and a working internet line before any Wi-Fi device can connect."
+  },
+  "n_pro_router_device": {
+   "type": "escalate",
+   "hardware": false,
+   "reason": "The router works for other devices, so this router flow cannot safely fix that one device. Check that device's own Wi-Fi settings or ask for help.",
+   "causes": [
+    "Wrong Wi-Fi password or saved network on that device",
+    "That device's Wi-Fi adapter or driver",
+    "Device-specific network setting"
+   ]
   },
   "n_done_toggle": {
    "type": "resolved",

@@ -53,8 +53,8 @@ def test_resolved_report():
     )
     assert report["status"] == "RESOLVED" and report["outcome"]["kind"] == "resolved"
     assert report["category"] == tree.CATEGORY_LABELS["network"]
-    assert report["reference"] == report_service.GUEST_REFERENCE
-    assert report["filename"] == "fixwise-report-guest.pdf"
+    assert report["reference"] == report_service.PENDING_REFERENCE
+    assert report["filename"] == "fixwise-report-current.pdf"
     assert report["generated"] == "Oct 05, 2026, 09:30 AM"
     assert "not a confirmed finding" in report["outcome"]["text"]
 
@@ -109,16 +109,16 @@ def test_pdf_survives_markup_emoji_and_very_long_text():
 
 
 def test_pdf_contains_the_report_content():
-    steps = [{"text": "Check power, paper and cables", "answer": "Still not working"}]
+    steps = [{"text": "Check the charger, cable and outlet", "answer": "Still not working"}]
     report = report_service.build_report(
-        "my printer will not print", "printer", tree.TREE["x_scope"], steps,
+        "my laptop will not charge", "battery", tree.TREE["x_scope"], steps,
         reference="FW-000007", started=datetime(2026, 10, 5, 8, 0),
     )
     text = _pdf_text(report_service.build_pdf(report))
     assert "Troubleshooting Report" in text
     assert "FW-000007" in text
-    assert "my printer will not print" in text
-    assert "Check power, paper and cables" in text
+    assert "my laptop will not charge" in text
+    assert "Check the charger, cable and outlet" in text
     assert "Professional assistance recommended" in text
     assert "cannot inspect your device" in text
 
@@ -128,14 +128,16 @@ def test_pdf_keeps_typed_markup_as_plain_text():
     assert "<b>not bold</b> & more" in _pdf_text(report_service.build_pdf(report))
 
 
-# ---------- guest routes ----------
+# ---------- current signed-in interview ----------
 
-def test_guest_report_page_and_pdf(client):
+def test_report_page_and_pdf_for_signed_in_session(client):
     start(client, "there is smoke coming from my laptop")
+    with client.session_transaction() as browser_session:
+        reference = f"FW-{browser_session['ts']['db_id']:06d}"
     page = client.get("/troubleshoot/report")
     html = page.get_data(as_text=True)
     assert page.status_code == 200
-    assert "Troubleshooting Report" in html and "Guest session (not saved)" in html
+    assert "Troubleshooting Report" in html and reference in html
     assert "smoke coming from my laptop" in html
     assert "Download PDF" in html
     assert page.headers["Cache-Control"] == "no-store"
@@ -144,7 +146,7 @@ def test_guest_report_page_and_pdf(client):
     assert pdf.status_code == 200 and pdf.mimetype == "application/pdf"
     assert pdf.data.startswith(b"%PDF")
     assert "attachment" in pdf.headers["Content-Disposition"]
-    assert "fixwise-report-guest.pdf" in pdf.headers["Content-Disposition"]
+    assert f"fixwise-report-{reference}.pdf" in pdf.headers["Content-Disposition"]
     assert pdf.headers["Cache-Control"] == "no-store"
 
 
@@ -168,7 +170,7 @@ def test_finished_interview_links_to_the_report(client):
     assert "/troubleshoot/report" in html and "/troubleshoot/report.pdf" in html
 
 
-def test_guest_report_lists_what_was_tried(client):
+def test_report_lists_what_was_tried(client):
     start(client, "my usb flash drive is not detected")
     end = _walk_to_end(client, "not_fixed")
     html = client.get("/troubleshoot/report").get_data(as_text=True)
@@ -218,16 +220,16 @@ def test_someone_elses_report_is_not_found(client):
     assert client.get(f"/dashboard/session/{session_id}/report.pdf").status_code == 404
 
 
-def test_saved_report_needs_a_login(client):
+def test_saved_report_needs_a_login(anonymous_client):
     for url in ("/dashboard/session/1/report", "/dashboard/session/1/report.pdf"):
-        response = client.get(url)
+        response = anonymous_client.get(url)
         assert response.status_code == 302 and "/login" in response.headers["Location"]
 
 
 def test_resumed_session_keeps_its_analysis(client, monkeypatch):
     from services import ai_service
 
-    def fake(problem, categories, fallback):
+    def fake(problem, categories, fallback, **kwargs):
         return {"category": "usb", "summary": "A USB drive is not detected", "symptoms": ["no drive letter"],
                 "possible_causes": ["Loose connection"], "priority": "Medium", "warning": "w",
                 "source": "ai", "raw": "{}"}

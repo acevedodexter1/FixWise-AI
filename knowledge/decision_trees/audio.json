@@ -11,7 +11,9 @@
   "headphone",
   "earphone",
   "microphone",
-  "volume"
+  "volume",
+  "mic",
+  "tingog"
  ],
  "start": "a_start",
  "nodes": {

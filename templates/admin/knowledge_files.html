@@ -1,0 +1,25 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Edit knowledge files · Admin · alalAI{% endblock %}
+{% block admin %}
+<h1>Edit knowledge files</h1>
+<p class="lead">These files are checked before they are saved. An invalid tree, unknown source or unsafe link is refused and nothing on disk changes.</p>
+
+<div class="table-wrap">
+<table class="admin-table">
+  <thead><tr><th scope="col">File</th><th scope="col">What it controls</th><th scope="col">Path</th><th scope="col"></th></tr></thead>
+  <tbody>
+  {% for item in files %}
+    <tr>
+      <td><strong>{{ item.label }}</strong></td>
+      <td>{{ item.description }}</td>
+      <td><code>knowledge/{{ item.path }}</code></td>
+      <td><a class="btn btn-ghost btn-sm" href="{{ url_for('admin.knowledge_editor', key=item.key) }}">Edit</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4" class="empty">No editable files found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="note">Changes take effect immediately for new sessions. Sessions already in progress keep the steps they started with.</p>
+{% endblock %}

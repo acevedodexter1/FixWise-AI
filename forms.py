@@ -82,3 +82,15 @@ class DeviceForm(FlaskForm):
         validators=[Optional(), Length(max=300)],
     )
     submit = SubmitField("Save device")
+
+
+# Admin controls. CSRF comes from FlaskForm; the hidden action values are checked
+# again in the service, never trusted as a path, query or model name.
+
+class AdminConfirmForm(FlaskForm):
+    submit = SubmitField("Confirm")
+
+
+class AdminFileForm(FlaskForm):
+    content = TextAreaField("JSON content", validators=[DataRequired(), Length(max=200_000)])
+    submit = SubmitField("Save file")

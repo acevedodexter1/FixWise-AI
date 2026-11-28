@@ -1,11 +1,12 @@
 {
-  "_help": "Official guidance a step is based on. Steps point here with \"sources\": [\"<id>\"]. Only https links on the hosts allowed in services/source_service.py. Open the page, confirm it supports the step, then set last_reviewed to the date you checked it (YYYY-MM-DD). Never cite a page you have not opened.",
+  "_help": "Official guidance a step is based on. Steps point here with \"sources\": [\"<id>\"]. Only https links on the hosts allowed in services/brand_service.py. 'brands' controls which device selection may see the citation: 'general' is always allowed, a brand key adds that brand only. Open the page, confirm it supports the step, then set last_reviewed to the date you checked it (YYYY-MM-DD). Never cite a page you have not opened.",
   "sources": {
     "ms_recovery_options": {
       "title": "Recovery options in Windows",
       "publisher": "Microsoft Support",
       "url": "https://support.microsoft.com/en-us/windows/recovery-options-in-windows-31ce2444-7de3-818c-d626-e3b5a3024da5",
       "applies_to": "Windows 10, Windows 11",
+      "brands": ["general"],
       "last_reviewed": "2026-10-11"
     },
     "ms_wifi_issues": {
@@ -13,6 +14,7 @@
       "publisher": "Microsoft Support",
       "url": "https://support.microsoft.com/en-us/help/10741",
       "applies_to": "Windows 10, Windows 11",
+      "brands": ["general"],
       "last_reviewed": "2026-10-11"
     },
     "ms_ipconfig": {
@@ -20,6 +22,7 @@
       "publisher": "Microsoft Learn",
       "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig",
       "applies_to": "Windows command line",
+      "brands": ["general"],
       "last_reviewed": "2026-10-11"
     },
     "ms_startup_repair": {
@@ -27,6 +30,7 @@
       "publisher": "Microsoft Support",
       "url": "https://support.microsoft.com/en-US/Windows/Experience/Startup-Boot/startup-repair",
       "applies_to": "Windows 10, Windows 11",
+      "brands": ["general"],
       "last_reviewed": "2026-10-11"
     },
     "dell_thermal_identification": {
@@ -34,6 +38,7 @@
       "publisher": "Dell Support",
       "url": "https://www.dell.com/support/kbdoc/en-us/000130447",
       "applies_to": "Dell laptops and mobile workstations",
+      "brands": ["dell"],
       "last_reviewed": "2026-11-03",
       "checked_on": "2026-11-03",
       "last_modified": "2026-04-19",
@@ -44,6 +49,7 @@
       "publisher": "Dell Support",
       "url": "https://www.dell.com/support/kbdoc/000133111/dell-portable-system-heat-issue-or-the-system-is-overheating",
       "applies_to": "Dell portable systems",
+      "brands": ["dell"],
       "last_reviewed": "2026-11-03",
       "checked_on": "2026-11-03",
       "last_modified": "2026-04-19",
@@ -54,6 +60,7 @@
       "publisher": "Dell Support",
       "url": "https://www.dell.com/support/kbdoc/en-us/000179087/how-to-troubleshoot-fan-issues",
       "applies_to": "Dell computers and laptops",
+      "brands": ["dell"],
       "last_reviewed": "2026-11-03",
       "checked_on": "2026-11-03",
       "last_modified": "2026-09-30",
@@ -64,6 +71,7 @@
       "publisher": "Dell Support",
       "url": "https://www.dell.com/support/kbdoc/000128491",
       "applies_to": "Dell laptops with lithium-ion batteries",
+      "brands": ["dell"],
       "last_reviewed": "2026-11-03",
       "checked_on": "2026-11-03",
       "pending_source": true
@@ -73,6 +81,7 @@
       "publisher": "Microsoft Support",
       "url": "https://support.microsoft.com/en-us/surface/performance/fan-behavior-and-fan-noise-in-a-surface-device",
       "applies_to": "Microsoft Surface devices only",
+      "brands": ["microsoft"],
       "last_reviewed": "2026-11-03",
       "checked_on": "2026-11-03",
       "pending_source": false
@@ -82,6 +91,7 @@
       "publisher": "Microsoft Support",
       "url": "https://support.microsoft.com/en-au/office/protect-yourself-from-tech-support-scams",
       "applies_to": "Windows users",
+      "brands": ["general"],
       "last_reviewed": "2026-11-03",
       "checked_on": "2026-11-03",
       "pending_source": false
@@ -91,8 +101,38 @@
       "publisher": "Microsoft Support",
       "url": "https://support.microsoft.com/help/4013405",
       "applies_to": "Windows users",
+      "brands": ["general"],
       "last_reviewed": "2026-11-03",
       "checked_on": "2026-11-03"
+    },
+    "ms_blank_screen": {
+      "title": "Troubleshooting blank screens in Windows",
+      "publisher": "Microsoft Support",
+      "url": "https://support.microsoft.com/en-us/help/14106/windows-10-troubleshoot-black-screen-or-blank-screen-errors",
+      "applies_to": "Windows 10, Windows 11",
+      "brands": ["general"],
+      "last_reviewed": "2026-11-28",
+      "checked_on": "2026-11-28"
+    },
+    "dell_power_issues": {
+      "title": "How to Troubleshoot Power Issues on a Dell Laptop",
+      "publisher": "Dell Support",
+      "url": "https://www.dell.com/support/kbdoc/en-us/000124389/how-to-troubleshoot-power-issues-on-a-dell-laptop",
+      "applies_to": "Dell laptops and mobile workstations",
+      "brands": ["dell"],
+      "last_reviewed": "2026-11-28",
+      "checked_on": "2026-11-28",
+      "last_modified": "2026-10-03",
+      "version": "35"
+    },
+    "hp_power_boot": {
+      "title": "How to fix HP laptop and computer power on and boot up problems",
+      "publisher": "HP Support",
+      "url": "https://support.hp.com/us-en/help/computer/power-boot-issues",
+      "applies_to": "HP laptops and desktop PCs",
+      "brands": ["hp"],
+      "last_reviewed": "2026-11-28",
+      "checked_on": "2026-11-28"
     }
   }
 }

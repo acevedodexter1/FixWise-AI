@@ -12,9 +12,13 @@
    its body_class block.
    ===================================================================== */
 
+/* The conversation panel belongs to the desktop sidebar only; smaller screens
+   keep the compact top bar and bottom tab bar. */
+.side-chats { display: none; }
+
 @media (min-width: 1121px) {
   :root {
-    --sidebar-w: 272px;
+    --sidebar-w: 304px;
     --header-h: 0px;            /* no top bar, so the chat screen can use the full height */
     --side-line: #e3eaf4;
     --side-ink: #17263d;
@@ -63,7 +67,7 @@
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
-    gap: 1.5rem;
+    gap: 1rem;
   }
 
   /* ---- Brand ---- */
@@ -82,17 +86,165 @@
   }
   html body.has-sidebar:not(.no-sidebar) .site-header .brand-accent { color: var(--side-accent); }
 
+  /* ---- Conversations: current transcript + recent saved chats ---- */
+  html body.has-sidebar:not(.no-sidebar) .site-header .side-chats {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    max-height: none;
+    gap: .6rem;
+    padding: .75rem;
+    border: 1px solid var(--side-line);
+    border-radius: 14px;
+    background: #f8faff;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #cfd9e8 transparent;
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-header .side-chats-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    color: var(--side-muted);
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-header .side-chats-head > span {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-header .side-chats-head .bi {
+    width: 1rem;
+    height: 1rem;
+    font-size: 1rem;
+    color: var(--side-accent);
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-header .side-chats-head a {
+    flex: 0 0 auto;
+    padding: .15rem .45rem;
+    border-radius: 999px;
+    color: var(--side-accent);
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-decoration: none;
+    text-transform: none;
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-header .side-chats-head a:hover,
+  html body.has-sidebar:not(.no-sidebar) .site-header .side-chats-head a:focus-visible { background: var(--side-active-bg); }
+
+  html body.has-sidebar:not(.no-sidebar) .site-header .side-chat-current { min-width: 0; }
+  html body.has-sidebar:not(.no-sidebar) .site-header .side-chat-title {
+    display: block;
+    overflow: hidden;
+    color: var(--side-ink);
+    font-size: .86rem;
+    font-weight: 600;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-header .side-chat-title:hover { color: var(--side-accent); }
+  html body.has-sidebar:not(.no-sidebar) .site-header .side-thread {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+    margin: .5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-header .side-thread li {
+    max-width: 100%;
+    padding: .4rem .55rem;
+    border: 1px solid var(--side-line);
+    border-radius: 10px 10px 10px 3px;
+    background: #fff;
+    color: var(--side-muted);
+    font-size: .75rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-header .side-thread-user {
+    margin-left: 1.1rem;
+    border-color: #d9e4ff;
+    border-radius: 10px 10px 3px 10px;
+    background: var(--side-active-bg);
+    color: var(--side-ink);
+  }
+
+  html body.has-sidebar:not(.no-sidebar) .site-header .side-chat-list {
+    display: flex;
+    flex-direction: column;
+    gap: .15rem;
+    padding-top: .5rem;
+    border-top: 1px solid var(--side-line);
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-header .side-chat-item {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    min-width: 0;
+    padding: .4rem .5rem;
+    border-radius: 9px;
+    color: var(--side-ink);
+    text-decoration: none;
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-header .side-chat-item:hover,
+  html body.has-sidebar:not(.no-sidebar) .site-header .side-chat-item:focus-visible { background: #fff; }
+  html body.has-sidebar:not(.no-sidebar) .site-header .side-chat-item.is-current { background: var(--side-active-bg); }
+  html body.has-sidebar:not(.no-sidebar) .site-header .side-chat-dot {
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #aab6c8;
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-header .side-chat-dot.status-active { background: var(--side-accent); }
+  html body.has-sidebar:not(.no-sidebar) .site-header .side-chat-dot.status-resolved { background: #2f9e68; }
+  html body.has-sidebar:not(.no-sidebar) .site-header .side-chat-dot.status-escalated { background: #d18b2c; }
+  html body.has-sidebar:not(.no-sidebar) .site-header .side-chat-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-header .side-chat-text strong {
+    overflow: hidden;
+    font-size: .78rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-header .side-chat-text small {
+    color: var(--side-muted);
+    font-size: .67rem;
+    line-height: 1.25;
+  }
+  html body.has-sidebar:not(.no-sidebar) .site-header .side-chats-empty {
+    margin: 0;
+    padding: .35rem .5rem;
+    color: var(--side-muted);
+    font-size: .74rem;
+    line-height: 1.35;
+  }
+
   /* The hamburger is only for narrower screens. */
   html body.has-sidebar:not(.no-sidebar) .menu-toggle { display: none; }
 
   /* ---- Navigation: main links on top, account area pinned to the bottom ---- */
   html body.has-sidebar:not(.no-sidebar) .site-header .site-nav {
-    flex: 1 1 auto;
+    flex: 0 0 auto;
     min-height: 0;
+    margin-top: auto;
     flex-direction: column;
     align-items: stretch;
-    justify-content: space-between;
-    gap: 1.25rem;
+    justify-content: flex-start;
+    gap: .75rem;
   }
   html body.has-sidebar:not(.no-sidebar) .site-header .nav-links,
   html body.has-sidebar:not(.no-sidebar) .site-header .nav-account {
@@ -105,6 +257,10 @@
     padding-top: 1rem;
     border-top: 1px solid var(--side-line);
   }
+
+  /* The conversation panel already provides New and View all history, and the
+     home page links to Check an error. Keep these links in the mobile menu. */
+  html body.has-sidebar:not(.no-sidebar) .site-header .nav-desktop-hidden { display: none; }
 
   /* Every sidebar item: icon column + label */
   html body.has-sidebar:not(.no-sidebar) .site-nav a,
@@ -262,7 +418,7 @@
 
 /* Shorter laptop screens: tighten the sidebar so the account area stays in view. */
 @media (min-width: 1121px) and (max-height: 700px) {
-  html body.has-sidebar:not(.no-sidebar) .site-header .header-inner { gap: 1rem; padding-top: .9rem; }
+  html body.has-sidebar:not(.no-sidebar) .site-header .header-inner { gap: .75rem; padding-top: .9rem; }
   html body.has-sidebar:not(.no-sidebar) .site-nav a,
   html body.has-sidebar:not(.no-sidebar) .site-nav .nav-account button.nav-login { min-height: 40px; padding-block: .4rem; }
   html body.has-sidebar:not(.no-sidebar) .site-nav .nav-user { padding-block: .5rem; }
@@ -282,4 +438,5 @@
 /* Printing: no sidebar, so remove the space reserved for it. */
 @media print {
   html body.has-sidebar { padding-left: 0; }
+  html body.has-sidebar .side-chats { display: none; }
 }

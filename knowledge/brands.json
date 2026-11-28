@@ -1,0 +1,124 @@
+{
+  "_help": "Brand registry for device-scoped evidence. 'devices' limits a brand to the computer or networking intake so a router card never offers laptop brands. 'models' is the short router model list (no photos are claimed). 'general' means guidance that applies to every device and is always searched; a selected brand adds only that brand's own documents. Hosts listed here are the only official domains allowed in evidence and citation files. image_hosts are extra official domains used only to verify product-photo pages in model_catalog.json.",
+  "brands": {
+    "general": {
+      "label": "Other / not sure",
+      "aliases": ["general", "other", "unknown", "not sure", "generic", "other brand"],
+      "devices": ["computer", "networking"],
+      "hosts": [],
+      "image_hosts": []
+    },
+    "lenovo": {
+      "label": "Lenovo",
+      "aliases": ["thinkpad", "ideapad", "yoga", "legion", "thinkcentre"],
+      "hosts": ["support.lenovo.com", "www.lenovo.com", "pcsupport.lenovo.com"],
+      "image_hosts": ["psref.lenovo.com", "www.lenovo.com", "lenovo.com"]
+    },
+    "dell": {
+      "label": "Dell",
+      "aliases": ["xps", "inspiron", "latitude", "precision", "alienware"],
+      "hosts": ["dell.com", "www.dell.com"],
+      "image_hosts": ["www.dell.com", "dell.com"]
+    },
+    "hp": {
+      "label": "HP",
+      "aliases": ["hewlett packard", "pavilion", "envy", "spectre", "elitebook", "omen"],
+      "hosts": ["support.hp.com"],
+      "image_hosts": ["www.hp.com", "support.hp.com"]
+    },
+    "asus": {
+      "label": "ASUS",
+      "aliases": ["zenbook", "vivobook", "rog", "tuf gaming", "transformer"],
+      "hosts": ["www.asus.com", "asus.com"],
+      "image_hosts": ["www.asus.com", "asus.com", "rog.asus.com"]
+    },
+    "acer": {
+      "label": "Acer",
+      "aliases": ["aspire", "swift", "nitro", "predator", "travelmate"],
+      "hosts": ["www.acer.com", "acer.com", "community.acer.com"],
+      "image_hosts": ["www.acer.com", "acer.com"]
+    },
+    "apple": {
+      "label": "Apple",
+      "aliases": ["macbook", "macbook air", "macbook pro", "imac", "mac"],
+      "hosts": ["support.apple.com"],
+      "image_hosts": ["www.apple.com", "apple.com", "support.apple.com"]
+    },
+    "msi": {
+      "label": "MSI",
+      "aliases": ["katana", "pulse", "raider", "stealth", "modern"],
+      "hosts": ["www.msi.com", "msi.com"],
+      "image_hosts": ["www.msi.com", "msi.com"]
+    },
+    "samsung": {
+      "label": "Samsung",
+      "aliases": ["galaxy book", "notebook 9", "ativ book"],
+      "hosts": ["www.samsung.com", "samsung.com"],
+      "image_hosts": ["www.samsung.com", "samsung.com"]
+    },
+    "huawei": {
+      "label": "Huawei",
+      "aliases": ["matebook", "matebook x pro"],
+      "hosts": ["consumer.huawei.com", "support.huawei.com"],
+      "image_hosts": ["consumer.huawei.com", "www.huawei.com", "support.huawei.com"]
+    },
+    "microsoft": {
+      "label": "Microsoft Surface",
+      "aliases": ["surface", "surface pro", "surface laptop", "surface book", "surface go"],
+      "hosts": ["support.microsoft.com", "learn.microsoft.com"],
+      "image_hosts": ["www.microsoft.com", "support.microsoft.com"]
+    },
+    "dynabook": {
+      "label": "Dynabook / Toshiba",
+      "aliases": ["toshiba", "satellite", "tecra", "portege"],
+      "hosts": ["support.dynabook.com", "www.dynabook.com", "dynabook.com"],
+      "image_hosts": ["www.dynabook.com", "dynabook.com", "support.dynabook.com", "india.dynabook.com"]
+    },
+    "xiaomi": {
+      "label": "Xiaomi",
+      "aliases": ["mi notebook", "redmibook", "xiaomi notebook"],
+      "hosts": ["www.mi.com", "mi.com"],
+      "image_hosts": ["www.mi.com", "mi.com"]
+    },
+    "tplink": {
+      "label": "TP-Link",
+      "aliases": ["tp-link", "tp link", "archer", "deco"],
+      "devices": ["networking"],
+      "hosts": [],
+      "image_hosts": [],
+      "models": ["Archer AX1800", "Archer AX3000", "Archer C7", "Deco X20"]
+    },
+    "netgear": {
+      "label": "NETGEAR",
+      "aliases": ["nighthawk", "orbi"],
+      "devices": ["networking"],
+      "hosts": [],
+      "image_hosts": [],
+      "models": ["R6700 Nighthawk AC1750", "R7000 Nighthawk AC1900", "RAX20 Nighthawk AX1800", "Orbi RBK20"]
+    },
+    "linksys": {
+      "label": "Linksys",
+      "aliases": ["velop", "atlas"],
+      "devices": ["networking"],
+      "hosts": [],
+      "image_hosts": [],
+      "models": ["E5600 AC1200", "EA7300 AC1750", "MX4200 Atlas 6", "Velop WHW0101"]
+    },
+    "dlink": {
+      "label": "D-Link",
+      "aliases": ["d-link", "dir"],
+      "devices": ["networking"],
+      "hosts": [],
+      "image_hosts": [],
+      "models": ["DIR-867 AC1750", "DIR-878 AC1900", "DIR-X1860 AX1800"]
+    },
+    "tenda": {
+      "label": "Tenda",
+      "aliases": ["ac10", "ac21"],
+      "devices": ["networking"],
+      "hosts": [],
+      "image_hosts": [],
+      "models": ["AC10", "AC21", "AC1206", "AX1800"]
+    }
+  }
+}

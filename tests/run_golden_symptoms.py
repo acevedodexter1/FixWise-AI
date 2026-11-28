@@ -28,7 +28,7 @@ def main():
 
     for label, (good, total) in totals.items():
         print(f"{label}: {good}/{total} ({good / total:.0%})")
-    print(f"Overall fallback accuracy: {sum(x for x, _ in totals.values())}/{sum(n for _, n in totals.values())} "
+    print(f"Frozen fallback golden set accuracy: {sum(x for x, _ in totals.values())}/{sum(n for _, n in totals.values())} "
           f"({sum(x for x, _ in totals.values()) / sum(n for _, n in totals.values()):.1%})")
     print(f"Mismatches: {len(mismatches)}")
     for label, text, expected, actual in mismatches:

@@ -1,7 +1,7 @@
 """Technician report: an on-screen page and a PDF download.
 
 Two ways in:
-  /troubleshoot/report[.pdf]               the interview in this browser (guests too)
+  /troubleshoot/report[.pdf]               the signed-in interview in this browser
   /dashboard/session/<id>/report[.pdf]     a saved session (its owner only)
 """
 from io import BytesIO
@@ -12,8 +12,9 @@ from flask_login import current_user, login_required
 from extensions import db
 from models import TroubleshootingSession
 from routes.troubleshoot import _get_ts
+from services import brand_service
 from services import decision_tree_service as tree
-from services import device_service, report_service
+from services import device_service, reference_service, report_service
 from services import troubleshooting_service as store
 
 reports_bp = Blueprint("reports", __name__)
@@ -29,14 +30,21 @@ def _current_report():
     ts = _get_ts()
     if not ts:
         return None
+    try:
+        node = tree.get_node(ts["node"])
+    except KeyError:
+        return None
     return report_service.build_report(
         problem=ts["problem"],
         category=ts["category"],
-        node=tree.get_node(ts["node"]),
+        node=node,
         history=ts["history"],
         analysis=ts.get("analysis"),
         reference=report_service.reference_for(ts.get("db_id")),
         device=device_service.snapshot_for(ts.get("db_id")),
+        references=reference_service.for_session(
+            ts, brand=ts.get("brand_key"), category=ts.get("category"), current_node=node,
+        ),
     )
 
 
@@ -44,16 +52,28 @@ def _saved_report(session_id):
     row = db.session.get(TroubleshootingSession, session_id)
     if row is None or row.user_id != current_user.id:
         abort(404)
+    analysis = store.load_analysis(row.id)
+    device = device_service.snapshot_for(row.id)
+    history = row.timeline()
+    try:
+        node = tree.get_node(row.current_node)
+    except KeyError:
+        abort(404, description="This saved session uses steps that are no longer available.")
     return report_service.build_report(
         problem=row.problem_description,
         category=row.category,
-        node=tree.get_node(row.current_node),
-        history=row.timeline(),
+        node=node,
+        history=history,
         status=row.status,
-        analysis=store.load_analysis(row.id),
+        analysis=analysis,
         reference=report_service.reference_for(row.id),
         started=row.created_at,
-        device=device_service.snapshot_for(row.id),
+        device=device,
+        references=reference_service.for_session(
+            {"analysis": analysis, "history": history},
+            brand=brand_service.normalize((device or {}).get("brand")),
+            category=row.category,
+        ),
     )
 
 
@@ -80,6 +100,7 @@ def _pdf(report):
 
 
 @reports_bp.route("/troubleshoot/report")
+@login_required
 def current_report():
     report = _current_report()
     if report is None:
@@ -88,6 +109,7 @@ def current_report():
 
 
 @reports_bp.route("/troubleshoot/report.pdf")
+@login_required
 def current_pdf():
     report = _current_report()
     if report is None:

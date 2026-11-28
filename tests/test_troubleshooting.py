@@ -4,11 +4,12 @@ import pytest
 
 from conftest import page, start
 from extensions import db
-from models import TroubleshootingAnswer, TroubleshootingSession, TroubleshootingStep, User
+from models import TroubleshootingAnswer, TroubleshootingSession, TroubleshootingStep
 from services import decision_tree_service as tree
+from services import ai_service
 
 
-CATEGORIES = ["display", "network", "audio", "performance", "usb", "printer",
+CATEGORIES = ["display", "network", "audio", "performance", "usb",
               "input", "bluetooth", "battery", "storage", "overheating", "malware_popups"]
 
 
@@ -108,6 +109,127 @@ def test_already_tried_skips_the_step(client):
     assert "Already tried (skipped)" in html
 
 
+def test_chat_reply_form_is_available_and_local_exact_answers_advance(client):
+    html = start(client, "my laptop screen is black")
+    assert 'action="/troubleshoot/reply"' in html
+    assert 'class="msg bot msg-latest question-bubble"' in html
+    assert 'name="message"' in html and "?v=studio-2" in html
+    assert 'data-chat-mic' in html and "Your browser may process microphone audio" in html
+
+    response = client.post(
+        "/troubleshoot/reply",
+        data={"message": "The laptop stays on, but its built-in screen is blank"},
+        follow_redirects=True,
+    )
+    assert response.status_code == 200
+    with client.session_transaction() as browser_session:
+        assert browser_session["ts"]["node"] == "d_lap_bright"
+        assert browser_session["ts"]["history"][-1]["reply_text"] == (
+            "The laptop stays on, but its built-in screen is blank"
+        )
+    assert "The laptop stays on, but its built-in screen is blank" in response.get_data(as_text=True)
+
+
+def test_chat_reply_submits_the_rendered_guard_fields(client):
+    """A real browser posts the hidden node/revision values from the form."""
+    start(client, "my laptop screen is black")
+    with client.session_transaction() as browser_session:
+        ts = browser_session["ts"]
+
+    response = client.post(
+        "/troubleshoot/reply",
+        data={
+            "expected_node": ts["node"],
+            "revision": str(ts["revision"]),
+            "message": "The laptop stays on, but its built-in screen is blank",
+        },
+        follow_redirects=True,
+    )
+    assert response.status_code == 200
+    with client.session_transaction() as browser_session:
+        assert browser_session["ts"]["node"] == "d_lap_bright"
+
+
+def test_chat_reply_uses_ai_to_map_natural_language_to_a_tree_choice(client, monkeypatch):
+    start(client, "my laptop screen is black")
+    monkeypatch.setitem(client.application.config, "AI_API_KEY", "test-key")
+    monkeypatch.setattr(ai_service, "_call_model", lambda *args, **kwargs: '{"choice":"1"}')
+
+    response = client.post(
+        "/troubleshoot/reply",
+        data={"message": "The power light keeps changing and it will not stay on"},
+        follow_redirects=True,
+    )
+    assert response.status_code == 200
+    with client.session_transaction() as browser_session:
+        assert browser_session["ts"]["node"] == "d_power_check"
+        assert browser_session["ts"]["history"][-1]["answer"] == (
+            "The power light changes or goes off, or the laptop shuts down again"
+        )
+
+
+def test_unclear_chat_reply_keeps_draft_and_current_question(client):
+    html = start(client, "my laptop screen is black")
+    response = client.post(
+        "/troubleshoot/reply",
+        data={"message": "What does this question mean?"},
+        follow_redirects=True,
+    )
+    assert "match that to an answer" in response.get_data(as_text=True)
+    assert 'value="What does this question mean?"' not in response.get_data(as_text=True)
+    assert ">What does this question mean?</textarea>" in response.get_data(as_text=True)
+    with client.session_transaction() as browser_session:
+        assert browser_session["ts"]["node"] == "d_start"
+        assert browser_session["ts"]["reply_draft"] == "What does this question mean?"
+
+
+def test_local_free_form_understands_tagalog_without_ai(client):
+    start(client, "my laptop screen is black")
+    response = client.post(
+        "/troubleshoot/reply",
+        data={"message": "Oo, naka-on pa ang ilaw pero itim ang screen"},
+        follow_redirects=True,
+    )
+    assert response.status_code == 200
+    with client.session_transaction() as browser_session:
+        assert browser_session["ts"]["node"] == "d_lap_bright"
+        assert not browser_session["ts"].get("reply_draft")
+
+
+def test_ai_failure_falls_back_to_local_reply_matching(client, monkeypatch):
+    start(client, "my laptop screen is black")
+    client.post("/troubleshoot/answer", data={"choice": "1"})  # power check step
+    monkeypatch.setitem(client.application.config, "AI_API_KEY", "test-key")
+
+    def no_credit(*args, **kwargs):
+        raise ValueError("AI credit exhausted")
+
+    monkeypatch.setattr(ai_service, "_call_model", no_credit)
+    response = client.post(
+        "/troubleshoot/reply",
+        data={"message": "Hindi pa gumagana"},
+        follow_redirects=True,
+    )
+    assert response.status_code == 200
+    with client.session_transaction() as browser_session:
+        assert browser_session["ts"]["node"] == "d_pro_general"
+
+
+def test_step_reply_understands_that_user_already_tried_it(client):
+    start(client, "my laptop screen is black")
+    client.post("/troubleshoot/answer", data={"choice": "1"})  # power check step
+
+    response = client.post(
+        "/troubleshoot/reply",
+        data={"message": "Sinubukan ko na ito"},
+        follow_redirects=True,
+    )
+    assert response.status_code == 200
+    with client.session_transaction() as browser_session:
+        assert browser_session["ts"]["node"] == "d_pro_general"
+        assert browser_session["ts"]["history"][-1]["answer"] == "Already tried (skipped)"
+
+
 def test_unknown_problem_offers_every_category(client):
     html = start(client, "something feels off today")
     assert "I&#39;m not sure yet" in html or "I'm not sure yet" in html
@@ -142,6 +264,7 @@ def test_post_without_csrf_token_is_rejected(client):
     flask_app.config["WTF_CSRF_ENABLED"] = True
     try:
         assert client.post("/troubleshoot", data={"problem": "no sound"}).status_code == 400
+        assert client.post("/troubleshoot/reply", data={"message": "yes"}).status_code == 400
     finally:
         flask_app.config["WTF_CSRF_ENABLED"] = False
 
@@ -165,7 +288,6 @@ def test_every_category_can_end_in_a_fix_or_a_referral(category):
 
 @pytest.mark.parametrize("text, expected", [
     ("my usb flash drive is not detected", "usb"),
-    ("the printer will not print", "printer"),
     ("my mouse is not responding", "input"),
     ("my bluetooth headphones will not pair", "bluetooth"),
     ("my laptop is not charging", "battery"),
@@ -211,8 +333,7 @@ def test_usb_detection_override_requires_usb_device_and_detection_symptom(text):
     assert symptom_service.is_usb_detection_problem(text) is False
 
 
-@pytest.mark.parametrize("auth_flow", ["login", "register"])
-def test_guest_completed_session_is_saved_after_auth_before_starting_another(client, auth_flow):
+def test_completed_session_is_saved_before_starting_another(client):
     start(client, "my USB flash drive is not detected")
     for _ in range(20):
         with client.session_transaction() as browser_session:
@@ -226,61 +347,27 @@ def test_guest_completed_session_is_saved_after_auth_before_starting_another(cli
         raise AssertionError("the USB troubleshooting interview did not finish")
 
     result = page(client)
-    assert "Log in to save &amp; fix something else" in result
-    response = client.get("/troubleshoot/save-and-restart")
-    assert response.status_code == 302
-    assert response.headers["Location"].startswith("/login?next=")
+    assert "Saved to your history." in result
     with client.session_transaction() as browser_session:
-        assert browser_session["ts"]["history"]
-
-    next_url = "%2Ftroubleshoot%2Fsave-and-restart"
-    if auth_flow == "login":
-        with client.application.app_context():
-            user = User(name="Test", email="save-session@example.com")
-            user.set_password("password123")
-            db.session.add(user)
-            db.session.commit()
-        failed_login = client.post(
-            f"/login?next={next_url}",
-            data={"email": "save-session@example.com", "password": "wrong-password"},
-        )
-        assert failed_login.status_code == 200
-        with client.session_transaction() as browser_session:
-            assert browser_session["ts"]["history"]
-    response = client.post(
-        f"/{auth_flow}?next={next_url}",
-        data=(
-            {"email": "save-session@example.com", "password": "password123"}
-            if auth_flow == "login"
-            else {
-                "name": "Test",
-                "email": "save-session@example.com",
-                "password": "password123",
-                "confirm": "password123",
-            }
-        ),
-        follow_redirects=True,
-    )
-    assert "Your troubleshooting session and answers were saved" in response.get_data(as_text=True)
+        assert browser_session["ts"]["db_id"]
     with client.application.app_context():
         saved = TroubleshootingSession.query.one()
         assert saved.status == "RESOLVED"
         assert saved.problem_description == "my USB flash drive is not detected"
         assert saved.category == "usb"
-        assert len(saved.answers) + len(saved.steps) > 0
         assert TroubleshootingAnswer.query.filter_by(session_id=saved.id).count() > 0
         assert TroubleshootingStep.query.filter_by(session_id=saved.id).count() > 0
+
+    client.post("/troubleshoot/restart", follow_redirects=True)
     with client.session_transaction() as browser_session:
         assert "ts" not in browser_session
 
-
-def test_printer_flow_resolves(client):
-    html = start(client, "my printer will not print")
-    assert "How is the printer connected to your computer?" in html
-    client.post("/troubleshoot/answer", data={"choice": "0"})        # USB cable
-    assert "Check power, paper and cables" in page(client)
-    client.post("/troubleshoot/answer", data={"choice": "fixed"})
-    assert "A paper jam, empty tray, low ink or a loose cable." in page(client)
+def test_router_card_reaches_the_network_flow(client):
+    client.post("/troubleshoot", data={
+        "intake_version": "pc-v1", "device_kind": "router", "device_brand": "general",
+        "device_model": "Test router", "problem": "my internet is not working",
+    })
+    assert "Is the router powered on, with its Wi-Fi and internet lights on?" in page(client)
 
 
 def test_storage_drive_that_may_be_failing_is_referred(client):

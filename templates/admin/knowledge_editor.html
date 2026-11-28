@@ -1,0 +1,21 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Edit {{ entry.label }} · Admin · alalAI{% endblock %}
+{% block admin %}
+<p><a href="{{ url_for('admin.knowledge_files') }}">&larr; All editable files</a></p>
+<h1>{{ entry.label }}</h1>
+<p class="lead">{{ entry.description }} File: <code>knowledge/{{ entry.path }}</code></p>
+
+<form method="post" class="file-editor">
+  {{ form.csrf_token }}
+  <div class="field">
+    <label for="content">JSON content</label>
+    {{ form.content(class="json-editor", id="content", spellcheck="false") }}
+    {% for error in form.content.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+  </div>
+  <div class="admin-actions">
+    <button type="submit" class="btn btn-primary btn-sm">Save and apply</button>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.knowledge_files') }}">Cancel</a>
+  </div>
+</form>
+<p class="note">Only safe, validated content is accepted. High-risk repair steps are always refused; use a referral node instead.</p>
+{% endblock %}

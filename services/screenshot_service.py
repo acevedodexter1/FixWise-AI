@@ -75,11 +75,10 @@ Rules:
 
 def read_with_ai(image, note, categories, language="en"):
     """Ask the vision model about the screenshot. Raises if the model fails or replies badly."""
-    cfg = current_app.config
-    model = cfg.get("AI_VISION_MODEL") or cfg["AI_MODEL"]
+    model = current_app.config.get("AI_VISION_MODEL") or None
     note = note or "No extra note from the user."
     raw = ai_service._call_model(_vision_prompt(categories, language), note, image=image, model=model)
-    data = ai_service._extract_json(raw)
+    data = ai_service.parse_json_object(raw)
     analysis = safety_service.validate_analysis(data, categories)
     analysis["error_text"] = clean_transcript(data.get("error_text"))
     return analysis
@@ -115,24 +114,39 @@ def analyze(image, typed, categories, allow_ai=True, language="en"):
     """
     typed = clean_transcript(typed, MAX_TYPED)
     result = {"ai_called": False, "transcript": "", "analysis": None, "notice": ""}
-    ai_on = bool(current_app.config.get("AI_API_KEY"))
+    status = ai_service.ai_status()
 
-    if image and ai_on and allow_ai:
+    if image and allow_ai and status["available"]:
         result["ai_called"] = True
         try:
             result["analysis"] = read_with_ai(image, typed, categories, language)
             result["transcript"] = result["analysis"]["error_text"]
+        except ai_service.AIUnavailableError as exc:
+            current_app.logger.warning("Screenshot reading unavailable (%s)", ai_service._safe_reason(exc))
+            result["notice"] = (
+                "AI screenshot reading is temporarily unavailable. Type the error message below "
+                "and I will still look it up."
+            )
         except Exception:
             current_app.logger.exception("Screenshot analysis failed")
             result["notice"] = (
                 "I could not read that screenshot. The AI model may not accept images, or the "
                 "picture was unclear. Type the error message below and I will still look it up."
             )
+    elif image and not allow_ai:
+        result["notice"] = (
+            "You have reached the screenshot limit for this visit. Type the error message below "
+            "and I will still look it up."
+        )
+    elif image and not status["configured"]:
+        result["notice"] = (
+            "Reading screenshots needs the AI feature, which is not available right now. "
+            "Type the error message below and I will still look it up."
+        )
     elif image:
         result["notice"] = (
-            "Reading screenshots needs the AI feature, which is not available right now "
-            "(or the limit for this visit was reached). Type the error message below and "
-            "I will still look it up."
+            "AI screenshot reading is temporarily unavailable. Type the error message below "
+            "and I will still look it up."
         )
 
     text = " ".join(part for part in (typed, result["transcript"]) if part)

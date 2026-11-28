@@ -50,14 +50,47 @@ def list_sessions():
 @login_required
 def detail(session_id):
     row = _own_or_404(session_id)
+    try:
+        node = tree.get_node(row.current_node)
+    except KeyError:
+        abort(404, description="This saved session uses steps that are no longer available.")
     return render_template(
         "dashboard/session.html",
         row=row,
-        node=tree.get_node(row.current_node),
+        node=node,
         timeline=row.timeline(),
         status_labels=STATUS_LABELS,
         category_label=tree.CATEGORY_LABELS.get(row.category, row.category),
         device=device_service.summary(device_service.snapshot_for(row.id)),
+    )
+
+
+@history_bp.route("/session/<int:session_id>/conversation")
+@login_required
+def conversation(session_id):
+    """Open a saved session as a readable chat, like selecting a chat in a chat app."""
+    row = _own_or_404(session_id)
+    try:
+        node = tree.get_node(row.current_node)
+    except KeyError:
+        abort(404, description="This saved session uses steps that are no longer available.")
+
+    outcome = ""
+    if row.status == "RESOLVED":
+        outcome = node.get("learn") or node.get("cause") or "This problem looks fixed."
+    elif row.status == "ESCALATED":
+        outcome = node.get("reason") or "Professional help is recommended for this problem."
+    elif row.status == "ACTIVE":
+        outcome = node.get("text") or node.get("title") or ""
+
+    return render_template(
+        "dashboard/conversation.html",
+        row=row,
+        node=node,
+        timeline=row.timeline(),
+        outcome=outcome,
+        status_labels=STATUS_LABELS,
+        category_label=tree.CATEGORY_LABELS.get(row.category, row.category),
     )
 
 
@@ -67,5 +100,7 @@ def resume(session_id):
     row = _own_or_404(session_id)
     if row.status != "ACTIVE":
         return redirect(url_for("history.detail", session_id=row.id))
+    if row.current_node not in tree.TREE:
+        abort(404, description="This saved session uses steps that are no longer available.")
     session["ts"] = store.to_ts(row)
     return redirect(url_for("troubleshoot.interview"))

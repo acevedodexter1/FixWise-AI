@@ -1,0 +1,26 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Audit log · Admin · alalAI{% endblock %}
+{% block admin %}
+<h1>Audit log</h1>
+<p class="lead">Every control used in this panel is recorded here with the admin, action and time.</p>
+
+<div class="table-wrap">
+<table class="admin-table">
+  <thead><tr><th scope="col">When</th><th scope="col">Admin</th><th scope="col">Action</th><th scope="col">Target</th><th scope="col">Detail</th></tr></thead>
+  <tbody>
+  {% for row in pagination.items %}
+    <tr>
+      <td>{{ row.created_at.strftime('%b %d, %Y, %I:%M %p') if row.created_at else '' }}</td>
+      <td>{{ row.actor.email if row.actor else 'Unknown account' }}</td>
+      <td><code>{{ row.action }}</code></td>
+      <td>{{ row.target_type }}{% if row.target_id %}: <code>{{ row.target_id }}</code>{% endif %}</td>
+      <td>{{ row.detail }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="empty">No admin actions recorded yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% include "admin/_pager.html" %}
+{% endblock %}

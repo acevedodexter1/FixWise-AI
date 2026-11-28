@@ -1,5 +1,6 @@
 import hashlib
 import hmac
+import secrets
 import smtplib
 from email.message import EmailMessage
 
@@ -11,6 +12,7 @@ from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 from extensions import db
 from forms import ChangePasswordForm, ForgotPasswordForm, LoginForm, RegisterForm, ResetPasswordForm
 from models.user import User
+from services import google_auth_service as google
 
 auth_bp = Blueprint("auth", __name__)
 _RESET_SALT = "alalai-password-reset-v1"
@@ -67,20 +69,38 @@ def _password_fingerprint(user):
 
 
 def _safe_next(target):
-    # Only allow paths on this site (prevents redirecting users to other websites)
-    if target and target.startswith("/") and not target.startswith("//"):
+    # Only allow ordinary paths on this site. A backslash can be normalized as a slash
+    # by some browsers, so "/\evil.com" must be rejected just like "//evil.com".
+    if (
+        target
+        and target.startswith("/")
+        and not target.startswith("//")
+        and "\\" not in target
+        and not any(ord(char) < 32 for char in target)
+    ):
         return target
     return url_for("home.home")
+
+
+def _local_login_enabled():
+    return bool(current_app.config.get("LOCAL_LOGIN_ENABLED", True))
 
 
 @auth_bp.route("/register", methods=["GET", "POST"])
 def register():
     if current_user.is_authenticated:
         return redirect(url_for("home.home"))
+    if not _local_login_enabled():
+        flash("Use your Google Workspace account to sign in.", "error")
+        return redirect(url_for("auth.login", next=request.args.get("next")))
     form = RegisterForm()
     if form.validate_on_submit():
         email = form.email.data.strip().lower()
-        if User.query.filter_by(email=email).first():
+        if not google.is_allowed_email(email):
+            form.email.errors = list(form.email.errors) + [
+                "Use your workspace email: " + google.domain_labels() + ".",
+            ]
+        elif User.query.filter_by(email=email).first():
             form.email.errors = list(form.email.errors) + ["That email is already registered."]
         else:
             user = User(name=form.name.data.strip(), email=email)
@@ -90,27 +110,100 @@ def register():
             login_user(user)
             next_target = _safe_next(request.args.get("next"))
             if next_target == url_for("home.home"):
-                # A guest may have completed onboarding before signing up. New accounts
-                # must choose their own preferences on the welcome screen.
+                # New accounts choose their own preferences on the welcome screen.
                 for key in ("onboarding_complete", "onboarding_level_selected", "experience_level", "language"):
                     session.pop(key, None)
             flash(f"Welcome, {user.name}! Your account is ready.", "ok")
             return redirect(next_target)
-    return render_template("auth/register.html", form=form)
+    return render_template("auth/register.html", form=form, domain_label=google.domain_labels())
 
 
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
-    if current_user.is_authenticated:
+    if current_user.is_authenticated and request.method == "GET":
         return redirect(url_for("home.home"))
+    # A POST is allowed while signed in so an account can be switched explicitly.
     form = LoginForm()
     if form.validate_on_submit():
-        user = User.query.filter_by(email=form.email.data.strip().lower()).first()
-        if user and user.check_password(form.password.data):
+        if not _local_login_enabled():
+            flash("Use your Google Workspace account to sign in.", "error")
+            return redirect(url_for("auth.login", next=request.args.get("next")))
+        email = form.email.data.strip().lower()
+        user = User.query.filter_by(email=email).first()
+        if user and not google.is_allowed_email(email):
+            flash("This account cannot sign in. Please use your workspace email.", "error")
+        elif user and user.check_password(form.password.data):
             login_user(user)
             return redirect(_safe_next(request.args.get("next")))
-        flash("Wrong email or password.", "error")
-    return render_template("auth/login.html", form=form)
+        else:
+            flash("Wrong email or password.", "error")
+    return render_template(
+        "auth/login.html", form=form,
+        google_ready=google.configured(),
+        local_login=_local_login_enabled(),
+        domain_label=google.domain_labels(),
+    )
+
+
+@auth_bp.route("/auth/google")
+def google_login():
+    if current_user.is_authenticated:
+        return redirect(url_for("home.home"))
+    if not google.configured():
+        flash(
+            "Google sign-in is not set up yet. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET "
+            "in .env, then restart the app. The password fallback is temporary.",
+            "error",
+        )
+        return redirect(url_for("auth.login", next=request.args.get("next")))
+    state = secrets.token_urlsafe(32)
+    session["google_oauth_state"] = state
+    session["google_oauth_next"] = _safe_next(request.args.get("next"))
+    try:
+        target = google.authorize_url(state, url_for("auth.google_callback", _external=True))
+    except google.GoogleAuthError as error:
+        flash(str(error), "error")
+        return redirect(url_for("auth.login"))
+    response = make_response(redirect(target))
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    return response
+
+
+@auth_bp.route("/auth/google/callback")
+def google_callback():
+    expected = session.pop("google_oauth_state", "")
+    next_target = session.pop("google_oauth_next", None)
+    provided = request.args.get("state", "")
+    if not expected or not hmac.compare_digest(provided, expected):
+        flash("That sign-in request expired or was changed. Please try again.", "error")
+        return redirect(url_for("auth.login"))
+    if request.args.get("error") or not request.args.get("code"):
+        flash("Google sign-in was cancelled or did not complete.", "error")
+        return redirect(url_for("auth.login"))
+    try:
+        identity = google.profile_from_code(
+            request.args["code"], url_for("auth.google_callback", _external=True)
+        )
+    except google.GoogleAuthError as error:
+        flash(str(error), "error")
+        return redirect(url_for("auth.login"))
+
+    user = User.query.filter_by(email=identity["email"]).first()
+    if user is None:
+        user = User(name=identity["name"], email=identity["email"])
+        user.set_password(secrets.token_urlsafe(32))  # no usable password: Google is the identity
+        db.session.add(user)
+        db.session.commit()
+    elif not user.name:
+        user.name = identity["name"]
+        db.session.commit()
+    login_user(user)
+    flash(f"Welcome, {user.name}!", "ok")
+    response = make_response(redirect(_safe_next(next_target)))
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    return response
 
 
 @auth_bp.route("/forgot-password", methods=["GET", "POST"])

@@ -30,6 +30,18 @@
         <input type="hidden" name="category_hint" value="{{ result.category }}">
         <h3>{{ tr('Check the text, then start') }}</h3>
         <p class="note">{{ tr('You can correct the description before alalAI starts asking questions.') }}</p>
+        {% include "_model_picker.html" %}
+        <div class="device-details">
+          <div class="field"><label for="device_brand">{{ tr('Brand') }}</label>
+            <select id="device_brand" name="device_brand" required>
+              <option value="">{{ tr('Choose a brand') }}</option>
+              {% for key, name in brand_choices %}<option value="{{ name }}">{{ name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="field"><label for="device_model">{{ tr('Model') }}</label>
+            <input id="device_model" name="device_model" type="text" maxlength="80" required placeholder="{{ tr('For example: ThinkPad E14') }}">
+          </div>
+        </div>
         <div class="field"><label for="problem">{{ tr('Problem description') }}</label><textarea id="problem" name="problem" rows="4" maxlength="1000" required>{{ result.problem }}</textarea></div>
         {% include "_device_select.html" %}
         <div class="actions"><button type="submit" class="btn btn-primary btn-lg">{{ tr('Start guided troubleshooting') }} {{ icon('arrow-right') }}</button></div>
@@ -63,6 +75,8 @@
               <button type="button" class="file-remove" id="file-remove" aria-label="{{ tr('Remove screenshot') }}">{{ icon('x-lg') }}</button>
             </div>
             <p class="field-error" id="shot-error" role="alert" hidden></p>
+          {% elif ai_unavailable %}
+            <p class="note off-note">{{ icon('info-circle') }} {{ tr('AI screenshot reading is temporarily unavailable. Type the error message below and I will still look it up.') }}</p>
           {% else %}
             <p class="note off-note">{{ icon('info-circle') }} {{ tr('Screenshot reading is off right now. Type the error message instead.') }}</p>
           {% endif %}
@@ -81,5 +95,8 @@
     </form>
   </div>
 </section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/model_picker.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/screenshot.js') }}" defer></script>
 {% endblock %}

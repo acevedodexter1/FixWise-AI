@@ -209,6 +209,29 @@ def test_a_computer_that_does_not_turn_on_moves_to_the_battery_tree(client):
     assert _current(client) == "c_start"
 
 
+def test_sudden_shutdown_and_changing_power_light_offer_a_safe_power_check(client):
+    html = start(
+        client,
+        "akong laptop bigla nalang siya namatay habang ginagamit ko, power led incator nag yellow tapos orange at no display",
+    )
+    assert "Pagbukas at asul na iskrin" in html
+    with client.session_transaction() as browser_session:
+        assert browser_session["ts"]["category"] == "boot"
+
+    html = _answer(client, "6")
+    assert _current(client) == "w_power_reset"
+    assert "Iba-iba ang kulay ng ilaw ng power" in html
+    assert "Huwag paulit-ulit na subukan ang power" in html
+
+
+def test_display_flow_checks_power_state_before_display_steps(client):
+    start(client, "my laptop screen is black")
+    assert _current(client) == "d_start"
+    html = _answer(client, "1")
+    assert _current(client) == "d_power_check"
+    assert "Check the power safely" in html
+
+
 def test_random_blue_screens_check_recent_changes_then_heat_then_memory(client):
     start(client, "laptop shows a blue screen")
     _answer(client, "3")

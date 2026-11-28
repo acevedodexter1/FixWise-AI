@@ -1,0 +1,461 @@
+{
+  "_help": "Popular model families with locally cached official manufacturer product photos. Clicking a card fills the required brand/model fields; the free-text field remains available for exact configurations. Every image keeps a link to its official source.",
+  "models": {
+    "acer": [
+      {
+        "id": "acer_aspire_go_15",
+        "label": "Aspire Go 15",
+        "family": "Aspire",
+        "image": "images/models/acer_aspire_go_15.webp",
+        "source": "https://www.acer.com/us-en/laptops/aspire",
+        "source_label": "Acer"
+      },
+      {
+        "id": "acer_swift_go_16",
+        "label": "Swift Go 16 AI",
+        "family": "Swift",
+        "image": "images/models/acer_swift_go_16.webp",
+        "source": "https://www.acer.com/us-en/laptops/swift",
+        "source_label": "Acer"
+      },
+      {
+        "id": "acer_nitro_v_15",
+        "label": "Nitro V 15",
+        "family": "Nitro",
+        "image": "images/models/acer_nitro_v_15.webp",
+        "source": "https://www.acer.com/us-en/laptops/nitro",
+        "source_label": "Acer"
+      },
+      {
+        "id": "acer_predator_helios_16",
+        "label": "Predator Helios 16 AI",
+        "family": "Predator",
+        "image": "images/models/acer_predator_helios_16.webp",
+        "source": "https://www.acer.com/us-en/predator/laptops",
+        "source_label": "Acer"
+      },
+      {
+        "id": "acer_travelmate_p6_14",
+        "label": "TravelMate P6 14 AI",
+        "family": "TravelMate",
+        "image": "images/models/acer_travelmate_p6_14.webp",
+        "source": "https://www.acer.com/us-en/laptops/travelmate",
+        "source_label": "Acer"
+      }
+    ],
+    "apple": [
+      {
+        "id": "apple_macbook_air_13",
+        "label": "MacBook Air 13",
+        "family": "MacBook Air",
+        "image": "images/models/apple_macbook_air_13.webp",
+        "source": "https://www.apple.com/shop/buy-mac/macbook-air/13-inch",
+        "source_label": "Apple"
+      },
+      {
+        "id": "apple_macbook_pro_14",
+        "label": "MacBook Pro 14",
+        "family": "MacBook Pro",
+        "image": "images/models/apple_macbook_pro_14.webp",
+        "source": "https://www.apple.com/shop/buy-mac/macbook-pro/14-inch",
+        "source_label": "Apple"
+      },
+      {
+        "id": "apple_macbook_pro_16",
+        "label": "MacBook Pro 16",
+        "family": "MacBook Pro",
+        "image": "images/models/apple_macbook_pro_16.webp",
+        "source": "https://www.apple.com/shop/buy-mac/macbook-pro/16-inch",
+        "source_label": "Apple"
+      },
+      {
+        "id": "apple_imac_24",
+        "label": "iMac 24",
+        "family": "iMac",
+        "image": "images/models/apple_imac_24.webp",
+        "source": "https://www.apple.com/imac/",
+        "source_label": "Apple"
+      },
+      {
+        "id": "apple_mac_mini",
+        "label": "Mac mini",
+        "family": "Mac mini",
+        "image": "images/models/apple_mac_mini.webp",
+        "source": "https://www.apple.com/shop/buy-mac/mac-mini",
+        "source_label": "Apple"
+      }
+    ],
+    "asus": [
+      {
+        "id": "asus_zenbook_14_oled",
+        "label": "Zenbook 14 OLED (UX3405)",
+        "family": "Zenbook",
+        "image": "images/models/asus_zenbook_14_oled.webp",
+        "source": "https://www.asus.com/laptops/for-home/zenbook/asus-zenbook-14-oled-ux3405/",
+        "source_label": "ASUS"
+      },
+      {
+        "id": "asus_vivobook_15",
+        "label": "Vivobook 15 (M1502)",
+        "family": "Vivobook",
+        "image": "images/models/asus_vivobook_15.webp",
+        "source": "https://www.asus.com/laptops/for-home/vivobook/vivobook-15-m1502/",
+        "source_label": "ASUS"
+      },
+      {
+        "id": "asus_rog_zephyrus_g14",
+        "label": "ROG Zephyrus G14 (2026)",
+        "family": "ROG Zephyrus",
+        "image": "images/models/asus_rog_zephyrus_g14.webp",
+        "source": "https://rog.asus.com/laptops/rog-zephyrus/rog-zephyrus-g14-2026-gu405/",
+        "source_label": "rog.asus.com"
+      },
+      {
+        "id": "asus_tuf_gaming_a15",
+        "label": "TUF Gaming A15 (2024)",
+        "family": "TUF Gaming",
+        "image": "images/models/asus_tuf_gaming_a15.webp",
+        "source": "https://www.asus.com/laptops/for-gaming/tuf-gaming/asus-tuf-gaming-a15-2024/",
+        "source_label": "ASUS"
+      },
+      {
+        "id": "asus_zenbook_duo_14",
+        "label": "Zenbook Duo 14 (UX8406)",
+        "family": "Zenbook Duo",
+        "image": "images/models/asus_zenbook_duo_14.webp",
+        "source": "https://www.asus.com/laptops/for-home/zenbook/asus-zenbook-duo-2024-ux8406/",
+        "source_label": "ASUS"
+      }
+    ],
+    "dell": [
+      {
+        "id": "dell_xps_13",
+        "label": "XPS 13",
+        "family": "XPS",
+        "image": "images/models/dell_xps_13.webp",
+        "source": "https://www.dell.com/en-us/shop/dell-laptops/spd/xps-13-9320-laptop",
+        "source_label": "Dell"
+      },
+      {
+        "id": "dell_xps_16",
+        "label": "XPS 16",
+        "family": "XPS",
+        "image": "images/models/dell_xps_16.webp",
+        "source": "https://www.dell.com/en-us/shop/laptop-computers/scr/laptop/appref=xps-product-line",
+        "source_label": "Dell"
+      },
+      {
+        "id": "dell_inspiron_14",
+        "label": "Inspiron 14",
+        "family": "Inspiron",
+        "image": "images/models/dell_inspiron_14.webp",
+        "source": "https://www.dell.com/en-us/shop/laptop-computers/scr/laptop/appref=inspiron-product-line",
+        "source_label": "Dell"
+      },
+      {
+        "id": "dell_pro_14",
+        "label": "Dell Pro 14",
+        "family": "Latitude / Pro",
+        "image": "images/models/dell_pro_14.webp",
+        "source": "https://www.dell.com/en-us/shop/laptop-computers/scr/laptop/appref=latitude-product-line",
+        "source_label": "Dell"
+      },
+      {
+        "id": "dell_alienware_16",
+        "label": "Alienware 16",
+        "family": "Alienware",
+        "image": "images/models/dell_alienware_16.webp",
+        "source": "https://www.dell.com/en-us/shop/laptop-computers/scr/laptop/appref=alienware-product-line",
+        "source_label": "Dell"
+      }
+    ],
+    "dynabook": [
+      {
+        "id": "dynabook_portege",
+        "label": "Portégé series",
+        "family": "Portégé",
+        "image": "images/models/dynabook_portege.webp",
+        "source": "https://india.dynabook.com/laptops",
+        "source_label": "india.dynabook.com"
+      },
+      {
+        "id": "dynabook_tecra",
+        "label": "Tecra series",
+        "family": "Tecra",
+        "image": "images/models/dynabook_tecra.webp",
+        "source": "https://india.dynabook.com/laptops",
+        "source_label": "india.dynabook.com"
+      },
+      {
+        "id": "dynabook_essential",
+        "label": "Essential series",
+        "family": "Essential",
+        "image": "images/models/dynabook_essential.webp",
+        "source": "https://india.dynabook.com/laptops",
+        "source_label": "india.dynabook.com"
+      }
+    ],
+    "hp": [
+      {
+        "id": "hp_spectre_x360_14",
+        "label": "Spectre x360 14",
+        "family": "Spectre",
+        "image": "images/models/hp_spectre_x360_14.webp",
+        "source": "https://www.hp.com/us-en/tech-takes/gaming/launches/omen-spectre-laptops-ces.html",
+        "source_label": "HP"
+      },
+      {
+        "id": "hp_spectre_x360_16",
+        "label": "Spectre x360 16",
+        "family": "Spectre",
+        "image": "images/models/hp_spectre_x360_16.webp",
+        "source": "https://www.hp.com/us-en/tech-takes/gaming/launches/omen-spectre-laptops-ces.html",
+        "source_label": "HP"
+      },
+      {
+        "id": "hp_omen_16",
+        "label": "OMEN 16",
+        "family": "OMEN",
+        "image": "images/models/hp_omen_16.webp",
+        "source": "https://www.hp.com/us-en/tech-takes/gaming/launches/omen-spectre-laptops-ces.html",
+        "source_label": "HP"
+      },
+      {
+        "id": "hp_omen_14",
+        "label": "OMEN 14",
+        "family": "OMEN",
+        "image": "images/models/hp_omen_14.webp",
+        "source": "https://www.hp.com/us-en/tech-takes/gaming/launches/omen-spectre-laptops-ces.html",
+        "source_label": "HP"
+      },
+      {
+        "id": "hp_elitebook_8",
+        "label": "EliteBook 8 G1a",
+        "family": "EliteBook",
+        "image": "images/models/hp_elitebook_8.webp",
+        "source": "https://www.hp.com/us-en/tech-takes/laptops/review/hp-elitebook-8-g1a-business-laptop-review.html",
+        "source_label": "HP"
+      }
+    ],
+    "huawei": [
+      {
+        "id": "huawei_matebook_gt_14",
+        "label": "MateBook GT 14",
+        "family": "MateBook GT",
+        "image": "images/models/huawei_matebook_gt_14.webp",
+        "source": "https://consumer.huawei.com/en/laptops/matebook-gt-14",
+        "source_label": "Huawei"
+      },
+      {
+        "id": "huawei_matebook_x_pro",
+        "label": "MateBook X Pro Ultra Premium",
+        "family": "MateBook X Pro",
+        "image": "images/models/huawei_matebook_x_pro.webp",
+        "source": "https://consumer.huawei.com/en/laptops/matebook-x-pro-ultra-premium-edition",
+        "source_label": "Huawei"
+      },
+      {
+        "id": "huawei_matebook_14",
+        "label": "MateBook 14 (Core Ultra)",
+        "family": "MateBook 14",
+        "image": "images/models/huawei_matebook_14.webp",
+        "source": "https://consumer.huawei.com/en/laptops/matebook-14-2024",
+        "source_label": "Huawei"
+      },
+      {
+        "id": "huawei_matebook_16s",
+        "label": "MateBook 16s",
+        "family": "MateBook 16s",
+        "image": "images/models/huawei_matebook_16s.webp",
+        "source": "https://consumer.huawei.com/en/laptops/matebook-16s-2023",
+        "source_label": "Huawei"
+      }
+    ],
+    "lenovo": [
+      {
+        "id": "lenovo_thinkpad_t14",
+        "label": "ThinkPad T14",
+        "family": "T series",
+        "image": "images/models/lenovo_thinkpad_t14.webp",
+        "source": "https://psref.lenovo.com/Product/ThinkPad/ThinkPad_T14_Gen_6_AMD",
+        "source_label": "Lenovo PSREF"
+      },
+      {
+        "id": "lenovo_thinkpad_t14s",
+        "label": "ThinkPad T14s",
+        "family": "T series",
+        "image": "images/models/lenovo_thinkpad_t14s.webp",
+        "source": "https://psref.lenovo.com/Product/ThinkPad/ThinkPad_T14s_Gen_5",
+        "source_label": "Lenovo PSREF"
+      },
+      {
+        "id": "lenovo_thinkpad_x1_carbon",
+        "label": "ThinkPad X1 Carbon",
+        "family": "X series",
+        "image": "images/models/lenovo_thinkpad_x1_carbon.webp",
+        "source": "https://psref.lenovo.com/Product/ThinkPad/ThinkPad_X1_Carbon_Gen_13",
+        "source_label": "Lenovo PSREF"
+      },
+      {
+        "id": "lenovo_thinkpad_e14",
+        "label": "ThinkPad E14",
+        "family": "E series",
+        "image": "images/models/lenovo_thinkpad_e14.webp",
+        "source": "https://psref.lenovo.com/Product/ThinkPad/ThinkPad_E14_Gen_6_AMD",
+        "source_label": "Lenovo PSREF"
+      },
+      {
+        "id": "lenovo_ideapad_slim_3_15",
+        "label": "IdeaPad Slim 3 15",
+        "family": "IdeaPad Slim",
+        "image": "images/models/lenovo_ideapad_slim_3_15.webp",
+        "source": "https://psref.lenovo.com/Product/IdeaPad/IdeaPad_Slim_3_15IRH10",
+        "source_label": "Lenovo PSREF"
+      }
+    ],
+    "microsoft": [
+      {
+        "id": "microsoft_surface_laptop",
+        "label": "Surface Laptop",
+        "family": "Surface Laptop",
+        "image": "images/models/microsoft_surface_laptop.webp",
+        "source": "https://www.microsoft.com/en-us/surface/devices/surface-laptop",
+        "source_label": "Microsoft"
+      },
+      {
+        "id": "microsoft_surface_laptop_13_violet",
+        "label": "Surface Laptop 13.5 (Violet)",
+        "family": "Surface Laptop",
+        "image": "images/models/microsoft_surface_laptop_13_violet.webp",
+        "source": "https://www.microsoft.com/en-us/surface/devices/surface-laptop",
+        "source_label": "Microsoft"
+      },
+      {
+        "id": "microsoft_surface_laptop_13_jade",
+        "label": "Surface Laptop 13.8 (Jade)",
+        "family": "Surface Laptop",
+        "image": "images/models/microsoft_surface_laptop_13_jade.webp",
+        "source": "https://www.microsoft.com/en-us/surface/devices/surface-laptop",
+        "source_label": "Microsoft"
+      },
+      {
+        "id": "microsoft_surface_laptop_15_platinum",
+        "label": "Surface Laptop 15 (Platinum)",
+        "family": "Surface Laptop",
+        "image": "images/models/microsoft_surface_laptop_15_platinum.webp",
+        "source": "https://www.microsoft.com/en-us/surface/devices/surface-laptop",
+        "source_label": "Microsoft"
+      },
+      {
+        "id": "microsoft_surface_pro",
+        "label": "Surface Pro",
+        "family": "Surface Pro",
+        "image": "images/models/microsoft_surface_pro.webp",
+        "source": "https://www.microsoft.com/en-us/surface",
+        "source_label": "Microsoft"
+      }
+    ],
+    "msi": [
+      {
+        "id": "msi_katana_15_hx",
+        "label": "Katana 15 HX",
+        "family": "Katana",
+        "image": "images/models/msi_katana_15_hx.webp",
+        "source": "https://www.msi.com/Laptop/Katana-15-HX-C14WX",
+        "source_label": "MSI"
+      },
+      {
+        "id": "msi_crosshair_16_hx",
+        "label": "Crosshair 16 HX",
+        "family": "Crosshair",
+        "image": "images/models/msi_crosshair_16_hx.webp",
+        "source": "https://www.msi.com/Laptop/Crosshair-16-HX-E14WX",
+        "source_label": "MSI"
+      },
+      {
+        "id": "msi_raider_ge68_hx",
+        "label": "Raider GE68 HX",
+        "family": "Raider",
+        "image": "images/models/msi_raider_ge68_hx.webp",
+        "source": "https://www.msi.com/Laptop/Raider-GE68-HX-14VX",
+        "source_label": "MSI"
+      },
+      {
+        "id": "msi_stealth_a16",
+        "label": "Stealth A16 AI+",
+        "family": "Stealth",
+        "image": "images/models/msi_stealth_a16.webp",
+        "source": "https://www.msi.com/Laptop/Stealth-A16-AI-Plus-A3XWX",
+        "source_label": "MSI"
+      }
+    ],
+    "samsung": [
+      {
+        "id": "samsung_galaxy_book6_ultra",
+        "label": "Galaxy Book6 Ultra",
+        "family": "Galaxy Book6 Ultra",
+        "image": "images/models/samsung_galaxy_book6_ultra.webp",
+        "source": "https://www.samsung.com/us/computing/galaxy-book",
+        "source_label": "Samsung"
+      },
+      {
+        "id": "samsung_galaxy_book6_pro",
+        "label": "Galaxy Book6 Pro",
+        "family": "Galaxy Book6 Pro",
+        "image": "images/models/samsung_galaxy_book6_pro.webp",
+        "source": "https://www.samsung.com/us/computing/galaxy-book",
+        "source_label": "Samsung"
+      },
+      {
+        "id": "samsung_galaxy_book6_edge",
+        "label": "Galaxy Book6 Edge",
+        "family": "Galaxy Book6 Edge",
+        "image": "images/models/samsung_galaxy_book6_edge.webp",
+        "source": "https://www.samsung.com/us/computing/galaxy-book",
+        "source_label": "Samsung"
+      },
+      {
+        "id": "samsung_galaxy_book5_pro_360",
+        "label": "Galaxy Book5 Pro 360",
+        "family": "Galaxy Book5 Pro 360",
+        "image": "images/models/samsung_galaxy_book5_pro_360.webp",
+        "source": "https://www.samsung.com/us/computing/galaxy-book",
+        "source_label": "Samsung"
+      },
+      {
+        "id": "samsung_galaxy_book4_edge_15",
+        "label": "Galaxy Book4 Edge 15",
+        "family": "Galaxy Book4 Edge",
+        "image": "images/models/samsung_galaxy_book4_edge_15.webp",
+        "source": "https://www.samsung.com/us/computing/galaxy-book",
+        "source_label": "Samsung"
+      }
+    ],
+    "xiaomi": [
+      {
+        "id": "xiaomi_notebook_pro_15",
+        "label": "Xiaomi Notebook Pro 15",
+        "family": "Notebook Pro",
+        "image": "images/models/xiaomi_notebook_pro_15.webp",
+        "source": "https://www.mi.com/global/product/xiaomi-notebook-pro-15-2026/",
+        "source_label": "Xiaomi"
+      },
+      {
+        "id": "xiaomi_redmibook_15",
+        "label": "RedmiBook 15",
+        "family": "RedmiBook",
+        "image": "images/models/xiaomi_redmibook_15.webp",
+        "source": "https://www.mi.com/global/product/redmibook-15/",
+        "source_label": "Xiaomi"
+      },
+      {
+        "id": "xiaomi_book_14",
+        "label": "Xiaomi Book 14",
+        "family": "Xiaomi Book",
+        "image": "images/models/xiaomi_book_14.webp",
+        "source": "https://www.mi.com/global/product/xiaomi-book-14/",
+        "source_label": "Xiaomi"
+      }
+    ]
+  }
+}

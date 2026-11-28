@@ -1,4 +1,6 @@
 import os
+from urllib.parse import urlparse
+
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -12,6 +14,26 @@ def env_flag(name, default=False, env=None):
     """True for 1/true/yes/on (any case); anything else is False."""
     env = os.environ if env is None else env
     return env.get(name, "1" if default else "0").strip().lower() in ("1", "true", "yes", "on")
+
+
+def validate_ai_base_url(value, env=None):
+    """Reject an AI endpoint that would leak credentials or send a key over plain HTTP."""
+    value = (value or "").strip()
+    if not value:
+        return  # the provider's own default endpoint is fine
+    env = os.environ if env is None else env
+    parsed = urlparse(value)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise RuntimeError("AI_BASE_URL must be a full http(s) URL with a host.")
+    if parsed.username or parsed.password:
+        raise RuntimeError("AI_BASE_URL must not contain a username or password. Put secrets in AI_API_KEY.")
+    if parsed.query or parsed.fragment:
+        raise RuntimeError("AI_BASE_URL must not contain a query string or fragment; use headers for the key.")
+    if parsed.scheme == "http" and parsed.hostname not in ("localhost", "127.0.0.1", "::1"):
+        if not env_flag("AI_ALLOW_INSECURE_BASE_URL", env=env):
+            raise RuntimeError(
+                "AI_BASE_URL must use https. For a local test endpoint only, set AI_ALLOW_INSECURE_BASE_URL=1."
+            )
 
 
 def resolve_secret_key(env=None):
@@ -47,9 +69,21 @@ class Config:
     # AI (any OpenAI-compatible provider). Leave AI_API_KEY empty to use keyword matching only.
     AI_API_KEY = os.getenv("AI_API_KEY") or os.getenv("OPENAI_API_KEY", "")
     AI_BASE_URL = os.getenv("AI_BASE_URL", "")
-    AI_MODEL = os.getenv("AI_MODEL", "")
+    # A default avoids a valid key being paired with an empty model name on a fresh install.
+    # Any OpenAI-compatible provider can override both values in .env.
+    AI_MODEL = os.getenv("AI_MODEL", "gpt-4o-mini")
     # Reading screenshots needs a model that accepts images. Leave empty to reuse AI_MODEL.
     AI_VISION_MODEL = os.getenv("AI_VISION_MODEL", "")
+
+    # Google Workspace sign-in. Add these to .env when the Google Cloud OAuth client is ready.
+    # Until then, local password login is kept as a clearly temporary fallback.
+    GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "").strip()
+    GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "").strip()
+    WORKSPACE_DOMAINS = tuple(sorted({
+        item.strip().lower().lstrip("@")
+        for item in os.getenv("WORKSPACE_DOMAINS", "nemsu.edu.ph").split(",") if item.strip()
+    }))
+    LOCAL_LOGIN_ENABLED = env_flag("LOCAL_LOGIN_ENABLED", default=not bool(GOOGLE_CLIENT_ID))
 
     # Optional SMTP delivery for time-limited password reset links.
     SMTP_HOST = os.getenv("SMTP_HOST", "")
