@@ -16,7 +16,7 @@ def _home_html(client):
 
 
 def _chips(html):
-    return re.findall(r'<button type="button" data-text="([^"]+)"', html)
+    return re.findall(r'<button type="button"[^>]*data-text="([^"]+)"', html)
 
 
 def test_home_has_laptop_desktop_and_router_cards(client):

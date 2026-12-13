@@ -1,0 +1,142 @@
+/* First-run home: device context first, then the problem composer. */
+html body.page-home .studio-home { width: min(100% - 2rem, 880px); }
+html body.page-home .studio-home .studio-hero-copy h1 { max-width: 18ch; margin-inline: auto; letter-spacing: -.045em; }
+html body.page-home .studio-home .studio-hero-copy .lead { max-width: 44ch; line-height: 1.65; }
+html body.page-home form.ask .studio-grid { display: flex; flex-direction: column; gap: 1.1rem; }
+html body.page-home form.ask .studio-col-setup { order: 0; }
+html body.page-home form.ask .studio-col-problem { order: 1; }
+html body.page-home .studio-problem-block .ask-label,
+html body.page-home .studio-col-setup .ask-label { color: #252a33; font-size: .98rem; font-weight: 650; }
+html body.page-home .studio-problem-block .quick { display: flex; flex-wrap: wrap; gap: .45rem; margin-block: .8rem 1rem; }
+html body.page-home .studio-problem-block .quick button { min-height: 36px; padding: .38rem .7rem; border: 1px solid #e5e7eb; border-radius: 999px; background: #fff; color: #434954; font-size: .78rem; transition: border-color .15s ease, background .15s ease, color .15s ease; }
+html body.page-home .studio-problem-block .quick button:hover,
+html body.page-home .studio-problem-block .quick button:focus-visible { border-color: #b9c9ed; background: #f5f8ff; color: #244e9c; }
+html body.page-home .problem-input { border: 1px solid #dfe3e9; border-radius: 16px; background: #fff; box-shadow: 0 2px 8px rgba(28, 39, 58, .035); }
+html body.page-home .problem-input:focus-within { border-color: #9ab4ed; box-shadow: 0 0 0 3px rgba(50, 104, 216, .1); }
+html body.page-home .problem-input textarea { min-height: 112px; padding: .9rem 1rem; border: 0; background: transparent; box-shadow: none; font-size: 1rem; line-height: 1.6; }
+html body.page-home .problem-input textarea:focus { outline: none; }
+html body.page-home .studio-col-setup { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: .9rem 1.2rem; align-items: start; padding-top: .95rem; border-top: 1px solid #eceef1; }
+html body.page-home .studio-col-setup .studio-block { margin: 0; }
+html body.page-home .studio-brand-block { grid-column: 2; grid-row: 1; }
+html body.page-home .studio-col-setup > .ask-block:first-child { grid-column: 1; grid-row: 1; }
+html body.page-home .studio-col-setup > .device-pick { grid-column: 1 / -1; margin-top: -.25rem; }
+html body.page-home .studio-col-setup .num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #f0f2f5; color: #656d79; font-size: .72rem; }
+html body.page-home .studio-brand-block > .ask-label .optional { color: #747b87; font-size: .73rem; font-weight: 450; }
+html body.page-home .studio-actions { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.15rem; padding-top: 1rem; border-top: 1px solid #eceef1; }
+html body.page-home .studio-actions .ask-foot { margin: 0; }
+html body.page-home .studio-note { padding: .65rem .85rem; border: 1px solid #e8ebef; border-radius: 12px; background: rgba(255,255,255,.65); font-size: .78rem; }
+html body.page-home .auth-gate { max-width: 680px; margin-inline: auto; }
+html body.page-home .auth-gate .hint { margin-bottom: 0; }
+@media (max-width: 700px) {
+  html body.page-home .studio-col-setup { grid-template-columns: 1fr; }
+  html body.page-home .studio-brand-block,
+  html body.page-home .studio-col-setup > .ask-block:first-child,
+  html body.page-home .studio-col-setup > .device-pick { grid-column: 1; grid-row: auto; }
+  html body.page-home .studio-actions { align-items: stretch; flex-direction: column; }
+  html body.page-home .studio-actions .ask-submit { width: 100%; }
+  html body.page-home .studio-actions .ask-foot { text-align: center; }
+}
+@media (max-width: 560px) {
+  html body.page-home .studio-problem-block .quick { gap: .4rem; }
+  html body.page-home .studio-problem-block .quick button { min-height: 40px; }
+  html body.page-home .problem-input textarea { min-height: 120px; padding-inline: .75rem; }
+  html body.page-home .studio-note { text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body.page-home .studio-problem-block .quick button { transition: none; }
+}
+
+
+/* Keep device and model choice compact so the problem composer stays in view. */
+html body.page-home .studio-home .studio-col-setup .device-grid { gap: .55rem; }
+html body.page-home .studio-home .studio-col-setup .device-card { min-height: 72px; padding: .5rem .35rem; }
+html body.page-home .studio-home .studio-col-setup .device-card svg { width: 22px; height: 22px; }
+.model-picker { padding: .65rem; }
+.model-picker-head { align-items: center; }
+.model-picker-head .hint { max-width: 36ch; font-size: .76rem; line-height: 1.4; }
+.model-quickpick { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; margin-top: .55rem; }
+.model-quick { align-items: center; gap: .25rem; padding: .35rem; }
+.model-quick .model-photo { height: 54px; }
+.model-quick .model-meta { width: 100%; text-align: center; }
+.model-quick .model-meta strong { font-size: .72rem; }
+.model-more { margin-top: .5rem; }
+.model-more > summary { min-height: 38px; padding-block: .45rem .15rem; }
+.model-tabs { flex-wrap: nowrap; max-width: 100%; padding: .15rem .1rem .45rem; overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; }
+.model-tab { flex: 0 0 auto; scroll-snap-align: start; }
+.model-grid { grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); max-height: min(32vh, 240px); }
+@media (max-width: 700px) {
+  .model-quickpick { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .model-quick .model-photo { height: 48px; }
+}
+@media (max-width: 420px) {
+  .model-quickpick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .model-quick .model-photo { height: 56px; }
+}
+
+
+/* Brand-first model selection: reveal only the selected brand's options. */
+html body.page-home .studio-home .device-details[data-device-fields="computer"]:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .65rem;
+}
+html body.page-home .studio-home .device-details[data-device-fields="computer"] > .field { margin: 0; }
+html body.page-home .studio-home .device-details[data-device-fields="computer"] > .field > label {
+  margin-bottom: .3rem;
+  color: #394250;
+  font-size: .8rem;
+  font-weight: 650;
+}
+html body.page-home .studio-home .model-picker { margin: 0; }
+html body.page-home .studio-home .model-picker-head strong { font-size: .82rem; }
+html body.page-home .studio-home .model-picker-head .hint { margin-top: .1rem; font-size: .73rem; }
+html body.page-home .studio-home .model-picker.is-ready .model-tabs { display: none; }
+html body.page-home .studio-home .model-picker .model-controls { grid-template-columns: minmax(0, 1fr); gap: .35rem; margin-top: .15rem; }
+html body.page-home .studio-home .model-picker .model-controls[hidden] { display: none; }
+html body.page-home .studio-home .model-picker .model-controls > label { margin: 0; color: #394250; font-size: .8rem; font-weight: 650; }
+html body.page-home .studio-home .model-picker .model-preview { min-width: 0; }
+html body.page-home .studio-home .model-manual-field[hidden] { display: none; }
+html body.page-home .studio-home .model-more { margin-top: .35rem; }
+html body.page-home .studio-home .model-more > summary { font-size: .76rem; font-weight: 600; }
+@media (max-width: 560px) {
+  html body.page-home .studio-home .device-details[data-device-fields="computer"]:not([hidden]) { gap: .55rem; }
+  html body.page-home .studio-home .model-picker { padding: .55rem; }
+}
+
+
+/* Bootstrap controls for the guided device-to-chat flow. */
+html body.page-home .device-card.btn { width: 100%; color: #3f4a5b; }
+html body.page-home .device input:checked + .device-card.btn-outline-secondary {
+  color: #214fa7;
+  border-color: #3268d8;
+  background: #edf3ff;
+}
+html body.page-home .quick .quick-option.btn {
+  min-height: 38px;
+  padding: .38rem .68rem;
+  border-radius: 999px;
+  font-size: .78rem;
+  font-weight: 500;
+}
+html body.page-home .quick .quick-option.btn:hover,
+html body.page-home .quick .quick-option.btn:focus-visible {
+  border-color: #b9c9ed;
+  background: #f5f8ff;
+  color: #244e9c;
+}
+html body.page-home .quick .quick-option.btn.is-picked {
+  border-color: #3268d8;
+  background: #edf3ff;
+  color: #244e9c;
+  box-shadow: 0 0 0 2px rgba(50, 104, 216, .1);
+}
+html body.page-home .studio-actions .ask-submit.btn-primary {
+  min-width: 12rem;
+  border-color: #3268d8;
+  background: #3268d8;
+  box-shadow: 0 5px 14px rgba(50, 104, 216, .18);
+}
+html body.page-home .studio-actions .ask-submit.btn-primary:hover {
+  border-color: #2453b6;
+  background: #2453b6;
+}

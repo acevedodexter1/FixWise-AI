@@ -30,16 +30,16 @@
         <input type="hidden" name="category_hint" value="{{ result.category }}">
         <h3>{{ tr('Check the text, then start') }}</h3>
         <p class="note">{{ tr('You can correct the description before alalAI starts asking questions.') }}</p>
-        {% include "_model_picker.html" %}
         <div class="device-details">
-          <div class="field"><label for="device_brand">{{ tr('Brand') }}</label>
-            <select id="device_brand" name="device_brand" required>
+          <div class="field"><label for="device_brand">{{ tr('First, choose your brand') }}</label>
+            <select class="form-select" id="device_brand" name="device_brand" required aria-describedby="device-brand-hint">
               <option value="">{{ tr('Choose a brand') }}</option>
               {% for key, name in brand_choices %}<option value="{{ name }}">{{ name }}</option>{% endfor %}
             </select>
           </div>
-          <div class="field"><label for="device_model">{{ tr('Model') }}</label>
-            <input id="device_model" name="device_model" type="text" maxlength="80" required placeholder="{{ tr('For example: ThinkPad E14') }}">
+          {% include "_model_picker.html" %}
+          <div class="field model-manual-field"><label for="device_model">{{ tr('Model') }} <span class="optional">{{ tr('(or type it if not listed)') }}</span></label>
+            <input class="form-control" id="device_model" name="device_model" type="text" maxlength="80" required placeholder="{{ tr('For example: ThinkPad E14') }}" aria-describedby="device-model-hint">
           </div>
         </div>
         <div class="field"><label for="problem">{{ tr('Problem description') }}</label><textarea id="problem" name="problem" rows="4" maxlength="1000" required>{{ result.problem }}</textarea></div>
@@ -97,6 +97,6 @@
 </section>
 {% endblock %}
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/model_picker.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/model_picker.js', v='brand-first-1') }}" defer></script>
 <script src="{{ url_for('static', filename='js/screenshot.js') }}" defer></script>
 {% endblock %}

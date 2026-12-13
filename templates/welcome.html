@@ -71,7 +71,7 @@
   <div class="testimonial-grid">
     {% for review in testimonials %}
     <article class="testimonial-card">
-      <p class="testimonial-stars" aria-label="{{ review.rating }} out of 5 stars">{% for _ in range(review.rating) %}★{% endfor %}{% for _ in range(5 - review.rating) %}☆{% endfor %}</p>
+      <p class="testimonial-stars" aria-label="{{ review.rating }} out of 5 stars">{% for _ in range(review.rating) %}{{ icon('star-fill') }}{% endfor %}{% for _ in range(5 - review.rating) %}{{ icon('star') }}{% endfor %}</p>
       {% if review.comment %}<blockquote>{{ review.comment }}</blockquote>{% else %}<p class="hint">{{ tr('A user rated their resolved troubleshooting experience.') }}</p>{% endif %}
       <small>alalAI user · {{ review.created_at.strftime('%B %Y') }}</small>
     </article>

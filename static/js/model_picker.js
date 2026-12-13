@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const scope = picker.closest("[data-device-fields]") || form;
     const brandSelect = scope && scope.querySelector('[name="device_brand"]');
     const modelInput = scope && scope.querySelector('[name="device_model"]');
+    const manualModelField = modelInput && modelInput.closest('.model-manual-field');
     const tabs = Array.from(picker.querySelectorAll("[data-model-tab]"));
     const panels = Array.from(picker.querySelectorAll("[data-model-panel]"));
     const options = Array.from(picker.querySelectorAll("[data-model-pick]"));
@@ -30,6 +31,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     let currentBrand = "";
+    picker.classList.add("is-ready");
 
     const clearPreview = function () {
       if (preview) preview.hidden = true;
@@ -146,10 +148,12 @@ document.addEventListener("DOMContentLoaded", function () {
         }
       }
 
+      if (manualModelField) manualModelField.hidden = !wanted;
       if (match) activate(match.dataset.modelTab);
       else {
         currentBrand = "";
         if (controls) controls.hidden = true;
+        panels.forEach(function (panel) { panel.hidden = true; });
         clearPreview();
       }
       markPicked(null);

@@ -1,0 +1,59 @@
+@import "bootstrap-icons/font/bootstrap-icons.css";
+:root { --react-sidebar-width: 264px; }
+body.has-sidebar { padding-left: var(--react-sidebar-width) !important; }
+.react-shell-root { position: relative; z-index: 80; }
+.app-sidebar {
+  position: fixed; inset: 0 auto 0 0; z-index: 80;
+  display: flex; flex-direction: column; gap: .85rem;
+  width: var(--react-sidebar-width); padding: 1rem .8rem .85rem;
+  border-right: 1px solid #e7e8eb; background: #f7f7f8; color: #25262a;
+}
+.app-brand { display: inline-flex; align-items: center; min-height: 42px; padding: 0 .5rem; color: #24262b; font-size: 1.08rem; font-weight: 750; letter-spacing: -.04em; text-decoration: none; }
+.app-brand span { color: #3268d8; }
+.app-new-chat, .app-main-nav a, .app-chat-list a {
+  display: flex; align-items: center; gap: .65rem; min-width: 0;
+  border: 1px solid transparent; border-radius: 10px; color: #36383d;
+  text-decoration: none; transition: background .15s ease, border-color .15s ease;
+}
+.app-new-chat { min-height: 42px; padding: .55rem .65rem; border-color: #dedfe2; background: #fff; font-size: .88rem; font-weight: 650; }
+.app-new-chat .bi { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; background: #f0f1f3; font-size: 1rem; }
+.app-sidebar-section { margin-top: .15rem; }
+.app-section-label { margin: 0 0 .35rem; padding: 0 .55rem; color: #777a80; font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.app-main-nav { display: grid; gap: .15rem; }
+.app-main-nav a { min-height: 39px; padding: .5rem .6rem; font-size: .84rem; }
+.app-new-chat:hover, .app-main-nav a:hover, .app-chat-list a:hover { background: #e9e9eb; }
+.app-main-nav .bi { width: 23px; flex: 0 0 23px; color: #666a72; font-size: 1rem; text-align: center; }
+.app-recent-chats { display: flex; min-height: 0; flex: 1 1 auto; flex-direction: column; }
+.app-chat-list { display: grid; gap: .12rem; overflow-y: auto; scrollbar-width: thin; }
+.app-chat-list a { display: grid; gap: .15rem; padding: .5rem .6rem; font-size: .8rem; }
+.app-chat-list a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-chat-list a small { color: #82858c; font-size: .68rem; }
+.app-empty-chats { padding: .3rem .6rem; color: #777a80; font-size: .78rem; line-height: 1.5; }
+.app-account { margin-top: auto; padding-top: .65rem; border-top: 1px solid #e3e4e7; }
+.app-account-profile { display: flex; align-items: center; gap: .6rem; min-width: 0; padding: .45rem; color: #33363c; text-decoration: none; }
+.app-avatar { display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 34px; border-radius: 50%; background: #dfe8fb; color: #284d93; font-size: .82rem; font-weight: 700; }
+.app-account-name { display: grid; min-width: 0; font-size: .8rem; font-weight: 650; }
+.app-account-name small { color: #777a80; font-size: .68rem; font-weight: 450; }
+.app-account form { margin: .1rem .4rem; }
+.app-logout { padding: .3rem 0; border: 0; background: none; color: #666a72; cursor: pointer; font-size: .77rem; }
+.app-auth-actions { display: flex; justify-content: space-between; padding: .6rem .4rem; font-size: .83rem; }
+.app-auth-actions a { color: #40506b; }
+.app-mobilebar { display: none; }
+.app-drawer-backdrop { display: none; }
+.site-footer, .tabbar { display: none !important; }
+
+@media (max-width: 1120px) {
+  body.has-sidebar { padding-left: 0 !important; }
+  .app-mobilebar { position: sticky; top: 0; z-index: 70; display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 1rem; border-bottom: 1px solid #e7e8eb; background: rgba(255,255,255,.96); backdrop-filter: blur(12px); }
+  .app-brand-mobile { padding: 0; }
+  .app-menu-button { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid #e1e3e7; border-radius: 10px; background: #fff; color: #34363b; cursor: pointer; font-size: 1rem; }
+  .app-mobile-user { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #dfe8fb; color: #284d93; font-size: .8rem; font-weight: 700; }
+  .app-sidebar { width: min(84vw, 310px); transform: translateX(-105%); transition: transform .2s ease; box-shadow: 14px 0 40px rgba(25,32,45,.12); }
+  .app-sidebar.is-open { transform: translateX(0); }
+  .app-drawer-backdrop { position: fixed; inset: 0; z-index: 75; display: block; border: 0; background: rgba(22,28,38,.32); }
+  body.menu-open { overflow: hidden; }
+}
+@media (max-width: 560px) {
+  .app-mobilebar { height: 52px; padding-inline: .7rem; }
+}
+@media (prefers-reduced-motion: reduce) { .app-sidebar { transition: none; } }

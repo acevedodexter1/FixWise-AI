@@ -56,3 +56,7 @@ python tests/run_golden_symptoms.py
 ```
 
 The golden-symptom score measures the frozen keyword fallback set, not open-ended AI text.
+
+## React frontend
+
+Before starting Flask after a fresh checkout, run npm ci and npm run build from the project root. This creates the static React shell served by Flask.

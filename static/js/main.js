@@ -11,8 +11,10 @@ document.addEventListener("DOMContentLoaded", function () {
     passwordToggle.className = "password-toggle";
     passwordToggle.setAttribute("aria-label", "Show password");
     passwordToggle.setAttribute("aria-pressed", "false");
-    const eye = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3c-3.2 0-5.8 2.2-7 5 1.2 2.8 3.8 5 7 5s5.8-2.2 7-5c-1.2-2.8-3.8-5-7-5zm0 8.5A3.5 3.5 0 1 1 8 4.5a3.5 3.5 0 0 1 0 7zm0-1.5A2 2 0 1 0 8 6a2 2 0 0 0 0 4z"/></svg>';
-    const hiddenEye = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m1.2 1.9 13 13 .9-.9-2.2-2.2A8.2 8.2 0 0 0 15 8c-1.2-2.8-3.8-5-7-5-1.3 0-2.5.4-3.5 1L2.1 1zm3.1 2.3A6.7 6.7 0 0 1 8 4.2c2.4 0 4.4 1.5 5.5 3.8-.4.8-.9 1.5-1.6 2.1l-1.3-1.3a2.7 2.7 0 0 0-3.4-3.4zm2 5.1 2.4 2.4a3.5 3.5 0 0 1-4.6-4.6zM1 8c.5-1.2 1.2-2.2 2.1-2.9l1.1 1.1A2.7 2.7 0 0 0 7.8 9.8l1 1A6.5 6.5 0 0 1 8 11.8c-3.2 0-5.8-2.2-7-3.8z"/></svg>';
+    const eyeTemplate = document.getElementById("icon-eye-template");
+    const hiddenEyeTemplate = document.getElementById("icon-eye-slash-template");
+    const eye = eyeTemplate && eyeTemplate.innerHTML;
+    const hiddenEye = hiddenEyeTemplate && hiddenEyeTemplate.innerHTML;
     passwordToggle.innerHTML = eye;
     passwordToggle.addEventListener("click", function () {
       const show = input.type === "password";

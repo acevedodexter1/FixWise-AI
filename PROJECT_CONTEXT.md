@@ -1,4 +1,4 @@
-﻿# alalAI — Project Context
+# alalAI — Project Context
 
 ## What this app is
 
@@ -8,7 +8,8 @@ The main user journey is: choose experience level and language → describe a pr
 
 ## Stack and entry points
 
-- Python 3, Flask, Jinja, vanilla JavaScript and CSS.
+- Python 3, Flask, Jinja, React, Vite, JavaScript and CSS.
+- React currently renders the shared navigation shell; Flask continues to render page bodies and owns forms, sessions, authentication, persistence and troubleshooting logic.
 - Flask-SQLAlchemy/MySQL (PyMySQL), Flask-Login, Flask-WTF/CSRF.
 - Optional OpenAI-compatible chat completions integration; provider URL/model are configured in environment settings. Without credentials, problem understanding falls back to keyword classification.
 - `app.py` creates the Flask app, registers blueprints, imports the active models, and calls `db.create_all()`.

@@ -77,17 +77,13 @@
 
   <div class="chat-thread" id="chat-thread" tabindex="0" aria-label="{{ tr('Conversation') }}">
     <div class="msg user studio-problem">{{ ts.problem }}</div>
-    {% if ts.history %}
-    <details class="chat-recap">
-      <summary>{{ icon('clock-history') }} {{ tr('Earlier steps') }} <span class="count">{{ ts.history|length }}</span><span class="chev">{{ icon('chevron-down') }}</span></summary>
-      <div class="conversation-log">
-        {% for h in ts.history %}
-          <div class="msg bot">{{ h.text }}</div>
-          <div class="msg user">{{ h.reply_text or h.answer }}</div>
-        {% endfor %}
+    {% for h in ts.history %}
+      <div class="chat-bot-turn chat-history-turn">
+        <span class="chat-bot-avatar" aria-hidden="true">{{ icon('wrench-adjustable-circle-fill') }}</span>
+        <div class="chat-history-answer">{{ tr(h.text) }}</div>
       </div>
-    </details>
-    {% endif %}
+      <div class="msg user chat-history-user">{{ tr(h.reply_text or h.answer) }}</div>
+    {% endfor %}
 
     {% if node.type == 'question' %}
       <div class="chat-bot-turn">

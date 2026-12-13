@@ -7,8 +7,8 @@
   <header class="start-head studio-hero">
     <div class="studio-hero-copy">
       <p class="home-kicker">{{ icon('shield-check') }} {{ tr('Guided computer help, one step at a time') }}</p>
-      <h1>{{ tr('Something not working?') }}</h1>
-      <p class="lead">{{ tr('Choose your device, tell us what is wrong, and get safe steps one at a time.') }}</p>
+      <h1>{{ tr('Let us figure out what is going on.') }}</h1>
+      <p class="lead">{{ tr('Describe the problem in your own words. I can guide you through safe steps, one at a time.') }}</p>
     </div>
     <div class="studio-hero-badge" aria-hidden="true">
       <span class="badge-ring">{{ icon('wrench-adjustable-circle-fill') }}</span>
@@ -34,40 +34,38 @@
     <div class="studio-grid">
       <div class="studio-col studio-col-setup">
         <fieldset class="ask-block studio-block">
-          <legend class="ask-label"><span class="num" aria-hidden="true">1</span> {{ tr('What device are you troubleshooting?') }}</legend>
+          <legend class="ask-label"><span class="num" aria-hidden="true">1</span> {{ tr('First, choose your device') }}</legend>
           <div class="device-grid">
             <label class="device">
               <input type="radio" name="device_kind" value="laptop" required>
-              <span class="device-card">{{ icon('laptop') }}<strong>{{ tr('Laptop PC') }}</strong><small>Windows 10 / 11</small></span>
+              <span class="device-card btn btn-outline-secondary">{{ icon('laptop') }}<strong>{{ tr('Laptop PC') }}</strong><small>Windows 10 / 11</small></span>
             </label>
             <label class="device">
               <input type="radio" name="device_kind" value="desktop" required>
-              <span class="device-card">{{ icon('pc-display') }}<strong>{{ tr('Desktop PC') }}</strong><small>Windows 10 / 11</small></span>
+              <span class="device-card btn btn-outline-secondary">{{ icon('pc-display') }}<strong>{{ tr('Desktop PC') }}</strong><small>Windows 10 / 11</small></span>
             </label>
             <label class="device">
               <input type="radio" name="device_kind" value="router" required>
-              <span class="device-card">{{ icon('router') }}<strong>{{ tr('Router / Wi-Fi') }}</strong><small>{{ tr('Wi-Fi & internet') }}</small></span>
+              <span class="device-card btn btn-outline-secondary">{{ icon('router') }}<strong>{{ tr('Router / Wi-Fi') }}</strong><small>{{ tr('Wi-Fi & internet') }}</small></span>
             </label>
           </div>
         </fieldset>
 
         <div class="ask-block field studio-block studio-brand-block">
-          <div class="ask-label"><span class="num" aria-hidden="true">2</span> {{ tr('Which device are you fixing?') }}</div>
+          <div class="ask-label"><span class="num" aria-hidden="true">2</span> {{ tr('Choose the brand and model') }}</div>
 
           <div class="device-details" data-device-fields="computer">
+            <div class="field">
+              <label for="device_brand">{{ tr('Brand') }}</label>
+              <select class="form-select" id="device_brand" name="device_brand" aria-describedby="device-brand-hint">
+                <option value="">{{ tr('Choose a brand') }}</option>
+                {% for key, name in brand_choices %}<option value="{{ name }}">{{ name }}</option>{% endfor %}
+              </select>
+            </div>
             {% include "_model_picker.html" %}
-            <div class="studio-field-row">
-              <div class="field">
-                <label for="device_brand">{{ tr('Brand') }}</label>
-                <select id="device_brand" name="device_brand" aria-describedby="device-brand-hint">
-                  <option value="">{{ tr('Choose a brand') }}</option>
-                  {% for key, name in brand_choices %}<option value="{{ name }}">{{ name }}</option>{% endfor %}
-                </select>
-              </div>
-              <div class="field">
-                <label for="device_model">{{ tr('Model') }}</label>
-                <input id="device_model" name="device_model" type="text" maxlength="80" autocomplete="off" placeholder="{{ tr('For example: ThinkPad E14, Aspire 5') }}" aria-describedby="device-model-hint">
-              </div>
+            <div class="field model-manual-field">
+              <label for="device_model">{{ tr('Model') }} <span class="optional">{{ tr('(or type it if not listed)') }}</span></label>
+              <input class="form-control" id="device_model" name="device_model" type="text" maxlength="80" autocomplete="off" placeholder="{{ tr('For example: ThinkPad E14, Aspire 5') }}" aria-describedby="device-model-hint">
             </div>
           </div>
 
@@ -75,14 +73,14 @@
             <div class="studio-field-row">
               <div class="field">
                 <label for="router_brand">{{ tr('Router brand') }}</label>
-                <select id="router_brand" name="router_brand" aria-describedby="device-brand-hint">
+                <select class="form-select" id="router_brand" name="router_brand" aria-describedby="device-brand-hint">
                   <option value="">{{ tr('Choose a router brand') }}</option>
                   {% for key, name in router_brand_choices %}<option value="{{ name }}">{{ name }}</option>{% endfor %}
                 </select>
               </div>
               <div class="field">
                 <label for="router_model">{{ tr('Router model') }}</label>
-                <input id="router_model" name="router_model" type="text" list="router_model_list" maxlength="80"
+                <input class="form-control" id="router_model" name="router_model" type="text" list="router_model_list" maxlength="80"
                        autocomplete="off" placeholder="{{ tr('For example: Archer AX1800') }}"
                        aria-describedby="device-model-hint">
               </div>
@@ -102,16 +100,16 @@
 
       <div class="studio-col studio-col-problem">
         <div class="ask-block studio-block studio-problem-block">
-          <label for="problem" class="ask-label"><span class="num" aria-hidden="true">3</span> {{ tr('What is going wrong?') }}</label>
+          <label for="problem" class="ask-label"><span class="num" aria-hidden="true">3</span> {{ tr('What problem are you having?') }}</label>
           <div class="quick" role="group" aria-label="{{ tr('Common problems. Select one to fill in the box.') }}">
-            <button type="button" data-text="{{ tr('My Wi-Fi is connected but websites will not open.') }}">{{ icon('wifi') }} {{ tr('Wi-Fi / internet') }}</button>
-            <button type="button" data-text="{{ tr('My computer is very slow and keeps freezing.') }}">{{ icon('speedometer2') }} {{ tr('Slow or freezing') }}</button>
-            <button type="button" data-text="{{ tr('There is no sound from my speakers or headphones.') }}">{{ icon('volume-mute') }} {{ tr('No sound') }}</button>
-            <button type="button" data-text="{{ tr('My screen is black or shows nothing.') }}">{{ icon('display') }} {{ tr('Black screen') }}</button>
-            <button type="button" data-text="{{ tr('My computer shows a blue screen or will not start.') }}">{{ icon('exclamation-octagon') }} {{ tr('Blue screen / will not start') }}</button>
-            <button type="button" data-text="{{ tr('My laptop is plugged in but not charging.') }}" data-only="laptop">{{ icon('battery-charging') }} {{ tr('Not charging') }}</button>
-            <button type="button" data-text="{{ tr('My keyboard or mouse is not responding.') }}">{{ icon('keyboard') }} {{ tr('Keyboard / mouse') }}</button>
-            <button type="button" data-text="{{ tr('My USB drive is not detected.') }}">{{ icon('usb-drive') }} {{ tr('USB device') }}</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary quick-option" data-text="{{ tr('My Wi-Fi is connected but websites will not open.') }}">{{ icon('wifi') }} {{ tr('Wi-Fi / internet') }}</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary quick-option" data-text="{{ tr('My computer is very slow and keeps freezing.') }}">{{ icon('speedometer2') }} {{ tr('Slow or freezing') }}</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary quick-option" data-text="{{ tr('There is no sound from my speakers or headphones.') }}">{{ icon('volume-mute') }} {{ tr('No sound') }}</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary quick-option" data-text="{{ tr('My screen is black or shows nothing.') }}">{{ icon('display') }} {{ tr('Black screen') }}</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary quick-option" data-text="{{ tr('My computer shows a blue screen or will not start.') }}">{{ icon('exclamation-octagon') }} {{ tr('Blue screen / will not start') }}</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary quick-option" data-text="{{ tr('My laptop is plugged in but not charging.') }}" data-only="laptop">{{ icon('battery-charging') }} {{ tr('Not charging') }}</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary quick-option" data-text="{{ tr('My keyboard or mouse is not responding.') }}">{{ icon('keyboard') }} {{ tr('Keyboard / mouse') }}</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary quick-option" data-text="{{ tr('My USB drive is not detected.') }}">{{ icon('usb-drive') }} {{ tr('USB device') }}</button>
           </div>
           <div class="problem-input" data-problem-dictate
                data-speech-language="{{ {'en': 'en-US', 'tl': 'fil-PH', 'ceb': 'ceb-PH'}.get(current_language(), 'en-US') }}"
@@ -121,7 +119,7 @@
                data-speech-error-message="{{ tr('Speech input failed. Please type the problem instead.') }}"
                data-speech-denied-message="{{ tr('Microphone access was denied. You can type the problem instead.') }}"
                data-speech-unsupported-message="{{ tr('Voice input is not supported by this browser. You can type the problem instead.') }}">
-            <textarea id="problem" name="problem" rows="3" required maxlength="1000" inputmode="text" autocomplete="off" spellcheck="true" placeholder="{{ tr('Or describe it in your own words. English, Tagalog or Bisaya is fine.') }}"></textarea>
+            <textarea class="form-control" id="problem" name="problem" rows="3" required maxlength="1000" inputmode="text" autocomplete="off" spellcheck="true" placeholder="{{ tr('Or describe it in your own words. English, Tagalog or Bisaya is fine.') }}"></textarea>
             <button type="button" class="problem-mic-button" data-problem-mic disabled
                     aria-label="{{ tr('Use microphone to describe the problem') }}"
                     title="{{ tr('Use microphone to describe the problem') }}">
@@ -136,7 +134,7 @@
     </div>
 
     <div class="ask-actions studio-actions">
-      <button type="submit" class="btn btn-primary btn-lg ask-submit">{{ tr('Start troubleshooting') }} {{ icon('arrow-right') }}</button>
+      <button type="submit" class="btn btn-primary btn-lg ask-submit">{{ tr('Get help') }} {{ icon('arrow-right') }}</button>
       <p class="ask-foot">{{ tr('Have an error message?') }} <a href="{{ url_for('ai.screenshot') }}">{{ tr('Check an error screenshot') }}</a></p>
     </div>
   </form>
@@ -146,6 +144,6 @@
 </section>
 {% endblock %}
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/model_picker.js') }}?v=studio-2" defer></script>
+<script src="{{ url_for('static', filename='js/model_picker.js', v='brand-first-1') }}" defer></script>
 <script src="{{ url_for('static', filename='js/device_intake.js') }}?v=studio-2" defer></script>
 {% endblock %}

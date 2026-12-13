@@ -61,24 +61,22 @@ def test_catalog_covers_every_brand_with_a_cached_photo():
     }
 
 
-def test_home_shows_the_visual_picker_and_manual_fallback(client):
+def test_home_shows_brand_first_and_filters_the_model_picker(client):
     html = _home_html(client)
     assert "data-model-picker" in html
-    assert "Pick a popular model" in html
-    assert 'data-model-pick' in html
+    assert "Choose a model for this brand" in html
+    assert 'id="device_brand" name="device_brand"' in html
+    assert html.index('id="device_brand"') < html.index('data-model-picker')
+    assert 'data-model-controls hidden' in html
+    assert 'data-model-select disabled' in html
+    assert "data-model-catalog" in html
+    assert 'data-model-panel="lenovo"' in html
     assert 'data-brand-label="Lenovo"' in html
     assert "/static/images/models/" in html
     assert 'rel="noopener noreferrer nofollow"' in html
-    assert "data-model-controls" in html
-    assert "data-model-select" in html
-    assert "data-model-catalog" in html
-    # Popular pictures are visible immediately, not hidden behind tabs.
-    assert 'class="model-quickpick"' in html
-    assert html.count("model-quick") >= 4
-    assert "Tap a picture to fill the brand and model" in html
+    assert "Choose a brand above first" in html
     assert 'class="model-more"' in html
-    # Manual fields stay available for an exact model outside the short list.
-    assert 'id="device_brand" name="device_brand"' in html
+    # Manual entry remains available for exact models outside the catalog.
     assert 'id="device_model" name="device_model" type="text" maxlength="80"' in html
 
 
