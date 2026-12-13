@@ -1,0 +1,78 @@
+/* Final UX polish layer (loaded last).
+   Goals: readable onboarding on phones, comfortable tap targets,
+   visible keyboard focus, and reduced-motion support. */
+
+/* --- 1. Onboarding on phones -------------------------------------------
+   The full-bleed welcome photo sat at ~30% opacity behind all the copy and
+   controls, so the laptop photo dominated the small screen. Keep the photo
+   as a soft accent and let the text lead. */
+@media (max-width: 760px) {
+  body.page-onboarding {
+    background-image:
+      linear-gradient(180deg, rgba(245, 248, 253, .82), rgba(245, 248, 253, .94) 60%, #f5f8fd),
+      url("../images/backgrounds/welcome.webp");
+    background-position: center top;
+  }
+
+  .welcome-page::before {
+    background-image:
+      linear-gradient(180deg, rgba(245, 248, 253, .84), rgba(245, 248, 253, .94) 58%, #f5f8fd 100%),
+      url("../images/backgrounds/welcome.webp");
+    background-position: center top;
+  }
+}
+
+/* Keep the home photo from becoming a full-screen backdrop on phones. */
+@media (max-width: 760px) {
+  body.page-home {
+    background-image: linear-gradient(180deg, #f5f8fd, #f2f6fb 72%);
+  }
+}
+
+/* --- 2. Comfortable tap targets ----------------------------------------- */
+@media (max-width: 760px) {
+  a.btn,
+  button.btn,
+  input.btn,
+  .quick-option,
+  .tabbar a,
+  .link-btn { min-height: 44px; }
+
+  /* 16px keeps iOS Safari from zooming when a field gets focus. */
+  input.form-control,
+  select.form-select,
+  textarea.form-control { font-size: 16px; }
+}
+
+/* Readability floor: labels, hints and eyebrows should stay legible on a
+   phone instead of shrinking below ~12px. */
+@media (max-width: 760px) {
+  .app-section-label,
+  .app-chat-list a small,
+  .app-account small,
+  .eyebrow,
+  .learning-step,
+  p.hint,
+  html body.page-home .studio-home .model-picker-head .hint,
+  .chips-small span,
+  .prompt-label,
+  .chat-reply-hint,
+  body .studio-home .device-card small { font-size: .75rem; }
+}
+
+/* --- 3. Keyboard focus -------------------------------------------------- */
+:focus-visible {
+  outline: 3px solid rgba(49, 88, 220, .5) !important;
+  outline-offset: 2px;
+}
+
+/* --- 4. Respect reduced motion ----------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

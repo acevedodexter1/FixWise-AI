@@ -1,6 +1,7 @@
 services:
   - type: web
     name: alalai
+    plan: free
     runtime: docker
     dockerfilePath: ./Dockerfile
     dockerContext: .
