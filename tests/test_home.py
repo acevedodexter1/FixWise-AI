@@ -83,10 +83,22 @@ def test_selected_pc_type_and_brand_are_kept_in_the_interview(client):
     assert "Aspire 5" in page(client)
 
 
-def test_the_page_has_no_mock_conversation_and_no_empty_learn_page(client):
+def test_the_page_has_no_mock_conversation_and_exposes_the_learning_guide(client):
     html = page(client, "/")
     assert "Example conversation" not in html
-    assert "Learn the basics" not in html and "/learn" not in html
+    assert "Learn the basics" not in html
+    assert "/learn" in html
+
+
+def test_learning_page_has_a_real_guided_path_and_working_destinations(client):
+    response = client.get("/learn")
+    html = response.get_data(as_text=True)
+    assert response.status_code == 200
+    assert "Start with a real problem" in html
+    assert "Follow safe steps" in html
+    assert "Review what you learned" in html
+    assert 'href="/troubleshoot/screenshot"' in html
+    assert 'href="/dashboard/history"' in html
 
 
 def test_the_page_is_set_up_for_small_screens(client):

@@ -75,4 +75,4 @@ For a feature change, start at its route, follow the service it calls, then insp
 
 ## Current known gap
 
-- `/learn` is a placeholder. Tutorials currently support individual troubleshooting steps, and “Teach Me” is a follow-up to a troubleshooting session; neither is a complete standalone course/catalog.
+- `/learn` is a short guided introduction, not a complete standalone course/catalog. Tutorials currently support individual troubleshooting steps, and “Teach Me” is a follow-up to a troubleshooting session.

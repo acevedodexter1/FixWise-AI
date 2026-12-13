@@ -4,6 +4,7 @@ Flask-SQLAlchemy
 Flask-Login
 Flask-WTF
 PyMySQL
+psycopg[binary]
 reportlab
 openai
-pytest
+gunicorn

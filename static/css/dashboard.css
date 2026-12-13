@@ -6,7 +6,7 @@
 .back-link { margin-bottom: 1rem; }
 
 .session-list { display: flex; flex-direction: column; gap: .8rem; }
-.session-item { position: relative; display: flex; align-items: center; gap: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 1rem 1.1rem; box-shadow: var(--shadow-sm); }
+.session-item { position: relative; display: flex; align-items: center;` gap: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 1rem 1.1rem; box-shadow: var(--shadow-sm); }
 .session-main { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: .18rem; }
 .session-category { color: var(--signal); font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
 .session-problem { font-size: 1rem; font-weight: 600; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }

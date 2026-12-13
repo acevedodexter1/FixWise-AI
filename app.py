@@ -3,6 +3,7 @@ import os
 from flask import Flask, render_template, request, session
 from flask_login import current_user
 from flask_wtf.csrf import CSRFError
+from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.exceptions import RequestEntityTooLarge
 
@@ -142,6 +143,12 @@ def create_app():
     app.register_blueprint(ai_bp)
     app.register_blueprint(devices_bp)
     app.register_blueprint(admin_bp)
+
+    @app.get("/healthz")
+    def health_check():
+        # Include the database so Render only routes traffic to a ready instance.
+        db.session.execute(text("SELECT 1"))
+        return {"status": "ok"}, 200
 
     with app.app_context():
         db.create_all()

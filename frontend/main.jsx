@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./shell.css";
 
@@ -11,26 +11,42 @@ function AppShell() {
   const [open, setOpen] = useState(false);
   const labels = props.labels || {};
   const chats = Array.isArray(props.chats) ? props.chats : [];
+  const endpoint = props.endpoint || "";
   const links = [
-    { label: labels.checkError || "Check an error", href: urls.checkError || "/screenshot", icon: "bi-bug" },
+    { label: labels.checkError || "Check an error", href: urls.checkError || "/troubleshoot/screenshot", icon: "bi-bug", active: endpoint === "ai.screenshot" },
     ...(props.authenticated ? [
-      { label: labels.history || "History", href: urls.history || "/dashboard/history", icon: "bi-clock-history" },
+      { label: labels.devices || "My devices", href: urls.devices || "/dashboard/devices", icon: "bi-pc-display", active: endpoint.startsWith("devices.") },
+      { label: labels.history || "History", href: urls.history || "/dashboard/history", icon: "bi-clock-history", active: endpoint.startsWith("history.") },
+      { label: labels.learn || "Learn", href: urls.learn || "/learn", icon: "bi-lightbulb", active: endpoint === "home.learn" },
     ] : []),
   ];
 
-  if (props.admin) links.push({ label: labels.admin || "Admin", href: urls.admin || "/admin", icon: "bi-shield-lock" });
+  if (props.admin) links.push({ label: labels.admin || "Admin", href: urls.admin || "/admin", icon: "bi-shield-lock", active: endpoint.startsWith("admin.") });
+
+  useEffect(() => {
+    document.body.classList.toggle("menu-open", open);
+    return () => document.body.classList.remove("menu-open");
+  }, [open]);
+
+  useEffect(() => {
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, []);
 
   return (
     <>
       <header className="app-mobilebar">
-        <button className="app-menu-button" type="button" aria-label={open ? labels.closeMenu || "Close menu" : labels.openMenu || "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <button className="app-menu-button" type="button" aria-label={open ? labels.closeMenu || "Close menu" : labels.openMenu || "Open menu"} aria-expanded={open} aria-controls="primary-navigation" onClick={() => setOpen(!open)}>
           <i className={"bi " + (open ? "bi-x-lg" : "bi-list")} aria-hidden="true" />
         </button>
         <a className="app-brand app-brand-mobile" href={urls.home || "/"}>alal<span>AI</span></a>
         {props.authenticated && <span className="app-mobile-user" aria-label={props.name}>{(props.name || "U").slice(0, 1).toUpperCase()}</span>}
       </header>
       {open && <button className="app-drawer-backdrop" type="button" aria-label={labels.closeMenu || "Close menu"} onClick={() => setOpen(false)} />}
-      <aside className={"app-sidebar" + (open ? " is-open" : "")} aria-label={labels.primaryNavigation || "Primary navigation"}>
+      <aside id="primary-navigation" className={"app-sidebar" + (open ? " is-open" : "")} aria-label={labels.primaryNavigation || "Primary navigation"}>
         <a className="app-brand" href={urls.home || "/"} aria-label="alalAI home">alal<span>AI</span></a>
         <a className="app-new-chat" href={urls.home || "/"} onClick={() => setOpen(false)}>
           <i className="bi bi-plus-lg" aria-hidden="true" />{labels.newChat || "New chat"}
@@ -39,7 +55,7 @@ function AppShell() {
           <p className="app-section-label">{labels.workspace || "Workspace"}</p>
           <nav className="app-main-nav">
             {links.map((link) => (
-              <a href={link.href} key={link.href} onClick={() => setOpen(false)}>
+              <a href={link.href} key={link.href} className={link.active ? "is-active" : undefined} aria-current={link.active ? "page" : undefined} onClick={() => setOpen(false)}>
                 <i className={"bi " + link.icon} aria-hidden="true" />{link.label}
               </a>
             ))}

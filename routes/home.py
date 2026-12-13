@@ -107,8 +107,8 @@ def language():
     )
 
 
-# Placeholder so the "Learn" link works. We'll replace it page by page.
+# Practical guide for learning through a troubleshooting session.
 @home_bp.route("/learn")
 @login_required
 def learn():
-    return render_template("placeholder.html", title="Learn troubleshooting")
+    return render_template("learning/index.html")

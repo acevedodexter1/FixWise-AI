@@ -60,10 +60,18 @@ def resolve_secret_key(env=None):
 class Config:
     DEBUG = env_flag("FLASK_DEBUG")
     SECRET_KEY = resolve_secret_key()
-    SQLALCHEMY_DATABASE_URI = os.getenv(
-        "DATABASE_URL", "mysql+pymysql://root:@localhost/fixwise_ai"
-    )
+    _database_url = os.getenv("DATABASE_URL", "mysql+pymysql://root:@localhost/fixwise_ai").strip()
+    # Render Postgres provides `postgresql://`; use the explicitly installed psycopg v3 driver.
+    if _database_url.startswith("postgres://"):
+        _database_url = "postgresql+psycopg://" + _database_url[len("postgres://"):]
+    elif _database_url.startswith("postgresql://"):
+        _database_url = "postgresql+psycopg://" + _database_url[len("postgresql://"):]
+    SQLALCHEMY_DATABASE_URI = _database_url
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
+    SESSION_COOKIE_SECURE = env_flag("SESSION_COOKIE_SECURE", default=bool(os.getenv("RENDER")))
     MAX_CONTENT_LENGTH = 5 * 1024 * 1024  # 5 MB upload limit (for screenshots later)
 
     # AI (any OpenAI-compatible provider). Leave AI_API_KEY empty to use keyword matching only.

@@ -1,0 +1,31 @@
+
+.learning-hub { max-width: 1040px; }
+.learning-intro { max-width: 760px; margin: 0 auto 2rem; text-align: center; }
+.learning-intro h1 { max-width: 18ch; margin: 0 auto .65rem; letter-spacing: -.04em; }
+.learning-intro > .lead { max-width: 58ch; margin: 0 auto; }
+.learning-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: .65rem; margin-top: 1.2rem; }
+.learning-path-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.learning-path-card { min-width: 0; padding: 1.2rem; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-sm); }
+.learning-path-icon { display: grid; place-items: center; width: 42px; height: 42px; margin-bottom: .9rem; border-radius: 13px; background: var(--signal-soft); color: var(--signal); font-size: 1.15rem; }
+.learning-path-icon svg { width: 21px; height: 21px; }
+.learning-step { margin: 0 0 .3rem; color: var(--signal-dark); font-size: .72rem; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; }
+.learning-path-card h2 { margin: 0 0 .45rem; font-size: 1.05rem; }
+.learning-path-card > p:last-child { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.6; }
+.learning-history-note { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; padding: 1rem 1.15rem; border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,.72); }
+.learning-history-note strong { display: block; margin-bottom: .15rem; }
+.learning-history-note p { margin: 0; color: var(--muted); font-size: .88rem; }
+.learning-history-note .btn { flex: 0 0 auto; }
+@media (max-width: 820px) { .learning-path-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) {
+  .learning-hub { padding-top: 1.4rem; }
+  .learning-intro { margin-bottom: 1.25rem; text-align: left; }
+  .learning-intro h1 { margin-inline: 0; font-size: clamp(1.8rem, 8vw, 2.35rem); }
+  .learning-actions { align-items: stretch; flex-direction: column; }
+  .learning-actions .btn { width: 100%; }
+  .learning-path-grid { grid-template-columns: 1fr; gap: .65rem; }
+  .learning-path-card { display: grid; grid-template-columns: 42px minmax(0,1fr); gap: 0 .75rem; padding: .9rem; }
+  .learning-path-icon { grid-column: 1; grid-row: 1 / span 3; margin: 0; }
+  .learning-step, .learning-path-card h2, .learning-path-card > p:last-child { grid-column: 2; }
+  .learning-history-note { align-items: stretch; flex-direction: column; padding: .9rem; }
+  .learning-history-note .btn { width: 100%; }
+}

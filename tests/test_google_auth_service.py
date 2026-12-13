@@ -1,4 +1,4 @@
-"""Google Workspace sign-in helpers: domain checks, OAuth URL and verified profile."""
+"""Google sign-in helpers: approved domains, OAuth URL and verified profile."""
 from urllib.parse import parse_qs, urlparse
 
 import pytest
@@ -25,16 +25,16 @@ def test_configuration_and_domain_filter(auth_config):
     app = auth_config
     with app.app_context():
         assert google.configured() is True
-        assert google.domain_labels() == "@nemsu.edu.ph"
+        assert google.domain_labels() == "@nemsu.edu.ph, @gmail.com"
         assert google.is_allowed_email("Student@NEMSU.edu.ph") is True
-        assert google.is_allowed_email("student@gmail.com") is False
+        assert google.is_allowed_email("student@gmail.com") is True
         assert google.is_allowed_email("student@nemsu.edu.ph.evil.com") is False
         assert google.is_allowed_email("not-an-email") is False
         app.config["GOOGLE_CLIENT_SECRET"] = ""
         assert google.configured() is False
 
 
-def test_authorize_url_is_scoped_to_the_workspace(auth_config):
+def test_authorize_url_allows_account_selection_without_workspace_domain_lock(auth_config):
     with auth_config.app_context():
         url = google.authorize_url("state-123", "https://example.com/auth/google/callback")
     parts = urlparse(url)
@@ -42,12 +42,12 @@ def test_authorize_url_is_scoped_to_the_workspace(auth_config):
     assert parts.netloc == "accounts.google.com"
     assert query["client_id"] == ["client-id.apps.googleusercontent.com"]
     assert query["state"] == ["state-123"]
-    assert query["hd"] == ["nemsu.edu.ph"]
+    assert "hd" not in query
     assert "openid" in query["scope"][0]
     assert query["redirect_uri"] == ["https://example.com/auth/google/callback"]
 
 
-def test_code_is_exchanged_for_a_verified_workspace_profile(auth_config, monkeypatch):
+def test_code_is_exchanged_for_a_verified_organization_profile(auth_config, monkeypatch):
     calls = []
 
     def fake_request(url, data=None, headers=None):
@@ -71,10 +71,27 @@ def test_code_is_exchanged_for_a_verified_workspace_profile(auth_config, monkeyp
     assert calls[1][2]["Authorization"] == "Bearer one-time-token"
 
 
+def test_code_is_exchanged_for_a_verified_gmail_profile(auth_config, monkeypatch):
+    def fake_request(url, data=None, headers=None):
+        if url == google.TOKEN_ENDPOINT:
+            return {"access_token": "one-time-token"}
+        return {
+            "email": "Person@gmail.com", "email_verified": True,
+            "name": "Gmail Person", "sub": "google-gmail-1",
+        }
+
+    monkeypatch.setattr(google, "_request", fake_request)
+    with auth_config.app_context():
+        identity = google.profile_from_code("the-code", "https://example.com/callback")
+    assert identity == {
+        "email": "person@gmail.com", "name": "Gmail Person", "sub": "google-gmail-1",
+    }
+
+
 @pytest.mark.parametrize("profile, message", [
     ({"email": "student@nemsu.edu.ph", "email_verified": False}, "not verified"),
-    ({"email": "student@gmail.com", "email_verified": True}, "workspace email"),
-    ({"email": "student@nemsu.edu.ph", "email_verified": True, "hd": "other.edu"}, "workspace email"),
+    ({"email": "student@other.edu", "email_verified": True}, "approved email"),
+    ({"email": "student@nemsu.edu.ph", "email_verified": True, "hd": "other.edu"}, "approved email"),
 ])
 def test_unverified_or_wrong_domain_profiles_are_refused(auth_config, monkeypatch, profile, message):
     def fake_request(url, data=None, headers=None):

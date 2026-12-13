@@ -1,4 +1,4 @@
-"""Google Workspace sign-in using the OAuth 2.0 authorization-code flow.
+"""Google sign-in using the OAuth 2.0 authorization-code flow.
 
 Only the standard library is used. The browser never supplies an identity token:
 the one-time code is exchanged server-side at Google, the profile is read directly
@@ -27,11 +27,13 @@ def configured():
 
 
 def domains():
-    return tuple(
+    configured_domains = tuple(
         str(item).strip().lower().lstrip("@")
         for item in current_app.config.get("WORKSPACE_DOMAINS", ("nemsu.edu.ph",))
         if str(item).strip()
     )
+    # Personal Gmail accounts are valid for this app alongside configured organizations.
+    return tuple(dict.fromkeys((*configured_domains, "gmail.com")))
 
 
 def domain_labels():
@@ -46,7 +48,7 @@ def is_allowed_email(email):
 
 
 def authorize_url(state, redirect_uri):
-    """Where to send the browser to choose a Google Workspace account."""
+    """Where to send the browser to choose a Google account."""
     if not configured():
         raise GoogleAuthError("Google sign-in is not configured yet.")
     return AUTH_ENDPOINT + "?" + urllib.parse.urlencode({
@@ -55,7 +57,6 @@ def authorize_url(state, redirect_uri):
         "response_type": "code",
         "scope": "openid email profile",
         "state": state,
-        "hd": domains()[0] if domains() else "",
         "prompt": "select_account",
         "access_type": "online",
     })
@@ -72,7 +73,7 @@ def _request(url, data=None, headers=None):
 
 
 def profile_from_code(code, redirect_uri):
-    """Exchange a one-time code and return a verified workspace identity."""
+    """Exchange a one-time code and return a verified, allowed Google identity."""
     if not configured():
         raise GoogleAuthError("Google sign-in is not configured yet.")
     token_data = _request(TOKEN_ENDPOINT, data=urllib.parse.urlencode({
@@ -93,12 +94,12 @@ def profile_from_code(code, redirect_uri):
         "Authorization": "Bearer " + str(token), "Accept": "application/json",
     })
     if not isinstance(profile, dict) or profile.get("email_verified") is not True:
-        raise GoogleAuthError("Your Google email is not verified. Use your workspace account.")
+        raise GoogleAuthError("Your Google email is not verified. Use a verified Google account.")
     email = str(profile.get("email") or "").strip().lower()
     if not is_allowed_email(email):
-        raise GoogleAuthError("Please use your workspace email: " + domain_labels() + ".")
+        raise GoogleAuthError("Use an approved email account: " + domain_labels() + ".")
     hosted = str(profile.get("hd") or "").strip().lower()
     if hosted and hosted not in domains():
-        raise GoogleAuthError("Please use your workspace email: " + domain_labels() + ".")
+        raise GoogleAuthError("Use an approved email account: " + domain_labels() + ".")
     name = " ".join(str(profile.get("name") or "").split())[:100] or email.rsplit("@", 1)[0]
     return {"email": email, "name": name, "sub": str(profile.get("sub") or "")}

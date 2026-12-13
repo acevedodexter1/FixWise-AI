@@ -1,0 +1,183 @@
+/* Final responsive safeguards shared by every route. */
+html,
+body { max-width: 100%; }
+
+#main-content,
+main,
+main > *,
+.wrap,
+.dash,
+.ts,
+.report,
+.admin,
+form,
+fieldset,
+.field,
+.ask-block,
+.card,
+.sheet,
+.panel { min-width: 0; }
+
+img,
+video,
+canvas,
+iframe { max-width: 100%; }
+
+input,
+select,
+textarea,
+button,
+.btn { max-width: 100%; }
+
+pre,
+code,
+td,
+th,
+p,
+li,
+.note,
+.lead,
+.hint { overflow-wrap: anywhere; }
+
+pre { max-width: 100%; overflow-x: auto; }
+
+.table-wrap,
+.table-responsive,
+.table-container,
+.admin-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Onboarding previously kept a 480px column into tablet widths. */
+@media (max-width: 1020px) {
+  html body.page-onboarding .welcome-page {
+    width: min(100% - 2rem, 760px);
+    max-width: 760px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.25rem, 4vw, 2rem);
+    padding-block: clamp(1.5rem, 5vw, 3rem);
+  }
+
+  html body.page-onboarding .welcome-intro,
+  html body.page-onboarding .welcome-card { width: 100%; max-width: none; min-width: 0; }
+}
+
+@media (max-width: 760px) {
+  .wrap,
+  .dash,
+  .ts,
+  .report,
+  .admin { width: min(100% - 1.25rem, 100%); }
+
+  .page-head,
+  .ts-top { align-items: stretch; flex-wrap: wrap; }
+
+  .session-item { flex-wrap: wrap; }
+  .session-side { width: 100%; justify-content: flex-start; }
+  .device-title-row { flex-wrap: wrap; }
+
+  .actions,
+  .form-actions,
+  .device-actions,
+  .admin-actions,
+  .step-actions,
+  .after-actions,
+  .welcome-actions { min-width: 0; flex-wrap: wrap; }
+
+  .table-wrap table,
+  .table-responsive table,
+  .table-container table,
+  .admin-table-wrap table { width: max-content; min-width: 100%; }
+
+  .admin-nav { max-width: 100%; }
+  .chart-box { max-width: 100%; }
+}
+
+@media (max-width: 560px) {
+  .wrap,
+  .dash,
+  .ts,
+  .report,
+  .admin { width: calc(100% - 1rem); }
+
+  .page-head,
+  .ts-top { flex-direction: column; align-items: stretch; }
+
+  .page-head > *,
+  .page-head .btn,
+  .actions > .btn,
+  .actions > form,
+  .actions > form .btn,
+  .form-actions > .btn,
+  .form-actions > form,
+  .form-actions > form .btn,
+  .device-actions > form,
+  .device-actions > form .btn,
+  .step-actions > form,
+  .step-actions > form .btn,
+  .after-actions > form,
+  .after-actions > form .btn,
+  .welcome-actions > .btn { width: 100%; }
+
+  .actions,
+  .form-actions,
+  .device-actions,
+  .admin-actions,
+  .step-actions,
+  .after-actions { align-items: stretch; }
+
+  .actions > form,
+  .form-actions > form,
+  .device-actions > form,
+  .admin-actions > form { min-width: 0; }
+
+  .saved-device-grid,
+  .experience-grid,
+  .learning-path-grid,
+  .admin-cols { grid-template-columns: minmax(0, 1fr); }
+
+  .learning-history-note { align-items: stretch; flex-direction: column; }
+  .learning-history-note .btn { width: 100%; }
+
+  .filters { align-items: stretch; }
+  .filters .field { width: 100%; min-width: 0; flex-basis: auto; }
+
+  .report .sheet,
+  .sheet { padding: 1rem; }
+
+  .admin-table { min-width: 680px; }
+  .bar { grid-template-columns: minmax(5.5rem, 7rem) minmax(0, 1fr) 2rem; }
+
+  .tabbar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tabbar a { min-width: 0; padding-inline: .1rem; text-align: center; overflow-wrap: anywhere; }
+}
+
+@media (max-width: 380px) {
+  .wrap,
+  .dash,
+  .ts,
+  .report,
+  .admin { width: calc(100% - .75rem); }
+
+  .auth-panel,
+  .auth-panel-register { padding: 1rem; }
+  .stats,
+  .dock-actions { grid-template-columns: minmax(0, 1fr); }
+  .dock-actions .link-btn { grid-column: auto; }
+  .tabbar a { font-size: .65rem; }
+  .tabbar .tab-icon { width: 42px; }
+}
+
+@media (max-width: 760px) and (orientation: landscape) {
+  .auth-screen { align-items: start; }
+  .auth-panel-register { margin-block: .5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after { scroll-behavior: auto !important; }
+}

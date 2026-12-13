@@ -21,6 +21,8 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/chat-workspace.css', v='chat-2') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/first-run.css', v='first-run-4') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='react/app.css') }}">
+  {% block page_styles %}{% endblock %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive-final.css', v='responsive-1') }}">
 </head>
 {% set current_ep = request.endpoint or '' %}
 {% set page_group = 'learning' if current_ep in ('troubleshoot.teach', 'home.learn') or current_ep.startswith('learning.') else 'troubleshooting' if current_ep.startswith('troubleshoot.') or current_ep in ('ai.screenshot', 'reports.current_report') else 'account' if current_ep.startswith('auth.') else 'dashboard' if current_ep.startswith(('history.', 'devices.')) or current_ep == 'reports.session_report' else 'admin' if current_ep.startswith('admin.') else 'home' if current_ep == 'home.home' else '' %}
@@ -49,13 +51,14 @@
 <div id="react-shell" class="react-shell-root"></div>
 <script id="app-shell-props" type="application/json">{{ {
   "authenticated": current_user.is_authenticated,
+  "endpoint": request.endpoint or "",
   "admin": current_user.is_admin if current_user.is_authenticated else false,
   "name": current_user.name if current_user.is_authenticated else "",
   "csrfToken": csrf_token(),
   "urls": {
     "home": url_for("home.home"), "checkError": url_for("ai.screenshot"),
     "history": url_for("history.list_sessions"), "devices": url_for("devices.list_devices"),
-    "admin": url_for("admin.dashboard"), "password": url_for("auth.change_password"),
+    "learn": url_for("home.learn"), "admin": url_for("admin.dashboard"), "password": url_for("auth.change_password"),
     "login": url_for("auth.login"), "register": url_for("auth.register"),
     "logout": url_for("auth.logout")
   },
@@ -63,7 +66,10 @@
   "labels": {
     "newChat": tr("New chat"), "checkError": tr("Check an error"),
     "history": tr("History"),
-    "admin": tr("Admin"), "workspace": tr("Workspace"),
+    "devices": tr("My devices") if current_user.is_authenticated else "",
+    "learn": tr("Learn") if current_user.is_authenticated else "",
+    "admin": tr("Admin") if current_user.is_authenticated and current_user.is_admin else "",
+    "workspace": tr("Workspace"),
     "recentChats": tr("Recent chats"), "noChats": tr("Your saved troubleshooting chats will appear here."),
     "account": tr("Account"), "logOut": tr("Log out"),
     "logIn": tr("Log in"), "signUp": tr("Create account"),

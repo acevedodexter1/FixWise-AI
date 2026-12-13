@@ -1,1 +1,45 @@
-{% extends "base.html" %}{% block title %}Learn · alalAI{% endblock %}{% block content %}<section class="wrap placeholder"><div class="placeholder-card"><div class="eyebrow">Learn</div><h1>Learn troubleshooting</h1><p class="lead">Learning resources will be expanded here. For now, use “Teach me what happened” after a completed troubleshooting session.</p><a class="btn btn-primary" href="{{ url_for('home.home') }}">Back to home</a></div></section>{% endblock %}
+{% extends "base.html" %}
+{% block title %}{{ tr('Learn with alalAI') }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css', v='learning-1') }}">{% endblock %}
+{% block content %}{% from "_icons.html" import icon %}
+<section class="wrap dash learning-hub">
+  <header class="learning-intro">
+    <p class="eyebrow">{{ tr('Learn') }}</p>
+    <h1>{{ tr('Understand what happened, one fix at a time.') }}</h1>
+    <p class="lead">{{ tr('alalAI teaches through real troubleshooting: follow safe steps, then review why they helped.') }}</p>
+    <div class="learning-actions">
+      <a class="btn btn-primary" href="{{ url_for('home.home') }}">{{ tr('Start troubleshooting') }} {{ icon('arrow-right') }}</a>
+      <a class="btn btn-outline" href="{{ url_for('ai.screenshot') }}">{{ tr('Check an error') }}</a>
+    </div>
+  </header>
+
+  <div class="learning-path-grid">
+    <article class="learning-path-card">
+      <span class="learning-path-icon" aria-hidden="true">{{ icon('laptop') }}</span>
+      <p class="learning-step">{{ tr('Step 1') }}</p>
+      <h2>{{ tr('Start with a real problem') }}</h2>
+      <p>{{ tr('Choose your device and describe what is going wrong. Common examples can help you get started.') }}</p>
+    </article>
+    <article class="learning-path-card">
+      <span class="learning-path-icon" aria-hidden="true">{{ icon('list-check') }}</span>
+      <p class="learning-step">{{ tr('Step 2') }}</p>
+      <h2>{{ tr('Follow safe steps') }}</h2>
+      <p>{{ tr('Work through one guided check at a time. Risky electrical or hardware repairs are referred to a technician.') }}</p>
+    </article>
+    <article class="learning-path-card">
+      <span class="learning-path-icon" aria-hidden="true">{{ icon('lightbulb') }}</span>
+      <p class="learning-step">{{ tr('Step 3') }}</p>
+      <h2>{{ tr('Review what you learned') }}</h2>
+      <p>{{ tr('After a session, choose “Teach me what happened” for an explanation, prevention tips, and relevant sources.') }}</p>
+    </article>
+  </div>
+
+  <aside class="learning-history-note">
+    <div>
+      <strong>{{ tr('Want to revisit a previous fix?') }}</strong>
+      <p>{{ tr('Your saved troubleshooting sessions are available in history.') }}</p>
+    </div>
+    <a class="btn btn-ghost" href="{{ url_for('history.list_sessions') }}">{{ tr('Open history') }} {{ icon('arrow-right') }}</a>
+  </aside>
+</section>
+{% endblock %}

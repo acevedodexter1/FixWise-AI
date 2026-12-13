@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}alalAI · Guided troubleshooting{% endblock %}
-{% block body_class %}page-home{% endblock %}
+{% block body_class %}page-home{% if not current_user.is_authenticated %} auth-clean page-guest{% endif %}{% endblock %}
+{% block page_styles %}{% if not current_user.is_authenticated %}<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css', v='auth-2') }}">{% endif %}{% endblock %}
 {% block content %}
 {% from "_icons.html" import icon %}
 <section class="start home-page wrap studio-home">
@@ -17,14 +18,14 @@
   </header>
 
   {% if not current_user.is_authenticated %}
-  <div class="studio-deck auth-gate" role="region" aria-label="{{ tr('Sign in required') }}">
+  <div class="studio-deck auth-gate auth-panel" role="region" aria-label="{{ tr('Sign in required') }}">
     <h2>{{ tr('Sign in to start troubleshooting') }}</h2>
-    <p class="lead">{{ tr('Use your workspace account so your sessions and devices stay in one place.') }}</p>
+    <p class="lead">{{ tr('Sign in with your account so your sessions and devices stay in one place.') }}</p>
     <div class="auth-gate-actions">
       <a class="btn btn-primary btn-lg" href="{{ url_for('auth.login', next=request.full_path.rstrip('?')) }}">{{ tr('Sign in') }}</a>
       <a class="btn btn-outline btn-lg" href="{{ url_for('auth.register', next=request.full_path.rstrip('?')) }}">{{ tr('Create account') }}</a>
     </div>
-    <p class="hint">{{ tr('Google Workspace sign-in is used when configured; password access is temporary until then.') }}</p>
+    <p class="hint">{{ tr('Sign in or create an account to keep your saved sessions together.') }}</p>
   </div>
   {% else %}
   <form class="ask studio-deck" action="{{ url_for('troubleshoot.start') }}" method="post">

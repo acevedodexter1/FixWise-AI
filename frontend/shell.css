@@ -22,6 +22,12 @@ body.has-sidebar { padding-left: var(--react-sidebar-width) !important; }
 .app-main-nav { display: grid; gap: .15rem; }
 .app-main-nav a { min-height: 39px; padding: .5rem .6rem; font-size: .84rem; }
 .app-new-chat:hover, .app-main-nav a:hover, .app-chat-list a:hover { background: #e9e9eb; }
+.app-main-nav a.is-active { background: #e9eef8; color: #294d92; font-weight: 650; }
+.app-main-nav a.is-active .bi { color: #3268d8; }
+.app-main-nav a:focus-visible, .app-chat-list a:focus-visible,
+.app-new-chat:focus-visible, .app-account a:focus-visible,
+.app-menu-button:focus-visible { outline: 3px solid rgba(50,104,216,.35); outline-offset: 2px; }
+.app-drawer-backdrop:focus-visible { outline: none; }
 .app-main-nav .bi { width: 23px; flex: 0 0 23px; color: #666a72; font-size: 1rem; text-align: center; }
 .app-recent-chats { display: flex; min-height: 0; flex: 1 1 auto; flex-direction: column; }
 .app-chat-list { display: grid; gap: .12rem; overflow-y: auto; scrollbar-width: thin; }

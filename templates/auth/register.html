@@ -1,36 +1,50 @@
 {% extends "base.html" %}
 {% block title %}Create account · alalAI{% endblock %}
+{% block body_class %}auth-clean{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css', v='auth-2') }}">{% endblock %}
 {% block content %}
-<section class="auth wrap">
-  <div class="auth-header">
-    <div class="eyebrow">Workspace access</div>
-    <h1>Create your account</h1>
-    <p class="lead">Use your {{ domain_label }} workspace email. Password access is temporary until Google sign-in is configured.</p>
+<section class="auth-screen">
+  <div class="auth-panel auth-panel-register">
+    <a class="auth-brand" href="{{ url_for('home.home') }}" aria-label="alalAI home">alal<span>AI</span></a>
+    <header class="auth-header">
+      <span class="auth-mark" aria-hidden="true"><i class="bi bi-person-plus"></i></span>
+      <p class="auth-kicker">Get started</p>
+      <h1>Create your account</h1>
+      <p class="auth-description">Save your troubleshooting sessions and devices in one place.</p>
+    </header>
+    {% if local_login %}
+    <form method="post" class="auth-form" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="field">
+        {{ form.name.label }}
+        {{ form.name(autocomplete="name", placeholder="Your name") }}
+        {% for e in form.name.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+      <div class="field">
+        {{ form.email.label }}
+        {{ form.email(autocomplete="email", placeholder="you@example.com") }}
+        {% for e in form.email.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+      <div class="field">
+        {{ form.password.label }}
+        {{ form.password(autocomplete="new-password", placeholder="At least 8 characters") }}
+        {% for e in form.password.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+      <div class="field">
+        {{ form.confirm.label }}
+        {{ form.confirm(autocomplete="new-password", placeholder="Repeat your password") }}
+        {% for e in form.confirm.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+      {{ form.submit(class="btn btn-primary") }}
+    </form>
+    {% endif %}
+    {% if google_ready %}
+    <div class="auth-divider"><span>or</span></div>
+    <a class="btn btn-google" href="{{ url_for('auth.google_login', next=request.args.get('next')) }}"><i class="bi bi-google" aria-hidden="true"></i> Continue with Google</a>
+    {% else %}
+    <p class="auth-setup" role="status">Google sign-in is not configured yet. Set <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code> in <code>.env</code>, then restart the app.</p>
+    {% endif %}
+    <p class="auth-switch">Already have an account? <a href="{{ url_for('auth.login', next=request.args.get('next')) }}">Log in</a></p>
   </div>
-  <form method="post" class="auth-form" novalidate>
-    {{ form.hidden_tag() }}
-    <div class="field">
-      {{ form.name.label }}
-      {{ form.name(autocomplete="name", placeholder="Your name") }}
-      {% for e in form.name.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
-    </div>
-    <div class="field">
-      {{ form.email.label }}
-      {{ form.email(autocomplete="email", placeholder="you@example.com") }}
-      {% for e in form.email.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
-    </div>
-    <div class="field">
-      {{ form.password.label }}
-      {{ form.password(autocomplete="new-password", placeholder="At least 8 characters") }}
-      {% for e in form.password.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
-    </div>
-    <div class="field">
-      {{ form.confirm.label }}
-      {{ form.confirm(autocomplete="new-password", placeholder="Repeat your password") }}
-      {% for e in form.confirm.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
-    </div>
-    {{ form.submit(class="btn btn-primary") }}
-  </form>
-  <p class="hint auth-note">Already have an account? <a href="{{ url_for('auth.login', next=request.args.get('next')) }}">Log in</a></p>
 </section>
 {% endblock %}

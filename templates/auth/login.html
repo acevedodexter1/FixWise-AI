@@ -1,40 +1,44 @@
 {% extends "base.html" %}
 {% block title %}Log in · alalAI{% endblock %}
+{% block body_class %}auth-clean{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css', v='auth-2') }}">{% endblock %}
 {% block content %}
-<section class="auth wrap">
-  <div class="auth-header">
-    <div class="eyebrow">Welcome back</div>
-    <h1>Log in</h1>
-    <p class="lead">Sign in with your {{ domain_label }} workspace account to save sessions and devices.</p>
+<section class="auth-screen">
+  <div class="auth-panel">
+    <a class="auth-brand" href="{{ url_for('home.home') }}" aria-label="alalAI home">alal<span>AI</span></a>
+    <header class="auth-header">
+      <span class="auth-mark" aria-hidden="true"><i class="bi bi-chat-square-text"></i></span>
+      <p class="auth-kicker">Welcome back</p>
+      <h1>Log in</h1>
+      <p class="auth-description">Sign in to continue your troubleshooting sessions.</p>
+    </header>
+    {% if local_login %}
+    <form method="post" class="auth-form" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="field">
+        {{ form.email.label }}
+        {{ form.email(autocomplete="email", placeholder="you@example.com") }}
+        {% for e in form.email.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+      <div class="field">
+        <div class="auth-label-row">{{ form.password.label }}<a href="{{ url_for('auth.forgot_password') }}">Forgot password?</a></div>
+        {{ form.password(autocomplete="current-password", placeholder="Your password") }}
+        {% for e in form.password.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+      {{ form.submit(class="btn btn-primary") }}
+    </form>
+    {% endif %}
+    {% if google_ready %}
+    <div class="auth-divider"><span>or</span></div>
+    <a class="btn btn-google" href="{{ url_for('auth.google_login', next=request.args.get('next')) }}"><i class="bi bi-google" aria-hidden="true"></i> Continue with Google</a>
+    {% else %}
+    <p class="auth-setup" role="status">Google sign-in is not configured yet. Set <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code> in <code>.env</code>, then restart the app.</p>
+    {% endif %}
+    {% if local_login %}
+    <p class="auth-switch">New to alalAI? <a href="{{ url_for('auth.register', next=request.args.get('next')) }}">Create an account</a></p>
+    {% else %}
+    <p class="auth-switch">Password sign-in is disabled. Continue with Google above.</p>
+    {% endif %}
   </div>
-
-  {% if google_ready %}
-  <a class="btn btn-google" href="{{ url_for('auth.google_login', next=request.args.get('next')) }}">Continue with Google Workspace</a>
-  <p class="hint auth-note">Only verified {{ domain_label }} accounts are accepted.</p>
-  {% else %}
-  <p class="auth-setup" role="status">Google sign-in is not configured yet. Set <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code> in <code>.env</code>, then restart the app.</p>
-  {% endif %}
-
-  {% if local_login %}
-  <div class="auth-divider"><span>Temporary password access</span></div>
-  <form method="post" class="auth-form" novalidate>
-    {{ form.hidden_tag() }}
-    <div class="field">
-      {{ form.email.label }}
-      {{ form.email(autocomplete="email", placeholder="you" + domain_label) }}
-      {% for e in form.email.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
-    </div>
-    <div class="field">
-      {{ form.password.label }}
-      {{ form.password(autocomplete="current-password", placeholder="Your password") }}
-      {% for e in form.password.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
-    </div>
-    {{ form.submit(class="btn btn-primary") }}
-  </form>
-  <p class="hint auth-note"><a href="{{ url_for('auth.forgot_password') }}">Forgot password?</a></p>
-  <p class="hint auth-note">No account yet? <a href="{{ url_for('auth.register', next=request.args.get('next')) }}">Create one</a></p>
-  {% else %}
-  <p class="hint auth-note">Password sign-in is disabled. Use your workspace account above.</p>
-  {% endif %}
 </section>
 {% endblock %}

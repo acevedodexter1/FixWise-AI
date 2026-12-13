@@ -3,6 +3,7 @@ import hmac
 import secrets
 import smtplib
 from email.message import EmailMessage
+from urllib.parse import urlsplit
 
 from flask import Blueprint, current_app, flash, redirect, render_template, request, session, url_for
 from flask import make_response
@@ -86,19 +87,27 @@ def _local_login_enabled():
     return bool(current_app.config.get("LOCAL_LOGIN_ENABLED", True))
 
 
+def _google_callback_uri():
+    """Use the configured public origin for OAuth, falling back to the request host."""
+    public_base = str(current_app.config.get("PUBLIC_BASE_URL") or "").strip().rstrip("/")
+    if public_base:
+        return public_base + url_for("auth.google_callback")
+    return url_for("auth.google_callback", _external=True)
+
+
 @auth_bp.route("/register", methods=["GET", "POST"])
 def register():
     if current_user.is_authenticated:
         return redirect(url_for("home.home"))
     if not _local_login_enabled():
-        flash("Use your Google Workspace account to sign in.", "error")
+        flash("Use your Google account to sign in.", "error")
         return redirect(url_for("auth.login", next=request.args.get("next")))
     form = RegisterForm()
     if form.validate_on_submit():
         email = form.email.data.strip().lower()
         if not google.is_allowed_email(email):
             form.email.errors = list(form.email.errors) + [
-                "Use your workspace email: " + google.domain_labels() + ".",
+                "Use an approved email account: " + google.domain_labels() + ".",
             ]
         elif User.query.filter_by(email=email).first():
             form.email.errors = list(form.email.errors) + ["That email is already registered."]
@@ -115,7 +124,10 @@ def register():
                     session.pop(key, None)
             flash(f"Welcome, {user.name}! Your account is ready.", "ok")
             return redirect(next_target)
-    return render_template("auth/register.html", form=form, domain_label=google.domain_labels())
+    return render_template(
+        "auth/register.html", form=form, domain_label=google.domain_labels(),
+        google_ready=google.configured(), local_login=_local_login_enabled(),
+    )
 
 
 @auth_bp.route("/login", methods=["GET", "POST"])
@@ -126,12 +138,12 @@ def login():
     form = LoginForm()
     if form.validate_on_submit():
         if not _local_login_enabled():
-            flash("Use your Google Workspace account to sign in.", "error")
+            flash("Use your Google account to sign in.", "error")
             return redirect(url_for("auth.login", next=request.args.get("next")))
         email = form.email.data.strip().lower()
         user = User.query.filter_by(email=email).first()
         if user and not google.is_allowed_email(email):
-            flash("This account cannot sign in. Please use your workspace email.", "error")
+            flash("This account cannot sign in with a password. Please use an approved email account.", "error")
         elif user and user.check_password(form.password.data):
             login_user(user)
             return redirect(_safe_next(request.args.get("next")))
@@ -156,11 +168,22 @@ def google_login():
             "error",
         )
         return redirect(url_for("auth.login", next=request.args.get("next")))
+    public_base = str(current_app.config.get("PUBLIC_BASE_URL") or "").strip().rstrip("/")
+    if public_base:
+        parsed_base = urlsplit(public_base)
+        if parsed_base.scheme not in ("http", "https") or not parsed_base.netloc:
+            flash("Google sign-in is misconfigured: PUBLIC_BASE_URL must be an http(s) origin.", "error")
+            return redirect(url_for("auth.login"))
+        if request.host.lower() != parsed_base.netloc.lower():
+            return redirect(public_base + url_for(
+                "auth.google_login", next=_safe_next(request.args.get("next")),
+            ))
+
     state = secrets.token_urlsafe(32)
     session["google_oauth_state"] = state
     session["google_oauth_next"] = _safe_next(request.args.get("next"))
     try:
-        target = google.authorize_url(state, url_for("auth.google_callback", _external=True))
+        target = google.authorize_url(state, _google_callback_uri())
     except google.GoogleAuthError as error:
         flash(str(error), "error")
         return redirect(url_for("auth.login"))
@@ -183,7 +206,7 @@ def google_callback():
         return redirect(url_for("auth.login"))
     try:
         identity = google.profile_from_code(
-            request.args["code"], url_for("auth.google_callback", _external=True)
+            request.args["code"], _google_callback_uri()
         )
     except google.GoogleAuthError as error:
         flash(str(error), "error")

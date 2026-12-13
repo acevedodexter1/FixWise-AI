@@ -52,13 +52,21 @@ TRANSLATIONS = {
         "tl": "Mag-sign in gamit ang iyong workspace account para magsimula.",
         "ceb": "Pag-sign in gamit ang imong workspace account aron magsugod.",
     },
-    "Sign in with your workspace account to get started.": {
-        "tl": "Mag-sign in gamit ang iyong workspace account para magsimula.",
-        "ceb": "Pag-sign in gamit ang imong workspace account aron magsugod.",
+    "Your account keeps your troubleshooting sessions together.": {
+        "tl": "Nasa iisang account ang mga troubleshooting session mo.",
+        "ceb": "Magkahiusa sa imong account ang mga sesyon sa troubleshooting.",
     },
-    "Your choices are kept with your workspace account.": {
-        "tl": "Nakaimbak ang mga pinili mo sa iyong workspace account.",
-        "ceb": "Gitipigan ang imong mga gipili sa imong workspace account.",
+    "Sign in with your account so your sessions and devices stay in one place.": {
+        "tl": "Mag-sign in para nasa iisang account ang mga session at device mo.",
+        "ceb": "Pag-sign in aron magkahiusa sa imong account ang mga sesyon ug device.",
+    },
+    "Sign in or create an account to keep your saved sessions together.": {
+        "tl": "Mag-sign in o gumawa ng account para magkakasama ang mga naka-save mong session.",
+        "ceb": "Pag-sign in o paghimo og account aron magkahiusa ang imong natipig nga mga sesyon.",
+    },
+    "Your choices are kept with your account.": {
+        "tl": "Naka-save sa account mo ang mga pinili mo.",
+        "ceb": "Gitipigan sa imong account ang imong mga gipili.",
     },
     "Conversations": {"tl": "Mga pag-uusap", "ceb": "Mga panag-istoryahanay"},
     "Start a new troubleshooting chat": {
