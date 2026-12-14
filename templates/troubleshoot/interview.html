@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Troubleshooting · alalAI{% endblock %}
-{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/troubleshoot.css', v='studio-2') }}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/troubleshoot.css', v='studio-3') }}">{% endblock %}
 {% block body_class %}{% if node.type in ('question', 'step') %}chat-mode{% endif %}{% endblock %}
 {% block footer %}{% if node.type not in ('question', 'step') %}{{ super() }}{% endif %}{% endblock %}
 
@@ -177,7 +177,7 @@
       <div class="chat-reply-controls">
         <textarea id="chat-reply-message" name="message" rows="2" maxlength="500" required
                   aria-describedby="chat-reply-note chat-reply-status"
-                  placeholder="{{ tr('Type your answer here. Enter sends, Shift+Enter adds a line.') }}">{{ ts.get('reply_draft', '') }}</textarea>
+                  placeholder="{{ tr('Type your reply...') }}">{{ ts.get('reply_draft', '') }}</textarea>
         <div class="chat-reply-actions">
           <button type="button" class="chat-mic-button" data-chat-mic disabled
                   aria-label="{{ tr('Use microphone to dictate') }}" title="{{ tr('Use microphone to dictate') }}">
@@ -259,5 +259,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/troubleshoot.js', v='studio-2') }}" defer></script>
+<script src="{{ url_for('static', filename='js/troubleshoot.js', v='studio-3') }}" defer></script>
 {% endblock %}

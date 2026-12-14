@@ -208,6 +208,45 @@ body.admin-login {
   padding-bottom: 0 !important;
 }
 
+/* Mobile troubleshooting should read like a short conversation. */
+@media (max-width: 760px) {
+  html body.chat-mode { --chat-appbar-height: 56px; }
+  html body.chat-mode main { height: calc(var(--chat-viewport-height, 100dvh) - var(--chat-appbar-height)); }
+  html body.chat-mode .studio-chat.chat.wrap { height: calc(var(--chat-viewport-height, 100dvh) - var(--chat-appbar-height)); }
+  html body.chat-mode .studio-chat .chat-title > div > p { display: none; }
+  html body.chat-mode .studio-chat .chat-context { display: flex; max-height: 42px; overflow: hidden; }
+  html body.chat-mode .studio-chat .chat-context .understood { display: none; }
+  html body.chat-mode .studio-chat .chat-thread { gap: .6rem; }
+  html body.chat-mode .studio-chat .prompt-label,
+  html body.chat-mode .studio-chat .dock-label { display: none; }
+  html body.chat-mode .studio-chat .question-bubble h2,
+  html body.chat-mode .studio-chat .step-msg h2 { margin: 0 0 .25rem; font-size: 1.02rem; line-height: 1.45; }
+  html body.chat-mode .studio-chat .question-bubble .why { display: none; }
+  html body.chat-mode .studio-chat .choices { flex-wrap: wrap; overflow: visible; gap: .35rem; padding: .05rem 0 .2rem; }
+  html body.chat-mode .studio-chat .choice-btn { min-height: 40px; flex: 1 1 calc(50% - .35rem); justify-content: space-between; padding: .4rem .6rem; border-radius: 14px; font-size: .76rem; }
+  html body.chat-mode .studio-chat .choice-btn .go { width: 22px; height: 22px; flex-basis: 22px; }
+  html body.chat-mode .studio-chat .dock-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+  html body.chat-mode .studio-chat .dock-actions .btn,
+  html body.chat-mode .studio-chat .dock-actions .link-btn { width: auto; min-height: 38px; flex: 0 1 auto; padding: .4rem .7rem; border-radius: 999px; font-size: .78rem; }
+  html body.chat-mode .studio-chat .chat-dock { padding-bottom: calc(.3rem + env(safe-area-inset-bottom, 0px)); }
+  html body.chat-mode .studio-chat .chat-reply-form { margin-top: .15rem; padding: .35rem .5rem; border-radius: 16px; }
+  html body.chat-mode .studio-chat .chat-reply-form > label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+  html body.chat-mode .studio-chat .chat-reply-hint,
+  html body.chat-mode .studio-chat .chat-reply-note { display: none; }
+  html body.chat-mode .studio-chat .chat-reply-controls { align-items: center; gap: .25rem; }
+  html body.chat-mode .studio-chat .chat-reply-form textarea { min-height: 40px; max-height: 76px; padding: .35rem .25rem; resize: none; font-size: 16px; }
+  html body.chat-mode .studio-chat .chat-reply-actions { display: flex; flex: 0 0 auto; align-items: center; gap: .1rem; }
+  html body.chat-mode .studio-chat .chat-mic-button,
+  html body.chat-mode .studio-chat .chat-send-button { box-sizing: border-box; width: 38px; min-width: 38px; max-width: 38px; height: 38px; min-height: 38px; flex: 0 0 38px; align-self: center; padding: 0; border-radius: 50%; }
+  html body.chat-mode .studio-chat .chat-mic-button { border-color: transparent; background: transparent; color: #53647c; }
+  html body.chat-mode .studio-chat .chat-mic-button svg,
+  html body.chat-mode .studio-chat .chat-send-button svg { width: 17px; height: 17px; }
+  html body.chat-mode .studio-chat .chat-send-button { background: #263247; color: #fff; font-size: 0; }
+}
+@media (max-width: 560px) {
+  html body.chat-mode { --chat-appbar-height: 52px; }
+}
+
 body.admin-login .react-shell-root,
 body.admin-login .site-header,
 body.admin-login .tabbar,
