@@ -22,8 +22,8 @@
     <h2>{{ tr('Sign in to start troubleshooting') }}</h2>
     <p class="lead">{{ tr('Sign in with your account so your sessions and devices stay in one place.') }}</p>
     <div class="auth-gate-actions">
-      <a class="btn btn-primary btn-lg" href="{{ url_for('auth.login', next=request.full_path.rstrip('?')) }}">{{ tr('Sign in') }}</a>
-      <a class="btn btn-outline btn-lg" href="{{ url_for('auth.register', next=request.full_path.rstrip('?')) }}">{{ tr('Create account') }}</a>
+      <a class="btn btn-primary btn-lg" href="{{ url_for('auth.register', next=request.full_path.rstrip('?')) }}">{{ icon('person-plus') }} {{ tr('Create account') }}</a>
+      <a class="btn btn-outline btn-lg" href="{{ url_for('auth.login', next=request.full_path.rstrip('?')) }}">{{ icon('box-arrow-in-right') }} {{ tr('Log in') }}</a>
     </div>
     <p class="hint">{{ tr('Sign in or create an account to keep your saved sessions together.') }}</p>
   </div>

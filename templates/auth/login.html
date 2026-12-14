@@ -35,7 +35,7 @@
     {% if config.DEBUG %}<p class="auth-setup" role="status">Google sign-in is not configured yet. Set <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code> in <code>.env</code>, then restart the app.</p>{% endif %}
     {% endif %}
     {% if local_login %}
-    <p class="auth-switch">New to alalAI? <a href="{{ url_for('auth.register', next=request.args.get('next')) }}">Create an account</a></p>
+    <p class="auth-switch">New to alalAI? <a href="{{ url_for('auth.register', next=request.args.get('next')) }}"><i class="bi bi-person-plus" aria-hidden="true"></i> Create an account</a></p>
     {% else %}
     <p class="auth-switch">Password sign-in is disabled. Continue with Google above.</p>
     {% endif %}

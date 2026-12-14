@@ -87,8 +87,8 @@ function AppShell() {
             </>
           ) : (
             <div className="app-auth-actions">
-              <a href={urls.login || "/login"}>{labels.logIn || "Log in"}</a>
-              <a href={urls.register || "/register"}>{labels.signUp || "Create account"}</a>
+              <a href={urls.register || "/register"}><i className="bi bi-person-plus" aria-hidden="true"></i>{labels.signUp || "Create account"}</a>
+              <a href={urls.login || "/login"}><i className="bi bi-box-arrow-in-right" aria-hidden="true"></i>{labels.logIn || "Log in"}</a>
             </div>
           )}
         </div>

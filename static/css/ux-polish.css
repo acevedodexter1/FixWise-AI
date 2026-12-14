@@ -105,6 +105,31 @@
   html body.page-home .studio-actions .ask-foot { margin: .45rem 0 0; text-align: center; }
 }
 
+/* Sign-in / create-account choice: stacked (create account first), with icons. */
+.auth-gate-actions {
+  display: flex;
+  flex-direction: column;
+  gap: .55rem;
+  width: 100%;
+  max-width: 360px;
+  margin-inline: auto;
+}
+
+.auth-gate-actions .btn {
+  width: 100%;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+}
+
+.auth-gate-actions .btn svg {
+  width: 1.15em;
+  height: 1.15em;
+  flex: 0 0 auto;
+}
+
 /* Auth screens are a single task: keep the bottom tab bar out of the way. */
 @media (max-width: 760px) {
   body.auth-clean .tabbar { display: none; }

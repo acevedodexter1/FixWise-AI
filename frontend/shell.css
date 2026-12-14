@@ -42,8 +42,12 @@ body.has-sidebar { padding-left: var(--react-sidebar-width) !important; }
 .app-account-name small { color: #777a80; font-size: .68rem; font-weight: 450; }
 .app-account form { margin: .1rem .4rem; }
 .app-logout { padding: .3rem 0; border: 0; background: none; color: #666a72; cursor: pointer; font-size: .77rem; }
-.app-auth-actions { display: flex; justify-content: space-between; padding: .6rem .4rem; font-size: .83rem; }
-.app-auth-actions a { color: #40506b; }
+.app-auth-actions { display: flex; flex-direction: column; gap: .3rem; padding: .5rem .4rem; font-size: .88rem; }
+.app-auth-actions a { display: flex; align-items: center; gap: .55rem; min-height: 40px; padding: .4rem .55rem; border-radius: 10px; color: #40506b; text-decoration: none; }
+.app-auth-actions a:hover { background: #e9e9eb; }
+.app-auth-actions a:first-child { background: #edf3ff; color: #2854b4; font-weight: 650; }
+.app-auth-actions a:first-child:hover { background: #e3ebfb; }
+.app-auth-actions .bi { width: 20px; flex: 0 0 20px; text-align: center; font-size: 1rem; }
 .app-mobilebar { display: none; }
 .app-drawer-backdrop { display: none; }
 .site-footer, .tabbar { display: none !important; }
