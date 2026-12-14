@@ -234,61 +234,6 @@ body.admin-login .auth-screen { min-height: 100vh; }
 
 .auth-kicker.admin-kicker .bi { font-size: .9rem; }
 
-/* --- 9. Admin area: its own sidebar instead of the app shell -----------
-   Scoped to body.admin-area (admin pages only). The consumer sidebar
-   (New chat, Check an error, ...) is hidden and the admin navigation
-   sits on the left instead. */
-body.admin-area {
-  padding-left: 0 !important; /* cancels the sidebar offset from body.has-sidebar */
-  --sidebar-w: 0px;           /* background layers fill the full width */
-}
-
-body.admin-area .react-shell-root { display: none !important; }
-
-.admin-body {
-  display: grid;
-  grid-template-columns: minmax(190px, 220px) minmax(0, 1fr);
-  gap: 1.4rem;
-  align-items: start;
-}
-
-.admin-side {
-  position: sticky;
-  top: 1.2rem;
-  display: grid;
-  gap: .7rem;
-}
-
-.admin-side .admin-nav {
-  flex-direction: column;
-  flex-wrap: nowrap;
-  gap: .15rem;
-  margin-bottom: 0;
-}
-
-.admin-nav a { min-height: 40px; display: flex; align-items: center; }
-
-.admin-side-foot { display: grid; gap: .1rem; padding: .2rem .35rem; font-size: .85rem; }
-
-.admin-side-foot a,
-.admin-side-foot button {
-  padding: .4rem .5rem;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--muted);
-  font: inherit;
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.admin-side-foot a:hover,
-.admin-side-foot button:hover { color: var(--ink); background: var(--surface-soft); }
-
-@media (max-width: 900px) {
-  .admin-body { grid-template-columns: 1fr; }
-  .admin-side { position: static; }
-  .admin-side .admin-nav { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; }
-  .admin-side-foot { display: flex; justify-content: space-between; }
-}
+/* --- 9. Admin navigation lives in the shared app sidebar ----------------
+   The React shell now switches its links by role, so admin pages keep the
+   same single sidebar as the rest of the app (no second admin nav). */

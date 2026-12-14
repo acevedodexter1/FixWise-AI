@@ -146,7 +146,12 @@ def login():
             flash("This account cannot sign in with a password. Please use an approved email account.", "error")
         elif user and user.check_password(form.password.data):
             login_user(user)
-            return redirect(_safe_next(request.args.get("next")))
+            target = _safe_next(request.args.get("next"))
+            if user.is_admin and target == url_for("home.home"):
+                # Admins land in the control panel; they can still open the
+                # user site from the "View user site" link in the sidebar.
+                target = url_for("admin.dashboard")
+            return redirect(target)
         else:
             flash("Wrong email or password.", "error")
     return render_template(

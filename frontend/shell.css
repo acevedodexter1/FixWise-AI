@@ -18,6 +18,14 @@ body.has-sidebar { padding-left: var(--react-sidebar-width) !important; }
 .app-new-chat { min-height: 42px; padding: .55rem .65rem; border-color: #dedfe2; background: #fff; font-size: .88rem; font-weight: 650; }
 .app-new-chat .bi { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; background: #f0f1f3; font-size: 1rem; }
 .app-sidebar-section { margin-top: .15rem; }
+.app-admin-badge { display: flex; align-items: center; gap: .5rem; min-height: 42px; padding: .5rem .7rem; border: 1px solid #dfe3f4; border-radius: 10px; background: #eef1fb; color: #39477a; font-size: .82rem; font-weight: 700; }
+.app-admin-badge .bi { color: #4a5bb5; }
+.app-sidebar-admin .app-section-label { color: #5b6491; }
+.app-sidebar-admin .app-main-nav a.is-active { background: #e8ecfa; color: #2d3f8f; }
+.app-sidebar-admin .app-main-nav a.is-active .bi { color: #4356b8; }
+.app-admin-switch { display: flex; align-items: center; gap: .55rem; min-height: 36px; margin-top: .35rem; padding: .45rem .6rem; border-radius: 9px; color: #616580; font-size: .8rem; font-weight: 600; text-decoration: none; }
+.app-admin-switch:hover { background: #e9e9eb; color: #34363d; }
+.app-admin-switch .bi { width: 23px; flex: 0 0 23px; text-align: center; }
 .app-section-label { margin: 0 0 .35rem; padding: 0 .55rem; color: #777a80; font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .app-main-nav { display: grid; gap: .15rem; }
 .app-main-nav a { min-height: 39px; padding: .5rem .6rem; font-size: .84rem; }

@@ -1,10 +1,13 @@
 {% extends "base.html" %}
 {% block title %}alalAI · Guided troubleshooting{% endblock %}
 {% block body_class %}page-home{% if not current_user.is_authenticated %} auth-clean page-guest{% endif %}{% endblock %}
-{% block page_styles %}{% if not current_user.is_authenticated %}<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css', v='auth-2') }}">{% endif %}{% endblock %}
+{% block page_styles %}{% if not current_user.is_authenticated %}<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css', v='auth-3') }}">{% endif %}{% endblock %}
 {% block content %}
 {% from "_icons.html" import icon %}
 <section class="start home-page wrap studio-home">
+  {% if not current_user.is_authenticated %}
+  <a class="guest-brand" href="{{ url_for('home.home') }}" aria-label="alalAI home">alal<span>AI</span></a>
+  {% endif %}
   <header class="start-head studio-hero">
     <div class="studio-hero-copy">
       <p class="home-kicker">{{ icon('shield-check') }} {{ tr('Guided computer help, one step at a time') }}</p>

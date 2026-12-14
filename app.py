@@ -1,6 +1,6 @@
 import os
 
-from flask import Flask, render_template, request, session
+from flask import Flask, render_template, request, session, url_for
 from flask_login import current_user
 from flask_wtf.csrf import CSRFError
 from sqlalchemy import text
@@ -56,6 +56,7 @@ def create_app():
         sessions = [
             {
                 "id": row.id,
+                "url": url_for("history.conversation", session_id=row.id),
                 "title": (row.problem_description[:60] if row.problem_description
                           else translate("Untitled problem")),
                 "status": row.status,

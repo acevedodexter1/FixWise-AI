@@ -374,6 +374,8 @@ html body.page-home .studio-home .studio-hero {
   box-shadow: none;
   text-align: center;
 }
+/* The hero is flat here, so the top accent bar from the card design would float alone. */
+html body.page-home .studio-home .studio-hero::before { display: none; }
 html body.page-home .studio-home .studio-hero-copy { max-width: 680px; margin-inline: auto; }
 html body.page-home .studio-home .studio-hero-copy .home-kicker { justify-content: center; }
 html body.page-home .studio-home .studio-hero-copy h1 { margin: .4rem 0 .55rem; font-size: clamp(2rem, 4vw, 2.8rem); }

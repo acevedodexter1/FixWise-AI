@@ -85,7 +85,11 @@ def test_recent_chat_opens_as_a_saved_conversation(client):
 
 def test_duplicate_desktop_nav_links_stay_hidden_and_devices_are_in_the_app_shell(client):
     html = client.get("/").get_data(as_text=True)
-    assert html.count('class="nav-desktop-hidden"') == 3
+    # User navigation: Home, Check an error, My devices, History, Learn.
+    assert html.count('class="nav-desktop-hidden"') == 5
     assert '"devices": "/dashboard/devices"' in html
     assert '"devices": "My devices"' in html
     assert ">Devices<" not in html
+    # Admin controls are not part of a normal user's navigation.
+    assert ">Admin overview<" not in html
+    assert '"admin": false' in html

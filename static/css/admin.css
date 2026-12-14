@@ -1,4 +1,4 @@
-.wrap.admin { max-width: 1160px; padding: 2.4rem 0 5rem; }
+.wrap.admin { max-width: 1240px; padding: 2.4rem 0 5rem; }
 .admin h1 { font-size: clamp(2rem, 4vw, 3rem); }
 .admin h2 { margin-top: 2rem; }
 .admin code { font-size: .82em; background: var(--surface-soft); border: 1px solid var(--line); border-radius: 6px; padding: .08rem .35rem; overflow-wrap: anywhere; }
@@ -28,7 +28,7 @@
 .admin-table th { background: #1a2638; color: #fff; text-align: left; padding: .65rem .75rem; font-weight: 600; white-space: nowrap; }
 .admin-table td { padding: .65rem .75rem; vertical-align: top; border-bottom: 1px solid var(--line); }
 .admin-table tbody tr:nth-child(even) { background: var(--surface-soft); }
-.admin-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.admin-table .num { display: table-cell; width: auto; height: auto; border-radius: 0; background: none; color: inherit; font: inherit; text-align: right; font-variant-numeric: tabular-nums; }
 .admin-table td.empty { text-align: center; color: var(--muted); padding: 1.5rem; }
 .admin-table .note { margin: .2rem 0 0; font-size: .82rem; }
 .chips-small { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .3rem; }
@@ -53,6 +53,7 @@
 
 /* ---- Controls ---- */
 .admin-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.admin-table .btn { white-space: nowrap; }
 .file-editor { max-width: 980px; }
 .json-editor { width: 100%; min-height: 420px; box-sizing: border-box; padding: .75rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: .85rem/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; tab-size: 2; resize: vertical; }
 .ai-meta dt { font-weight: 600; color: var(--muted); }

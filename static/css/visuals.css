@@ -159,7 +159,6 @@ html body.has-sidebar.page-home .home-page .ask {
     linear-gradient(90deg, #3a6cf0, #6b57e0 55%, #2fb59a) top / 100% 4px no-repeat,
     rgba(255, 255, 255, .96);
 }
-html body.has-sidebar .auth-form,
 html body.has-sidebar .welcome-card,
 html body.has-sidebar .shot-card {
   background:
