@@ -415,6 +415,10 @@ TRANSLATIONS = {
         "tl": "O ilarawan ito sa sarili mong mga salita. Ayos lang ang English, Tagalog, o Bisaya.",
         "ceb": "O ihulagway kini sa imong kaugalingong mga pulong. Okay ra ang English, Tagalog, o Bisaya.",
     },
+    "Describe the problem...": {
+        "tl": "Ilarawan ang problema...",
+        "ceb": "Ihulagway ang problema...",
+    },
     "Which device is this about?": {"tl": "Aling kagamitan ito?", "ceb": "Unsa nga kagamitan kini?"},
     "(optional)": {"tl": "(opsyonal)", "ceb": "(opsyonal)"},
     "No saved device": {"tl": "Walang nakaimbak na kagamitan", "ceb": "Walay natipig nga kagamitan"},

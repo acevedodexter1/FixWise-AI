@@ -108,7 +108,7 @@ function AppShell() {
               </a>
               <form method="post" action={urls.logout || "/logout"}>
                 <input type="hidden" name="csrf_token" value={props.csrfToken || ""} />
-                <button type="submit" className="app-logout">{labels.logOut || "Log out"}</button>
+                <button type="submit" className="app-logout"><i className="bi bi-box-arrow-right" aria-hidden="true" />{labels.logOut || "Log out"}</button>
               </form>
             </>
           ) : (

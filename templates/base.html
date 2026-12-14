@@ -20,10 +20,10 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/studio.css', v='studio-2') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/chat-workspace.css', v='chat-3') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/first-run.css', v='first-run-4') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='react/app.css', v='shell-2') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='react/app.css', v='shell-3') }}">
   {% block page_styles %}{% endblock %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive-final.css', v='responsive-1') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/ux-polish.css', v='ux-4') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/ux-polish.css', v='ux-5') }}">
 </head>
 {% set current_ep = request.endpoint or '' %}
 {% set page_group = 'learning' if current_ep in ('troubleshoot.teach', 'home.learn') or current_ep.startswith('learning.') else 'troubleshooting' if current_ep.startswith('troubleshoot.') or current_ep in ('ai.screenshot', 'reports.current_report') else 'account' if current_ep.startswith('auth.') else 'dashboard' if current_ep.startswith(('history.', 'devices.')) or current_ep == 'reports.session_report' else 'admin' if current_ep.startswith('admin.') else 'home' if current_ep == 'home.home' else '' %}
@@ -114,7 +114,7 @@
   <main id="main-content">{% block content %}{% endblock %}</main>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js" defer></script>
   <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
-  <script type="module" src="{{ url_for('static', filename='react/app.js', v='shell-2') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='react/app.js', v='shell-3') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

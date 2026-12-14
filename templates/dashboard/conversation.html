@@ -13,7 +13,7 @@
         <p>{{ category_label }} · {{ row.created_at.strftime('%b %d, %Y, %I:%M %p') }} · <span class="badge badge-{{ row.status|lower }}">{{ status_labels[row.status] }}</span></p>
       </div>
     </div>
-    {% if row.status == 'ACTIVE' %}<a class="btn btn-primary btn-sm" href="{{ url_for('history.resume', session_id=row.id) }}">{{ icon('arrow-right') }} {{ tr('Continue') }}</a>{% endif %}
+    {% if row.status in ('ACTIVE', 'UNRESOLVED') %}<a class="btn btn-primary btn-sm" href="{{ url_for('history.resume', session_id=row.id) }}">{{ icon('arrow-right') }} {{ tr('Continue') }}</a>{% endif %}
   </div>
 
   <div class="chat-thread saved-thread" tabindex="0" aria-label="{{ tr('Conversation') }}">

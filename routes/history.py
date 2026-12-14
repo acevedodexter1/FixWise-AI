@@ -80,7 +80,7 @@ def conversation(session_id):
         outcome = node.get("learn") or node.get("cause") or "This problem looks fixed."
     elif row.status == "ESCALATED":
         outcome = node.get("reason") or "Professional help is recommended for this problem."
-    elif row.status == "ACTIVE":
+    elif row.status in ("ACTIVE", "UNRESOLVED"):
         outcome = node.get("text") or node.get("title") or ""
 
     return render_template(
@@ -98,9 +98,15 @@ def conversation(session_id):
 @login_required
 def resume(session_id):
     row = _own_or_404(session_id)
-    if row.status != "ACTIVE":
+    if row.status not in ("ACTIVE", "UNRESOLVED"):
         return redirect(url_for("history.detail", session_id=row.id))
     if row.current_node not in tree.TREE:
         abort(404, description="This saved session uses steps that are no longer available.")
+    if row.status == "UNRESOLVED":
+        # Restarting marks a saved session unfinished, but its last node and
+        # answers are still available. Reactivate it so new answers are saved.
+        row.status = "ACTIVE"
+        row.completed_at = None
+        db.session.commit()
     session["ts"] = store.to_ts(row)
     return redirect(url_for("troubleshoot.interview"))

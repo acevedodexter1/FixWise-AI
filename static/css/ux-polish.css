@@ -199,6 +199,40 @@
   .app-chat-list a { min-height: 44px; }
 }
 
+/* Keep voice dictation as a compact, icon-only control in the mobile problem box. */
+@media (max-width: 760px) {
+  html body.page-home .home-page .problem-input { position: relative; display: block; }
+  html body.page-home .home-page .problem-input textarea {
+    display: block;
+    width: 100%;
+    min-height: 112px;
+    padding: .75rem 3.4rem .75rem .85rem;
+    border-radius: 14px;
+  }
+  html body.page-home .home-page .problem-input .problem-mic-button {
+    position: absolute;
+    z-index: 2;
+    right: .45rem;
+    bottom: .45rem;
+    display: grid;
+    width: 42px;
+    min-width: 42px;
+    max-width: 42px;
+    height: 42px;
+    min-height: 42px;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: #f0f4fb;
+    color: #3868c9;
+  }
+  html body.page-home .home-page .problem-input .problem-mic-button span { display: none; }
+  html body.page-home .home-page .problem-input .problem-mic-button .bi { width: 19px; height: 19px; }
+  html body.page-home .home-page .problem-mic-note { display: none; }
+  html body.page-home .home-page .problem-mic-status { font-size: .74rem; }
+}
+
 /* --- 8. Admin sign-in is a standalone screen -----------------------------
    Scoped to body.admin-login only: the app shell (sidebar, header, tab bar)
    is hidden there so the page is just the sign-in card. Other pages keep

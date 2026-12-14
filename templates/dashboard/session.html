@@ -14,8 +14,8 @@
     <div class="card card-ok"><div class="result-title"><span class="result-icon">{{ icon('check-circle-fill') }}</span><div><span class="eyebrow">Resolved</span><h2>Looks like the problem was fixed</h2></div></div><dl><dt>Possible cause</dt><dd>{{ node.cause }} <span class="note">This is a likely explanation, not a confirmed finding.</span></dd><dt>What you learned</dt><dd>{{ node.learn }}</dd></dl></div>
   {% elif row.status == 'ESCALATED' %}
     <div class="card card-warn"><div class="result-title"><span class="result-icon">!</span><div><span class="eyebrow">Safety referral</span><h2>Professional assistance recommended</h2></div></div><p>{{ node.reason }}</p>{% if node.hardware %}<p class="note">For safety, alalAI does not provide motherboard-level or electrical repair instructions.</p>{% endif %}<dl><dt>Possible causes</dt><dd><ul>{% for c in node.causes %}<li>{{ c }}</li>{% endfor %}</ul></dd></dl><div class="actions no-print"><a class="btn btn-primary" href="{{ url_for('reports.session_report', session_id=row.id) }}">View report</a><a class="btn btn-ghost" href="{{ url_for('reports.session_pdf', session_id=row.id) }}">Download PDF</a></div></div>
-  {% elif row.status == 'ACTIVE' %}
-    <div class="card"><span class="eyebrow">In progress</span><h2>This session is not finished</h2><p class="lead">Continue from the last step instead of starting over.</p><div class="actions"><a class="btn btn-primary" href="{{ url_for('history.resume', session_id=row.id) }}">Continue troubleshooting</a></div></div>
+  {% elif row.status in ('ACTIVE', 'UNRESOLVED') %}
+    <div class="card"><span class="eyebrow">{% if row.status == 'ACTIVE' %}In progress{% else %}Not finished{% endif %}</span><h2>This session is not finished</h2><p class="lead">Continue from the last step instead of starting over.</p><div class="actions"><a class="btn btn-primary" href="{{ url_for('history.resume', session_id=row.id) }}">Continue troubleshooting</a></div></div>
   {% else %}
     <div class="card"><h2>Not finished</h2><p>You started over before this session reached a result.</p></div>
   {% endif %}
