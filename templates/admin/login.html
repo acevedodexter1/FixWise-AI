@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Admin sign in · alalAI{% endblock %}
-{% block body_class %}auth-clean{% endblock %}
+{% block body_class %}auth-clean admin-login{% endblock %}
 {% block page_styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css', v='auth-2') }}">{% endblock %}
 {% block content %}
 <section class="auth-screen">
@@ -8,7 +8,7 @@
     <a class="auth-brand" href="{{ url_for('home.home') }}" aria-label="alalAI home">alal<span>AI</span></a>
     <header class="auth-header">
       <span class="auth-mark" aria-hidden="true"><i class="bi bi-shield-lock"></i></span>
-      <p class="auth-kicker">Restricted area</p>
+      <p class="auth-kicker admin-kicker"><i class="bi bi-shield-lock" aria-hidden="true"></i> Administrator access</p>
       <h1>Admin sign in</h1>
       <p class="auth-description">Use an administrator account to open the control panel.</p>
     </header>

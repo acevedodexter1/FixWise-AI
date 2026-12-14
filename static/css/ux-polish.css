@@ -198,3 +198,38 @@
   .app-main-nav a { min-height: 46px; font-size: .95rem; }
   .app-chat-list a { min-height: 44px; }
 }
+
+/* --- 8. Admin sign-in is a standalone screen -----------------------------
+   Scoped to body.admin-login only: the app shell (sidebar, header, tab bar)
+   is hidden there so the page is just the sign-in card. Other pages keep
+   the shell untouched. */
+body.admin-login {
+  padding-left: 0 !important; /* cancels the sidebar offset from body.has-sidebar */
+  padding-bottom: 0 !important;
+}
+
+body.admin-login .react-shell-root,
+body.admin-login .site-header,
+body.admin-login .tabbar,
+body.admin-login .app-mobilebar {
+  display: none !important;
+}
+
+body.admin-login #main-content,
+body.admin-login .auth-screen { min-height: 100vh; }
+
+/* A pill badge so it is obvious this is the administrator sign-in. */
+.auth-kicker.admin-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .3rem .7rem;
+  border-radius: 999px;
+  background: #eaf1ff;
+  color: #2854b4;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+
+.auth-kicker.admin-kicker .bi { font-size: .9rem; }
