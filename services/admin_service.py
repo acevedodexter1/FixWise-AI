@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 from urllib.parse import urlparse
 
 from flask import current_app
-from sqlalchemy import func
+from sqlalchemy import func, or_
 
 from extensions import db
 from models import AIAnalysis, AILesson, Device, TroubleshootingSession, User
@@ -83,14 +83,19 @@ def overview(days=7):
     }
 
 
-def users_page(page):
+def users_page(page, search=""):
+    """Paginated user-only list with optional name/email search."""
     counts = dict(
         db.session.query(TroubleshootingSession.user_id, func.count(TroubleshootingSession.id))
         .filter(TroubleshootingSession.user_id.isnot(None))
         .group_by(TroubleshootingSession.user_id)
         .all()
     )
-    pagination = User.query.order_by(User.created_at.desc(), User.id.desc()).paginate(
+    query = User.query.filter(User.role != "ADMIN")
+    if search:
+        pattern = f"%{search}%"
+        query = query.filter(or_(User.name.ilike(pattern), User.email.ilike(pattern)))
+    pagination = query.order_by(User.created_at.desc(), User.id.desc()).paginate(
         page=page, per_page=PAGE_SIZE, error_out=False
     )
     return pagination, counts

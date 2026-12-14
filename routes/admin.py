@@ -62,9 +62,11 @@ def dashboard():
 @admin_bp.route("/users")
 @admin_required
 def users():
-    pagination, counts = admin_service.users_page(_page_number())
+    search = request.args.get("q", "").strip()[:100]
+    pagination, counts = admin_service.users_page(_page_number(), search)
     return _private(render_template(
-        "admin/users.html", pagination=pagination, counts=counts, confirm_form=_confirm_form(),
+        "admin/users.html", pagination=pagination, counts=counts, search=search,
+        confirm_form=_confirm_form(),
     ))
 
 
