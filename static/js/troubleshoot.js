@@ -1,19 +1,4 @@
 document.addEventListener("DOMContentLoaded", function () {
-  if (document.body.classList.contains("chat-mode")) {
-    let viewportTimer;
-    const updateChatViewport = function () {
-      const viewportHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-      document.documentElement.style.setProperty("--chat-viewport-height", Math.round(viewportHeight) + "px");
-    };
-    const settleChatViewport = function () {
-      window.clearTimeout(viewportTimer);
-      viewportTimer = window.setTimeout(updateChatViewport, 120);
-    };
-    updateChatViewport();
-    window.addEventListener("resize", settleChatViewport, { passive: true });
-    if (window.visualViewport) window.visualViewport.addEventListener("resize", settleChatViewport, { passive: true });
-  }
-
   const thread = document.querySelector("#chat-thread");
   if (thread) thread.scrollTop = thread.scrollHeight;
 

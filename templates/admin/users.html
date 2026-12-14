@@ -1,5 +1,6 @@
 {% extends "admin/base_admin.html" %}
 {% block title %}Users · Admin · alalAI{% endblock %}
+{% block body_class %}admin-users-page{% endblock %}
 {% block admin %}
 <h1>Users</h1>
 <form class="filters user-filters" method="get" action="{{ url_for('admin.users') }}" role="search">

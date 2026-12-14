@@ -40,6 +40,14 @@
 .user-filters .field { flex: 1 1 20rem; max-width: 34rem; }
 .user-joined { white-space: nowrap; }
 .user-joined small { display: block; margin-top: .12rem; color: var(--muted); font-size: .78rem; }
+body.admin-users-page .wrap.admin { padding-block: 1rem 2rem; }
+body.admin-users-page .admin-header { display: none; }
+body.admin-users-page .admin h1 { margin: 0 0 .5rem; font-size: clamp(1.8rem, 3vw, 2.25rem); }
+body.admin-users-page .user-filters { gap: .5rem; margin: .5rem 0 .65rem; padding: .65rem .8rem; }
+body.admin-users-page .user-filters .field { margin: 0; }
+body.admin-users-page .admin-table th,
+body.admin-users-page .admin-table td { padding: .48rem .65rem; }
+body.admin-users-page .admin-table { font-size: .85rem; }
 .pager { display: flex; align-items: center; justify-content: center; gap: .8rem; margin: 1rem 0; flex-wrap: wrap; }
 .pager .note { margin: 0; }
 .node-list { list-style: none; margin: 1.1rem 0 0; padding: 0; display: flex; flex-direction: column; gap: .55rem; }
@@ -58,6 +66,8 @@
 /* ---- Controls ---- */
 .admin-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
 .admin-table .btn { white-space: nowrap; }
+.admin-sessions-table .admin-actions { gap: .3rem; }
+.admin-sessions-table .admin-actions .btn { min-height: 34px; padding: .35rem .55rem; border-radius: 9px; font-size: .8rem; line-height: 1.15; }
 .file-editor { max-width: 980px; }
 .json-editor { width: 100%; min-height: 420px; box-sizing: border-box; padding: .75rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: .85rem/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; tab-size: 2; resize: vertical; }
 .ai-meta dt { font-weight: 600; color: var(--muted); }
@@ -80,6 +90,30 @@
 @media (max-width: 620px) {
   .admin-nav { scroll-snap-type: x proximity; }
   .admin-nav a { scroll-snap-align: center; min-height: 44px; display: inline-flex; align-items: center; }
+}
+
+/* Compact user directory cards on phones; desktop keeps the table layout. */
+@media (max-width: 620px) {
+  body.admin-users-page .wrap.admin { width: calc(100% - 1rem); padding-block: .6rem 1.1rem; }
+  body.admin-users-page .admin h1 { margin-bottom: .35rem; font-size: 1.7rem; }
+  body.admin-users-page .user-filters { align-items: stretch; gap: .4rem; margin: .35rem 0 .55rem; padding: .55rem; }
+  body.admin-users-page .user-filters .field { min-width: 0; max-width: none; }
+  body.admin-users-page .user-filters .btn { min-height: 38px; padding: .4rem .65rem; }
+  body.admin-users-page .table-wrap { overflow: visible; border: 0; border-radius: 0; background: transparent; }
+  body.admin-users-page .admin-table { min-width: 0; border-collapse: separate; border-spacing: 0 .45rem; background: transparent; font-size: .84rem; }
+  body.admin-users-page .admin-table thead { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  body.admin-users-page .admin-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .12rem .7rem; padding: .65rem .75rem; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: 0 2px 8px rgba(20, 35, 58, .035); }
+  body.admin-users-page .admin-table tbody tr:nth-child(even) { background: #fff; }
+  body.admin-users-page .admin-table tbody td,
+  body.admin-users-page .admin-table tbody td.num { display: block; width: auto; height: auto; padding: 0; border: 0; text-align: left; }
+  body.admin-users-page .admin-table tbody td:nth-child(1) { grid-column: 1 / -1; font-weight: 700; }
+  body.admin-users-page .admin-table tbody td:nth-child(2) { grid-column: 1 / -1; overflow-wrap: anywhere; color: var(--muted); font-size: .78rem; }
+  body.admin-users-page .admin-table tbody td:nth-child(3) { grid-column: 1; font-size: .76rem; }
+  body.admin-users-page .admin-table tbody td:nth-child(3)::before { content: "Joined · "; color: var(--muted); }
+  body.admin-users-page .admin-table tbody td:nth-child(4) { grid-column: 2; grid-row: 3; align-self: end; text-align: right; font-size: .76rem; }
+  body.admin-users-page .admin-table tbody td:nth-child(4)::before { content: "Sessions "; color: var(--muted); }
+  body.admin-users-page .admin-table tbody td.empty { grid-column: 1 / -1; padding: .9rem; text-align: center; }
+  body.admin-users-page .user-joined small { display: inline; margin-left: .35rem; font-size: inherit; }
 }
 
 /* Charts (Chart.js). The plain bars stay as a fallback if the library cannot load. */
