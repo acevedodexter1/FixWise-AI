@@ -77,6 +77,103 @@ body.page-guest .auth-gate-actions .btn-outline { border-color: #dce3ec; backgro
 body.page-guest .auth-gate-actions .btn-outline:hover { border-color: #bdcadd; background: #f8faff; }
 body.page-guest .auth-gate .hint { margin: .95rem 0 0; color: #818b9a; font-size: .8rem; }
 
+/* Guest home only: mirror the split welcome layout without changing account pages. */
+html body.page-guest .guest-home {
+  width: min(calc(100% - 2rem), 1120px);
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-block: clamp(1rem, 4vh, 2.5rem);
+}
+html body.page-guest .guest-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(360px, .95fr);
+  align-items: stretch;
+  gap: clamp(1rem, 3vw, 2.5rem);
+  min-height: min(640px, calc(100dvh - 5rem));
+}
+html body.page-guest .guest-visual {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 560px;
+  overflow: hidden;
+  align-items: flex-end;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border: 1px solid rgba(255,255,255,.5);
+  border-radius: 26px;
+  background: #17273c;
+  box-shadow: 0 24px 60px rgba(31, 48, 73, .16);
+  color: #fff;
+}
+html body.page-guest .guest-visual > img,
+html body.page-guest .guest-visual-shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+html body.page-guest .guest-visual > img { object-fit: cover; object-position: center; }
+html body.page-guest .guest-visual-shade {
+  background: linear-gradient(180deg, rgba(12,25,43,.08) 10%, rgba(12,25,43,.30) 43%, rgba(12,25,43,.88) 100%);
+}
+html body.page-guest .guest-visual-copy { position: relative; z-index: 1; max-width: 38rem; }
+html body.page-guest .guest-visual-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  margin-bottom: .9rem;
+  padding: .45rem .7rem;
+  border: 1px solid rgba(255,255,255,.28);
+  border-radius: 999px;
+  background: rgba(255,255,255,.13);
+  color: #fff;
+  font-size: .78rem;
+  font-weight: 700;
+  backdrop-filter: blur(10px);
+}
+html body.page-guest .guest-visual-copy h1 { max-width: 11ch; margin: 0 0 .75rem; color: #fff; font-size: clamp(2.4rem, 4.2vw, 3.65rem); line-height: 1.02; letter-spacing: -.045em; }
+html body.page-guest .guest-visual-copy > p { max-width: 38ch; margin: 0; color: rgba(255,255,255,.86); font-size: 1rem; line-height: 1.65; }
+html body.page-guest .guest-visual-copy ul { display: grid; gap: .6rem; margin: 1.25rem 0 0; padding: 0; list-style: none; color: rgba(255,255,255,.95); font-size: .88rem; }
+html body.page-guest .guest-visual-copy li { display: flex; align-items: center; gap: .6rem; }
+html body.page-guest .guest-visual-copy li svg { width: 1.1rem; height: 1.1rem; color: #9fe3d4; }
+html body.page-guest .guest-photo-credit { position: absolute; z-index: 1; right: .9rem; bottom: .7rem; color: rgba(255,255,255,.72); font-size: .65rem; text-decoration: none; }
+html body.page-guest .guest-photo-credit:hover { color: #fff; text-decoration: underline; }
+html body.page-guest .guest-panel-wrap { display: flex; min-width: 0; flex-direction: column; align-items: center; justify-content: center; padding: clamp(1rem, 3vw, 2rem); }
+html body.page-guest .guest-panel-wrap > .guest-brand { width: min(100%, 520px); margin: 0 auto 1.2rem; }
+html body.page-guest .guest-auth-panel { width: min(100%, 520px); max-width: 520px; padding: clamp(1.4rem, 3vw, 2.25rem); border-radius: 22px; }
+html body.page-guest .guest-auth-mark { display: grid; width: 48px; height: 48px; margin: 0 auto .8rem; place-items: center; border-radius: 15px; background: #edf3ff; color: #3868c9; }
+html body.page-guest .guest-auth-mark svg { width: 25px; height: 25px; }
+html body.page-guest .guest-auth-eyebrow { margin: 0 0 .4rem; color: #64758b; font-size: .78rem; font-weight: 700; letter-spacing: .05em; text-align: center; text-transform: uppercase; }
+html body.page-guest .guest-auth-panel h2 { font-size: clamp(1.25rem, 2.2vw, 1.55rem); }
+html body.page-guest .guest-privacy { display: flex; align-items: center; justify-content: center; gap: .45rem; margin: 1rem 0 0; color: #738197; font-size: .78rem; text-align: center; }
+html body.page-guest .guest-privacy svg { width: 1rem; height: 1rem; color: #4d78c4; }
+html body.page-guest .guest-safety-note { width: 100%; max-width: 1120px; margin: 1.1rem auto 0; }
+
+@media (max-width: 800px) {
+  html body.page-guest .guest-home { width: min(calc(100% - 1.25rem), 620px); padding-block: .75rem 1.5rem; }
+  html body.page-guest .guest-layout { grid-template-columns: minmax(0, 1fr); gap: .8rem; min-height: 0; }
+  html body.page-guest .guest-visual { min-height: clamp(260px, 43vw, 340px); padding: 1.5rem; border-radius: 21px; }
+  html body.page-guest .guest-visual-copy h1 { max-width: 15ch; font-size: clamp(2rem, 7vw, 2.8rem); }
+  html body.page-guest .guest-visual-copy > p { max-width: 48ch; font-size: .92rem; }
+  html body.page-guest .guest-visual-copy ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; font-size: .72rem; }
+  html body.page-guest .guest-visual-copy li { align-items: flex-start; }
+  html body.page-guest .guest-panel-wrap { padding: .65rem .2rem; }
+}
+@media (max-width: 520px) {
+  html body.page-guest .guest-home { width: calc(100% - 1rem); }
+  html body.page-guest .guest-visual { min-height: 245px; padding: 1.25rem 1rem 1.3rem; border-radius: 18px; }
+  html body.page-guest .guest-visual-copy h1 { max-width: 13ch; margin-bottom: .45rem; font-size: clamp(1.9rem, 9vw, 2.35rem); }
+  html body.page-guest .guest-visual-copy > p { max-width: 34ch; font-size: .84rem; line-height: 1.45; }
+  html body.page-guest .guest-visual-copy ul { gap: .3rem; margin-top: .75rem; font-size: .65rem; }
+  html body.page-guest .guest-visual-copy li { gap: .3rem; }
+  html body.page-guest .guest-visual-copy li svg { width: .9rem; height: .9rem; flex: 0 0 .9rem; }
+  html body.page-guest .guest-photo-credit { right: .6rem; bottom: .45rem; font-size: .58rem; }
+  html body.page-guest .guest-panel-wrap > .guest-brand { margin-bottom: .75rem; }
+  html body.page-guest .guest-auth-panel { padding: 1.25rem 1rem; border-radius: 18px; }
+  html body.page-guest .guest-auth-panel .auth-gate-actions { max-width: none; }
+  html body.page-guest .guest-safety-note { align-items: flex-start; font-size: .74rem; }
+}
+
 .auth-brand {
   display: inline-flex;
   align-items: center;

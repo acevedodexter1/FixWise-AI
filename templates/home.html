@@ -1,13 +1,48 @@
 {% extends "base.html" %}
 {% block title %}alalAI · Guided troubleshooting{% endblock %}
 {% block body_class %}page-home{% if not current_user.is_authenticated %} auth-clean page-guest{% endif %}{% endblock %}
-{% block page_styles %}{% if not current_user.is_authenticated %}<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css', v='auth-4') }}">{% endif %}{% endblock %}
+{% block page_styles %}{% if not current_user.is_authenticated %}<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css', v='auth-5') }}">{% endif %}{% endblock %}
 {% block content %}
 {% from "_icons.html" import icon %}
+{% if not current_user.is_authenticated %}
+<section class="guest-home wrap" aria-labelledby="guest-home-title">
+  <div class="guest-layout">
+    <aside class="guest-visual" aria-label="{{ tr('A welcoming computer workspace') }}">
+      <img src="{{ url_for('static', filename='images/backgrounds/welcome.webp') }}" alt="" fetchpriority="high">
+      <div class="guest-visual-shade"></div>
+      <div class="guest-visual-copy">
+        <span class="guest-visual-kicker">{{ icon('shield-check') }} {{ tr('Guided computer help') }}</span>
+        <h1 id="guest-home-title">{{ tr('Computer help, made simple.') }}</h1>
+        <p>{{ tr('Describe the issue and follow safe, guided steps at your own pace.') }}</p>
+        <ul>
+          <li>{{ icon('chat-left-text') }} {{ tr('Start with what you noticed') }}</li>
+          <li>{{ icon('list-check') }} {{ tr('Follow clear steps') }}</li>
+          <li>{{ icon('shield-check') }} {{ tr('Get safe, practical guidance') }}</li>
+        </ul>
+      </div>
+      <a class="guest-photo-credit" href="https://www.pexels.com/photo/computer-set-up-on-a-workspace-450035/" target="_blank" rel="noopener noreferrer">{{ tr('Photo by Mateusz Dach on Pexels') }}</a>
+    </aside>
+
+    <div class="guest-panel-wrap">
+      <a class="guest-brand" href="{{ url_for('home.home') }}" aria-label="alalAI home">alal<span>AI</span></a>
+      <div class="auth-gate auth-panel guest-auth-panel" role="region" aria-label="{{ tr('Sign in required') }}">
+        <span class="guest-auth-mark" aria-hidden="true">{{ icon('wrench-adjustable-circle-fill') }}</span>
+        <p class="guest-auth-eyebrow">{{ tr('Welcome to alalAI') }}</p>
+        <h2>{{ tr('Sign in to start troubleshooting') }}</h2>
+        <p class="lead">{{ tr('Sign in with your account so your sessions and devices stay in one place.') }}</p>
+        <div class="auth-gate-actions">
+          <a class="btn btn-primary btn-lg" href="{{ url_for('auth.register', next=request.full_path.rstrip('?')) }}">{{ icon('person-plus') }} {{ tr('Create account') }}</a>
+          <a class="btn btn-outline btn-lg" href="{{ url_for('auth.login', next=request.full_path.rstrip('?')) }}">{{ icon('box-arrow-in-right') }} {{ tr('Log in') }}</a>
+        </div>
+        <p class="hint">{{ tr('Sign in or create an account to keep your saved sessions together.') }}</p>
+      </div>
+      <p class="guest-privacy">{{ icon('shield-lock') }} {{ tr('Your saved sessions stay with your account.') }}</p>
+    </div>
+  </div>
+  <p class="start-note studio-note guest-safety-note">{{ icon('shield-exclamation') }}<span><strong>{{ tr('Safety first.') }}</strong> {{ tr('alalAI does not guide dangerous electrical work or opening hardware. If something smells burnt or looks swollen, unplug it and see a technician.') }}</span></p>
+</section>
+{% else %}
 <section class="start home-page wrap studio-home">
-  {% if not current_user.is_authenticated %}
-  <a class="guest-brand" href="{{ url_for('home.home') }}" aria-label="alalAI home">alal<span>AI</span></a>
-  {% endif %}
   <header class="start-head studio-hero">
     <div class="studio-hero-copy">
       <p class="home-kicker">{{ icon('shield-check') }} {{ tr('Guided computer help, one step at a time') }}</p>
@@ -20,17 +55,6 @@
     </div>
   </header>
 
-  {% if not current_user.is_authenticated %}
-  <div class="studio-deck auth-gate auth-panel" role="region" aria-label="{{ tr('Sign in required') }}">
-    <h2>{{ tr('Sign in to start troubleshooting') }}</h2>
-    <p class="lead">{{ tr('Sign in with your account so your sessions and devices stay in one place.') }}</p>
-    <div class="auth-gate-actions">
-      <a class="btn btn-primary btn-lg" href="{{ url_for('auth.register', next=request.full_path.rstrip('?')) }}">{{ icon('person-plus') }} {{ tr('Create account') }}</a>
-      <a class="btn btn-outline btn-lg" href="{{ url_for('auth.login', next=request.full_path.rstrip('?')) }}">{{ icon('box-arrow-in-right') }} {{ tr('Log in') }}</a>
-    </div>
-    <p class="hint">{{ tr('Sign in or create an account to keep your saved sessions together.') }}</p>
-  </div>
-  {% else %}
   <form class="ask studio-deck" action="{{ url_for('troubleshoot.start') }}" method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="intake_version" value="pc-v1">
@@ -152,10 +176,10 @@
       <p class="ask-foot">{{ tr('Have an error message?') }} <a href="{{ url_for('ai.screenshot') }}">{{ tr('Check an error screenshot') }}</a></p>
     </div>
   </form>
-  {% endif %}
 
   <p class="start-note studio-note">{{ icon('shield-exclamation') }}<span><strong>{{ tr('Safety first.') }}</strong> {{ tr('alalAI does not guide dangerous electrical work or opening hardware. If something smells burnt or looks swollen, unplug it and see a technician.') }}</span></p>
 </section>
+{% endif %}
 {% endblock %}
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/model_picker.js', v='brand-first-1') }}" defer></script>
