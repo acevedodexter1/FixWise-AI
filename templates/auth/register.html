@@ -42,7 +42,7 @@
     <div class="auth-divider"><span>or</span></div>
     <a class="btn btn-google" href="{{ url_for('auth.google_login', next=request.args.get('next')) }}"><i class="bi bi-google" aria-hidden="true"></i> Continue with Google</a>
     {% else %}
-    <p class="auth-setup" role="status">Google sign-in is not configured yet. Set <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code> in <code>.env</code>, then restart the app.</p>
+    {% if config.DEBUG %}<p class="auth-setup" role="status">Google sign-in is not configured yet. Set <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code> in <code>.env</code>, then restart the app.</p>{% endif %}
     {% endif %}
     <p class="auth-switch">Already have an account? <a href="{{ url_for('auth.login', next=request.args.get('next')) }}">Log in</a></p>
   </div>

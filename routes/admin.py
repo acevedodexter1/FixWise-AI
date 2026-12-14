@@ -4,7 +4,7 @@ from functools import wraps
 from flask import Blueprint, abort, flash, make_response, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
-from forms import AdminConfirmForm, AdminFileForm
+from forms import AdminConfirmForm, AdminFileForm, LoginForm
 from services import admin_control_service as controls
 from services import admin_service
 from services import decision_tree_service as tree
@@ -34,6 +34,19 @@ def _private(html):
 
 def _confirm_form():
     return AdminConfirmForm()
+
+
+@admin_bp.route("/login", methods=["GET"])
+def login():
+    """Dedicated sign-in page for administrators.
+
+    It reuses the normal login form and authentication, then continues to
+    the admin dashboard. Non-admins are still refused by admin_required.
+    """
+    if current_user.is_authenticated and current_user.is_admin:
+        return redirect(url_for("admin.dashboard"))
+    form = LoginForm()
+    return render_template("admin/login.html", form=form, next_url=url_for("admin.dashboard"))
 
 
 def _refuse(exc):

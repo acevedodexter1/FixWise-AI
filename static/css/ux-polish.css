@@ -76,3 +76,100 @@
     transition-duration: .01ms !important;
   }
 }
+
+/* --- 5. Phone-first layout tuning ---------------------------------------
+   On a small screen the pages were doing too much before the action the
+   user actually came for. Tighten the intro, keep the primary button in
+   reach, and let the content lead. */
+@media (max-width: 560px) {
+  /* Onboarding: the choice card is the goal, so trim the marketing intro. */
+  html body.page-onboarding .welcome-page { gap: .75rem; padding-top: .75rem; }
+  html body.page-onboarding .welcome-benefits,
+  html body.page-onboarding .welcome-trust { display: none; }
+  html body.page-onboarding .welcome-intro h1 { font-size: clamp(1.7rem, 8vw, 2.05rem); }
+  html body.page-onboarding .welcome-card { padding: 1rem; }
+
+  /* Home: a smaller hero leaves room for the actual form. */
+  html body.page-home .studio-home .studio-hero-copy h1 { font-size: clamp(1.7rem, 7.4vw, 2.05rem); }
+  html body.page-home .studio-home .studio-hero { padding-bottom: .5rem; }
+
+  /* The actions stay in the normal flow. A sticky bar here covered the
+     form while scrolling, which felt like something floating on top. */
+  html body.page-home .studio-actions {
+    margin: 0;
+    padding: .7rem 0 0;
+    border-top: 1px solid #e6ecf5;
+    background: transparent;
+  }
+  html body.page-home .studio-actions .ask-submit { width: 100%; }
+  html body.page-home .studio-actions .ask-foot { margin: .45rem 0 0; text-align: center; }
+}
+
+/* Auth screens are a single task: keep the bottom tab bar out of the way. */
+@media (max-width: 760px) {
+  body.auth-clean .tabbar { display: none; }
+  body.auth-clean.has-tabbar { padding-bottom: 0; }
+}
+
+/* The action row used to stick to the bottom of the screen on phones and
+   covered the content while scrolling. Keep it in the normal flow instead. */
+@media (max-width: 760px) {
+  .ask-actions {
+    position: static;
+    margin: 0;
+    padding: .7rem 0 0;
+    background: transparent;
+  }
+}
+
+/* --- 6. Phone wizard for the start form (studio_wizard.js) --------------
+   On a phone the three-part form becomes one step at a time. On wider
+   screens nothing changes: all blocks stay visible. */
+.wizard-count {
+  margin: 0 0 .45rem;
+  color: #5c6e86;
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+
+.wizard-dots { display: flex; gap: .35rem; }
+.wizard-dots span { flex: 1; height: 4px; border-radius: 999px; background: #e2e8f2; }
+.wizard-dots span.is-on { background: #3158dc; }
+
+.wizard-nav { gap: .55rem; width: 100%; }
+.wizard-nav .btn { flex: 1; min-height: 46px; }
+
+.wizard-error {
+  width: 100%;
+  margin: 0 0 .55rem;
+  color: #a52f2f;
+  font-size: .82rem;
+  font-weight: 600;
+}
+
+@media (max-width: 560px) {
+  form.wizard-on { scroll-margin-top: 76px; }
+  form.wizard-on .wizard-progress { display: block; margin: .1rem 0 .9rem; }
+  form.wizard-on .wizard-nav { display: flex; margin-bottom: .55rem; }
+
+  form.wizard-on .ask-block[data-wizard-step]:not(.is-current),
+  form.wizard-on .device-pick[data-wizard-step]:not(.is-current) { display: none !important; }
+
+  form.wizard-on .ask-submit[hidden],
+  form.wizard-on .wizard-nav[hidden],
+  form.wizard-on .wizard-progress[hidden],
+  form.wizard-on .wizard-error[hidden] { display: none !important; }
+
+  form.wizard-on .studio-actions { gap: .35rem; }
+}
+
+/* --- 7. Comfortable mobile navigation -----------------------------------
+   Bigger rows and a larger menu button in the drawer. Behaviour is
+   untouched: this only changes sizing. */
+@media (max-width: 1120px) {
+  .app-menu-button { width: 44px; height: 44px; }
+  .app-new-chat { min-height: 46px; font-size: .95rem; }
+  .app-main-nav a { min-height: 46px; font-size: .95rem; }
+  .app-chat-list a { min-height: 44px; }
+}

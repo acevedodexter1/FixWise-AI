@@ -165,10 +165,30 @@ def test_google_callback_refuses_a_profile_error(oauth, monkeypatch):
         assert _users() == []
 
 
-def test_google_login_without_keys_shows_a_setup_notice(oauth):
-    oauth.application.config["GOOGLE_CLIENT_ID"] = ""
-    oauth.application.config["GOOGLE_CLIENT_SECRET"] = ""
-    html = oauth.get("/auth/google", follow_redirects=True).get_data(as_text=True)
+def test_google_login_without_keys_hides_the_setup_notice_from_users(oauth):
+    app = oauth.application
+    app.config["GOOGLE_CLIENT_ID"] = ""
+    app.config["GOOGLE_CLIENT_SECRET"] = ""
+    previous_debug = app.config.get("DEBUG")
+    app.config["DEBUG"] = False
+    try:
+        html = oauth.get("/auth/google", follow_redirects=True).get_data(as_text=True)
+    finally:
+        app.config["DEBUG"] = previous_debug
+    assert "not configured yet" not in html and "GOOGLE_CLIENT_ID" not in html
+    assert "Continue with Google" not in html
+
+
+def test_google_login_without_keys_shows_a_setup_notice_in_debug(oauth):
+    app = oauth.application
+    app.config["GOOGLE_CLIENT_ID"] = ""
+    app.config["GOOGLE_CLIENT_SECRET"] = ""
+    previous_debug = app.config.get("DEBUG")
+    app.config["DEBUG"] = True
+    try:
+        html = oauth.get("/auth/google", follow_redirects=True).get_data(as_text=True)
+    finally:
+        app.config["DEBUG"] = previous_debug
     assert "not configured yet" in html and "GOOGLE_CLIENT_ID" in html
     assert "Continue with Google" not in html
 

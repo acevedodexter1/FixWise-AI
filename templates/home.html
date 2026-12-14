@@ -32,6 +32,11 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="intake_version" value="pc-v1">
 
+    <div class="wizard-progress" data-wizard-progress hidden>
+      <p class="wizard-count" aria-live="polite">{{ tr('Step') }} <span data-wizard-current>1</span> {{ tr('of') }} 3</p>
+      <div class="wizard-dots" aria-hidden="true"><span class="is-on"></span><span></span><span></span></div>
+    </div>
+
     <div class="studio-grid">
       <div class="studio-col studio-col-setup">
         <fieldset class="ask-block studio-block">
@@ -135,6 +140,11 @@
     </div>
 
     <div class="ask-actions studio-actions">
+      <p class="wizard-error" data-wizard-error hidden role="alert">{{ tr('Please complete this step before continuing.') }}</p>
+      <div class="wizard-nav" data-wizard-nav hidden>
+        <button type="button" class="btn btn-outline" data-wizard-prev>{{ tr('Back') }}</button>
+        <button type="button" class="btn btn-primary" data-wizard-next>{{ tr('Continue') }}</button>
+      </div>
       <button type="submit" class="btn btn-primary btn-lg ask-submit">{{ tr('Get help') }} {{ icon('arrow-right') }}</button>
       <p class="ask-foot">{{ tr('Have an error message?') }} <a href="{{ url_for('ai.screenshot') }}">{{ tr('Check an error screenshot') }}</a></p>
     </div>
@@ -147,4 +157,5 @@
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/model_picker.js', v='brand-first-1') }}" defer></script>
 <script src="{{ url_for('static', filename='js/device_intake.js') }}?v=studio-2" defer></script>
+<script src="{{ url_for('static', filename='js/studio_wizard.js', v='wizard-1') }}" defer></script>
 {% endblock %}

@@ -162,11 +162,17 @@ def google_login():
     if current_user.is_authenticated:
         return redirect(url_for("home.home"))
     if not google.configured():
-        flash(
-            "Google sign-in is not set up yet. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET "
-            "in .env, then restart the app. The password fallback is temporary.",
-            "error",
-        )
+        if current_app.config.get("DEBUG"):
+            flash(
+                "Google sign-in is not set up yet. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET "
+                "in .env, then restart the app. The password fallback is temporary.",
+                "error",
+            )
+        else:
+            flash(
+                "Google sign-in is not available yet. Sign in with your email and password instead.",
+                "error",
+            )
         return redirect(url_for("auth.login", next=request.args.get("next")))
     public_base = str(current_app.config.get("PUBLIC_BASE_URL") or "").strip().rstrip("/")
     if public_base:
