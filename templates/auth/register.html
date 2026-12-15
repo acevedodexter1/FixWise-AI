@@ -36,7 +36,7 @@
         {% for e in form.confirm.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
       </div>
       <div class="auth-consent">
-        <label class="check-row" for="privacy">
+        <label class="check-row consent-box" for="privacy">
           {{ form.privacy(aria_describedby="privacy-error") }}
           <span>{{ tr('I agree to the') }} <a href="{{ url_for('home.privacy') }}" target="_blank" rel="noopener noreferrer">{{ tr('Privacy Notice') }}</a> {{ tr('and understand that my account, device, and troubleshooting details are used to provide and save my sessions.') }}</span>
         </label>

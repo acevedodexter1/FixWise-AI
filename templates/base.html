@@ -24,7 +24,7 @@
   {% block page_styles %}{% endblock %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive-final.css', v='responsive-1') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/ux-polish.css', v='ux-7') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/refine.css', v='refine-4') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/refine.css', v='refine-7') }}">
 </head>
 {% set current_ep = request.endpoint or '' %}
 {% set page_group = 'learning' if current_ep in ('troubleshoot.teach', 'home.learn') or current_ep.startswith('learning.') else 'troubleshooting' if current_ep.startswith('troubleshoot.') or current_ep in ('ai.screenshot', 'reports.current_report') else 'account' if current_ep.startswith('auth.') else 'dashboard' if current_ep.startswith(('history.', 'devices.')) or current_ep == 'reports.session_report' else 'admin' if current_ep.startswith('admin.') else 'home' if current_ep == 'home.home' else '' %}

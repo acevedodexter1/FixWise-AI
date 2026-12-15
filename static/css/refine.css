@@ -2,33 +2,45 @@
    Loaded last on purpose. It only tunes sizing and layout; it does not add
    new decoration, gradients or animations. */
 
-/* --- Consent checkbox (registration) ----------------------------------- */
-.auth-panel .auth-consent { margin: 0; }
-
-.check-row {
+/* --- Consent checkbox (registration + intake) --------------------------- */
+.consent-box {
   display: flex;
   align-items: flex-start;
   gap: .6rem;
-  color: #4c5c72;
-  font-size: .86rem;
-  line-height: 1.5;
+  width: 100%;
+  padding: .7rem .8rem;
+  border: 1px solid #e4e9f1;
+  border-radius: 12px;
+  background: #f8fafd;
+  color: #4a5b71;
+  font-size: .85rem;
+  line-height: 1.55;
+  text-align: left;
   cursor: pointer;
+  transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+}
+.consent-box:hover { border-color: #cfdaeb; background: #f5f8fd; }
+.consent-box:focus-within {
+  border-color: #9ab4ed;
+  background: #f5f8ff;
+  box-shadow: 0 0 0 3px rgba(50, 104, 216, .08);
 }
 
-.check-row input[type="checkbox"] {
+.consent-box input[type="checkbox"] {
   width: 18px;
   height: 18px;
   min-width: 18px;
   min-height: 18px;
-  margin: .12rem 0 0;
+  margin: .13rem 0 0;
   flex: 0 0 18px;
   accent-color: #3868c9;
   cursor: pointer;
 }
 
-.check-row a { color: #3860a4; font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
-.check-row a:hover { color: #244caa; }
+.consent-box a { color: #3860a4; font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
+.consent-box a:hover { color: #244caa; }
 
+.auth-panel .auth-consent { margin: 0; }
 .auth-panel .auth-consent .field-error { margin-top: .4rem; }
 
 /* --- One panel width for every account screen --------------------------- */
@@ -132,17 +144,29 @@ html body .legal.wrap { width: min(820px, calc(100% - 2rem)); }
 .device-actions .btn-danger:hover { border-color: #e0a5af; background: #fdf2f4; color: #8f2431; }
 
 /* --- The start form keeps its own rhythm -------------------------------- */
-.ask-foot.ask-privacy {
-  display: block;
-  margin-top: .45rem;
-  font-size: .8rem;
-  line-height: 1.5;
-  color: #7c8798;
-  text-align: center;
-}
+.studio-consent { margin-top: 1.1rem; }
+.studio-consent .consent-box { font-size: .84rem; }
+.studio-consent .consent-box .bi { color: #4d78c4; }
 
-.ask-foot.ask-privacy .bi { margin-right: .15rem; vertical-align: -.08em; color: #4d78c4; }
-.ask-foot.ask-privacy a { color: #3860a4; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+/* Keep the intake column in the middle of the space beside the sidebar. */
+@media (min-width: 1121px) {
+  html body.has-sidebar.page-home .home-page { margin-inline: auto; }
+
+  /* Soften the hero photo's side edges so it does not end on a hard line. */
+  html body.has-sidebar.page-home .home-page::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto 0;
+    height: clamp(460px, 64vh, 660px);
+    pointer-events: none;
+    background: linear-gradient(90deg,
+      rgba(244, 247, 252, .96) 0,
+      rgba(244, 247, 252, 0) 6%,
+      rgba(244, 247, 252, 0) 94%,
+      rgba(244, 247, 252, .96) 100%);
+  }
+}
 
 /* The photo behind the home hero is gently washed out. Dropping the white
    text glow keeps the intro line crisp instead of looking faded. */
@@ -159,4 +183,86 @@ html body.page-home .studio-home .studio-hero-copy .lead { color: #4a5361; }
 @media (max-width: 420px) {
   .auth-panel .auth-header h1 { font-size: 1.6rem; }
   .auth-description { font-size: .88rem; }
+}
+/* Compact interview controls: consistent Bootstrap action sizing without
+   oversized cards or a full-width send control. Scoped to troubleshooting. */
+html body.chat-mode .studio-chat .chat-dock {
+  padding: .55rem .7rem;
+}
+html body.chat-mode .studio-chat .dock-label {
+  margin-bottom: .35rem;
+  font-size: .76rem;
+}
+html body.chat-mode .studio-chat .choice-btn {
+  min-height: 36px;
+  max-width: min(100%, 22rem);
+  padding: .35rem .6rem;
+  gap: .4rem;
+  font-size: .86rem;
+}
+html body.chat-mode .studio-chat .choice-btn .go {
+  width: 22px;
+  height: 22px;
+  flex-basis: 22px;
+}
+html body.chat-mode .studio-chat .dock-actions {
+  gap: .4rem;
+}
+html body.chat-mode .studio-chat .dock-actions .btn,
+html body.chat-mode .studio-chat .dock-actions .link-btn {
+  min-height: 36px;
+  padding: .4rem .65rem;
+  border-radius: 10px;
+  font-size: .86rem;
+}
+html body.chat-mode .studio-chat .chat-reply-form {
+  margin-top: .4rem;
+  padding-top: .4rem;
+}
+html body.chat-mode .studio-chat .chat-reply-form > label,
+html body.chat-mode .studio-chat .chat-reply-hint {
+  font-size: .72rem;
+}
+html body.chat-mode .studio-chat .chat-reply-form textarea {
+  min-height: 40px;
+  max-height: 96px;
+  padding: .45rem .65rem;
+  border-radius: 12px;
+  font-size: .92rem;
+}
+html body.chat-mode .studio-chat .chat-mic-button,
+html body.chat-mode .studio-chat .chat-send-button {
+  box-sizing: border-box;
+  width: 38px;
+  min-width: 38px;
+  max-width: 38px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0;
+  border-radius: 50%;
+}
+html body.chat-mode .studio-chat .chat-send-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-color: var(--bs-primary, #0d6efd);
+  background: var(--bs-primary, #0d6efd);
+  box-shadow: none;
+}
+html body.chat-mode .studio-chat .chat-send-button .bi,
+html body.chat-mode .studio-chat .chat-mic-button .bi {
+  width: 16px;
+  height: 16px;
+}
+
+@media (max-width: 760px) {
+  html body.chat-mode .studio-chat .chat-dock { padding: .4rem .55rem calc(.4rem + env(safe-area-inset-bottom, 0px)); }
+  html body.chat-mode .studio-chat .choices { gap: .35rem; }
+  html body.chat-mode .studio-chat .choice-btn { min-height: 38px; padding: .35rem .45rem; font-size: .75rem; }
+  html body.chat-mode .studio-chat .dock-actions .btn,
+  html body.chat-mode .studio-chat .dock-actions .link-btn { min-height: 38px; padding: .35rem .45rem; font-size: .76rem; }
+  html body.chat-mode .studio-chat .chat-reply-form { padding: .3rem .4rem; }
+  html body.chat-mode .studio-chat .chat-reply-form textarea { min-height: 38px; max-height: 72px; padding: .3rem .2rem; }
+  html body.chat-mode .studio-chat .chat-mic-button,
+  html body.chat-mode .studio-chat .chat-send-button { width: 36px; min-width: 36px; max-width: 36px; height: 36px; min-height: 36px; }
 }

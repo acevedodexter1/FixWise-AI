@@ -40,7 +40,9 @@ def for_node(node, brand=None, category=None):
     if not query:
         return []
     try:
-        related = retrieval_service.retrieve(query, category_hint=category, brand=brand, limit=1)
+        related = retrieval_service.retrieve(
+            query, category_hint=category, category_filter=category, brand=brand, limit=1,
+        )
     except Exception:
         logging.getLogger(__name__).exception("Could not find a related reference for a step")
         return []

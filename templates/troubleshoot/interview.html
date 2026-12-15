@@ -183,7 +183,7 @@
                   aria-label="{{ tr('Use microphone to dictate') }}" title="{{ tr('Use microphone to dictate') }}">
             {{ icon('mic') }}
           </button>
-          <button type="submit" class="chat-send-button">{{ icon('arrow-right') }} {{ tr('Send') }}</button>
+          <button type="submit" class="chat-send-button btn btn-primary btn-sm" aria-label="{{ tr('Send') }}" title="{{ tr('Send') }}">{{ icon('arrow-right') }}<span class="visually-hidden">{{ tr('Send') }}</span></button>
         </div>
       </div>
       <p class="chat-reply-note" id="chat-reply-note">{{ tr('Your browser may process microphone audio. alalAI receives only the transcript when you press Send.') }}</p>

@@ -197,7 +197,7 @@ def sources_for_ids(ids, brand=None):
     return results
 
 
-def retrieve(query, category_hint=None, limit=MAX_RESULTS, brand=None, model=None):
+def retrieve(query, category_hint=None, limit=MAX_RESULTS, brand=None, model=None, category_filter=None):
     """Return evidence notes scoped to general + the selected brand (never another brand)."""
     text = " ".join(
         part for part in (query, category_hint or "", model or "") if isinstance(part, str)
@@ -214,6 +214,8 @@ def retrieve(query, category_hint=None, limit=MAX_RESULTS, brand=None, model=Non
         query_terms = set(terms)
         matches = []
         for doc in ALL_DOCUMENTS:
+            if category_filter and category_filter not in doc.get("categories", []):
+                continue
             if not allowed.intersection(doc.get("brands", [brand_service.GENERAL])):
                 continue
             haystack = set(_tokens(" ".join((
@@ -233,7 +235,10 @@ def retrieve(query, category_hint=None, limit=MAX_RESULTS, brand=None, model=Non
         if scope and scope != brand_service.GENERAL:
             clause += " OR instr(brands, ?) > 0"
             params.append(f" {scope} ")
-        params.append(min(len(ALL_DOCUMENTS), max(safe_limit * 4, 12)))
+        # When a page requires a particular category, fetch the ranked matches and
+        # apply the exact category before limiting. Otherwise a better-scoring
+        # document from an unrelated topic can be shown as this step's reference.
+        params.append(len(ALL_DOCUMENTS) if category_filter else min(len(ALL_DOCUMENTS), max(safe_limit * 4, 12)))
         with _INDEX_LOCK:
             rows = connection.execute(
                 "SELECT doc_id FROM rag_docs WHERE rag_docs MATCH ? "
@@ -242,6 +247,7 @@ def retrieve(query, category_hint=None, limit=MAX_RESULTS, brand=None, model=Non
             ).fetchall()
         docs = [
             DOCUMENT_BY_ID[row[0]] for row in rows
+            if not category_filter or category_filter in DOCUMENT_BY_ID[row[0]].get("categories", [])
             if allowed.intersection(DOCUMENT_BY_ID[row[0]].get("brands", [brand_service.GENERAL]))
         ][:safe_limit]
 

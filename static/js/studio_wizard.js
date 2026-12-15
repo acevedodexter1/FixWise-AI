@@ -14,7 +14,8 @@
   const prevBtn = form.querySelector("[data-wizard-prev]");
   const nextBtn = form.querySelector("[data-wizard-next]");
   const error = form.querySelector("[data-wizard-error]");
-  const privacy = form.querySelector(".ask-foot.ask-privacy");
+  const privacy = form.querySelector("[data-wizard-privacy]");
+  const privacyInput = privacy ? privacy.querySelector('input[type="checkbox"]') : null;
   const submit = form.querySelector(".ask-submit");
 
   const setup = form.querySelector(".studio-col-setup");
@@ -47,6 +48,13 @@
     return mq.matches;
   }
 
+  function showPrivacy(visible) {
+    if (!privacy) return;
+    privacy.hidden = !visible;
+    // A hidden required checkbox would block submission with no visible message.
+    if (privacyInput) privacyInput.required = visible;
+  }
+
   function render() {
     const on = isWizard();
     form.classList.toggle("wizard-on", on);
@@ -60,7 +68,7 @@
     if (!on) {
       error.hidden = true;
       submit.hidden = false;
-      if (privacy) privacy.hidden = false;
+      showPrivacy(true);
       return;
     }
 
@@ -71,7 +79,7 @@
     prevBtn.hidden = step === 1;
     nextBtn.hidden = step === TOTAL;
     submit.hidden = step !== TOTAL;
-    if (privacy) privacy.hidden = step !== TOTAL;
+    showPrivacy(step === TOTAL);
     // Only warn after the reader has tried to move on, never on first paint.
     error.hidden = !(tried && step === 1 && !deviceChosen());
   }

@@ -31,6 +31,7 @@ def home():
         router_brand_choices=brand_service.choices("networking"),
         router_models=brand_service.models_for("networking"),
         language_label=LANGUAGE_LABELS.get(session.get("language", "en"), "English"),
+        privacy_ack=bool(session.get("privacy_ack")),
         **model_catalog_service.context(),
     )
     if not current_user.is_authenticated:
