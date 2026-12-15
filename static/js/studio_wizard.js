@@ -14,6 +14,7 @@
   const prevBtn = form.querySelector("[data-wizard-prev]");
   const nextBtn = form.querySelector("[data-wizard-next]");
   const error = form.querySelector("[data-wizard-error]");
+  const privacy = form.querySelector(".ask-foot.ask-privacy");
   const submit = form.querySelector(".ask-submit");
 
   const setup = form.querySelector(".studio-col-setup");
@@ -36,6 +37,7 @@
   const TOTAL = 3;
   const mq = window.matchMedia("(max-width: 560px)");
   let step = 1;
+  let tried = false;
 
   function deviceChosen() {
     return deviceRadios.some(function (radio) { return radio.checked; });
@@ -58,6 +60,7 @@
     if (!on) {
       error.hidden = true;
       submit.hidden = false;
+      if (privacy) privacy.hidden = false;
       return;
     }
 
@@ -68,7 +71,9 @@
     prevBtn.hidden = step === 1;
     nextBtn.hidden = step === TOTAL;
     submit.hidden = step !== TOTAL;
-    error.hidden = !(step === 1 && !deviceChosen());
+    if (privacy) privacy.hidden = step !== TOTAL;
+    // Only warn after the reader has tried to move on, never on first paint.
+    error.hidden = !(tried && step === 1 && !deviceChosen());
   }
 
   function go(next) {
@@ -79,16 +84,19 @@
 
   nextBtn.addEventListener("click", function () {
     if (step === 1 && !deviceChosen()) {
+      tried = true;
       error.hidden = false;
       const first = deviceRadios[0];
       if (first) first.focus();
       return;
     }
+    tried = false;
     error.hidden = true;
     go(step + 1);
   });
 
   prevBtn.addEventListener("click", function () {
+    tried = false;
     error.hidden = true;
     go(step - 1);
   });

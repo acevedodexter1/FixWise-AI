@@ -4,7 +4,7 @@ import pytest
 from conftest import start
 
 
-PUBLIC_PAGES = ("/login", "/register", "/")
+PUBLIC_PAGES = ("/login", "/register", "/", "/privacy")
 PROTECTED_GET = (
     "/learn",
     "/troubleshoot/interview",

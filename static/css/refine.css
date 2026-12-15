@@ -1,0 +1,162 @@
+/* Final UI pass: spacing rhythm, alignment and small-screen behaviour.
+   Loaded last on purpose. It only tunes sizing and layout; it does not add
+   new decoration, gradients or animations. */
+
+/* --- Consent checkbox (registration) ----------------------------------- */
+.auth-panel .auth-consent { margin: 0; }
+
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: .6rem;
+  color: #4c5c72;
+  font-size: .86rem;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.check-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  min-height: 18px;
+  margin: .12rem 0 0;
+  flex: 0 0 18px;
+  accent-color: #3868c9;
+  cursor: pointer;
+}
+
+.check-row a { color: #3860a4; font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
+.check-row a:hover { color: #244caa; }
+
+.auth-panel .auth-consent .field-error { margin-top: .4rem; }
+
+/* --- One panel width for every account screen --------------------------- */
+.auth-panel,
+.auth-panel-register { width: min(100%, 440px); }
+
+/* --- Privacy Notice page ------------------------------------------------ */
+html body .legal.wrap { width: min(820px, calc(100% - 2rem)); }
+.legal { padding: clamp(1.5rem, 4vw, 2.5rem) 0 4rem; }
+.legal-head { margin-bottom: 1.4rem; }
+.legal-head h1 { margin: .15rem 0 .5rem; }
+.legal-head .lead { max-width: 60ch; }
+
+.legal-card {
+  padding: clamp(1.2rem, 3vw, 1.8rem);
+  border: 1px solid #e3e7ee;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 8px 28px rgba(28, 39, 58, .05);
+}
+
+.legal-card h2 { margin: 1.4rem 0 .5rem; font-size: 1.08rem; }
+.legal-card h2:first-child { margin-top: 0; }
+.legal-card p { margin: 0 0 .6rem; color: #4c5c72; line-height: 1.65; }
+.legal-card ul { display: grid; gap: .45rem; margin: 0 0 .4rem; padding-left: 1.15rem; color: #4c5c72; line-height: 1.6; }
+.legal-card .hint { margin: 1.2rem 0 0; padding-top: 1rem; border-top: 1px solid #edf0f4; }
+.legal-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.3rem; }
+
+/* --- Guest home: keep the sign-in panel in view on phones --------------- */
+@media (max-width: 800px) {
+  html body.page-guest .guest-layout { display: flex; flex-direction: column; gap: .7rem; min-height: 0; }
+  html body.page-guest .guest-visual { min-height: 168px; padding: 1rem 1.1rem 1.05rem; border-radius: 18px; }
+  html body.page-guest .guest-visual-kicker,
+  html body.page-guest .guest-visual-copy > p,
+  html body.page-guest .guest-visual-copy ul { display: none; }
+  html body.page-guest .guest-visual-copy h1 {
+    max-width: 22ch;
+    margin: 0;
+    padding-right: 4.2rem;
+    font-size: clamp(1.55rem, 6vw, 2.05rem);
+    line-height: 1.1;
+  }
+  html body.page-guest .guest-photo-credit {
+    right: .55rem;
+    bottom: .45rem;
+    max-width: 4.6rem;
+    font-size: .52rem;
+    line-height: 1.2;
+    text-align: right;
+  }
+  html body.page-guest .guest-panel-wrap { padding: 0; }
+  html body.page-guest .guest-panel-wrap > .guest-brand { margin-bottom: .55rem; }
+  html body.page-guest .guest-auth-mark { width: 42px; height: 42px; margin-bottom: .55rem; }
+  html body.page-guest .guest-auth-eyebrow { display: none; }
+  html body.page-guest .guest-auth-panel { padding: 1.2rem 1.05rem; border-radius: 18px; }
+  html body.page-guest .guest-auth-panel h2 { font-size: 1.2rem; }
+  html body.page-guest .guest-auth-panel .lead { margin-bottom: .95rem; font-size: .89rem; }
+  html body.page-guest .guest-auth-panel .auth-gate-actions { gap: .45rem; }
+  html body.page-guest .guest-auth-panel .auth-gate-actions .btn { min-height: 46px; }
+  html body.page-guest .guest-privacy {
+    display: block;
+    margin-top: .7rem;
+    font-size: .73rem;
+    text-align: center;
+    line-height: 1.55;
+  }
+  html body.page-guest .guest-privacy .bi { margin-right: .15rem; vertical-align: -.08em; }
+  html body.page-guest .guest-privacy a { white-space: nowrap; }
+}
+
+@media (max-width: 420px) {
+  html body.page-guest .guest-visual { min-height: 150px; }
+  html body.page-guest .guest-visual-copy h1 { font-size: 1.45rem; }
+}
+
+/* --- Page headers that stack cleanly on phones -------------------------- */
+@media (max-width: 640px) {
+  .page-head { flex-direction: column; align-items: stretch; gap: .85rem; margin-bottom: 1.2rem; }
+  .page-head > .btn { width: 100%; justify-content: center; }
+}
+
+/* --- Saved sessions read clearly on narrow screens ---------------------- */
+@media (max-width: 560px) {
+  .session-item { flex-wrap: wrap; align-items: flex-start; gap: .65rem; padding: .9rem 1rem; }
+  .session-main { flex: 1 1 100%; }
+  .session-side { flex: 1 1 100%; justify-content: space-between; }
+  .session-side .btn { flex: 0 0 auto; }
+}
+
+/* --- Device card actions share one row instead of mixing widths --------- */
+@media (max-width: 640px) {
+  .device-actions { flex-wrap: nowrap; }
+  .device-actions > .btn,
+  .device-actions > form { flex: 1 1 0; width: auto; min-width: 0; }
+  .device-actions > form { display: flex; }
+  .device-actions > form .btn { width: 100%; }
+}
+
+/* Destructive device actions stay recognisable after the ghost/outline rules. */
+.device-actions .btn-danger { border-color: #ecc8ce; background: #fff; color: #b3273c; }
+.device-actions .btn-danger:hover { border-color: #e0a5af; background: #fdf2f4; color: #8f2431; }
+
+/* --- The start form keeps its own rhythm -------------------------------- */
+.ask-foot.ask-privacy {
+  display: block;
+  margin-top: .45rem;
+  font-size: .8rem;
+  line-height: 1.5;
+  color: #7c8798;
+  text-align: center;
+}
+
+.ask-foot.ask-privacy .bi { margin-right: .15rem; vertical-align: -.08em; color: #4d78c4; }
+.ask-foot.ask-privacy a { color: #3860a4; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+
+/* The photo behind the home hero is gently washed out. Dropping the white
+   text glow keeps the intro line crisp instead of looking faded. */
+html body.has-sidebar main .lead { text-shadow: none; }
+html body.page-home .studio-home .studio-hero-copy .lead { color: #4a5361; }
+
+/* Long headings and problem text never push a card sideways. */
+.legal-card h2,
+.session-problem,
+.device-name,
+.understood-text small { overflow-wrap: anywhere; }
+
+/* Respect a bigger default text size without breaking the tight layouts. */
+@media (max-width: 420px) {
+  .auth-panel .auth-header h1 { font-size: 1.6rem; }
+  .auth-description { font-size: .88rem; }
+}

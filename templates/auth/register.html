@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Create account · alalAI{% endblock %}
 {% block body_class %}auth-clean{% endblock %}
-{% block page_styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css', v='auth-3') }}">{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css', v='auth-6') }}">{% endblock %}
 {% block content %}
 <section class="auth-screen">
   <div class="auth-panel auth-panel-register">
@@ -34,6 +34,13 @@
         {{ form.confirm.label }}
         {{ form.confirm(autocomplete="new-password", placeholder="Repeat your password") }}
         {% for e in form.confirm.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+      <div class="auth-consent">
+        <label class="check-row" for="privacy">
+          {{ form.privacy(aria_describedby="privacy-error") }}
+          <span>{{ tr('I agree to the') }} <a href="{{ url_for('home.privacy') }}" target="_blank" rel="noopener noreferrer">{{ tr('Privacy Notice') }}</a> {{ tr('and understand that my account, device, and troubleshooting details are used to provide and save my sessions.') }}</span>
+        </label>
+        {% for e in form.privacy.errors %}<p class="field-error" id="privacy-error">{{ e }}</p>{% endfor %}
       </div>
       {{ form.submit(class="btn btn-primary") }}
     </form>

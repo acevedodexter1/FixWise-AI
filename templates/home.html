@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}alalAI · Guided troubleshooting{% endblock %}
 {% block body_class %}page-home{% if not current_user.is_authenticated %} auth-clean page-guest{% endif %}{% endblock %}
-{% block page_styles %}{% if not current_user.is_authenticated %}<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css', v='auth-5') }}">{% endif %}{% endblock %}
+{% block page_styles %}{% if not current_user.is_authenticated %}<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css', v='auth-6') }}">{% endif %}{% endblock %}
 {% block content %}
 {% from "_icons.html" import icon %}
 {% if not current_user.is_authenticated %}
@@ -29,14 +29,12 @@
         <span class="guest-auth-mark" aria-hidden="true">{{ icon('wrench-adjustable-circle-fill') }}</span>
         <p class="guest-auth-eyebrow">{{ tr('Welcome to alalAI') }}</p>
         <h2>{{ tr('Sign in to start troubleshooting') }}</h2>
-        <p class="lead">{{ tr('Sign in with your account so your sessions and devices stay in one place.') }}</p>
+        <p class="lead">{{ tr('Create an account or log in to keep your sessions and devices together.') }}</p>
         <div class="auth-gate-actions">
           <a class="btn btn-primary btn-lg" href="{{ url_for('auth.register', next=request.full_path.rstrip('?')) }}">{{ icon('person-plus') }} {{ tr('Create account') }}</a>
           <a class="btn btn-outline btn-lg" href="{{ url_for('auth.login', next=request.full_path.rstrip('?')) }}">{{ icon('box-arrow-in-right') }} {{ tr('Log in') }}</a>
         </div>
-        <p class="hint">{{ tr('Sign in or create an account to keep your saved sessions together.') }}</p>
-      </div>
-      <p class="guest-privacy">{{ icon('shield-lock') }} {{ tr('Your saved sessions stay with your account.') }}</p>
+        <p class="guest-privacy">{{ icon('shield-lock') }} {{ tr('Your saved sessions stay with your account.') }} <a href="{{ url_for('home.privacy') }}">{{ tr('Privacy Notice') }}</a></p>
     </div>
   </div>
   <p class="start-note studio-note guest-safety-note">{{ icon('shield-exclamation') }}<span><strong>{{ tr('Safety first.') }}</strong> {{ tr('alalAI does not guide dangerous electrical work or opening hardware. If something smells burnt or looks swollen, unplug it and see a technician.') }}</span></p>
@@ -98,7 +96,7 @@
             {% include "_model_picker.html" %}
             <div class="field model-manual-field">
               <label for="device_model">{{ tr('Model') }} <span class="optional">{{ tr('(or type it if not listed)') }}</span></label>
-              <input class="form-control" id="device_model" name="device_model" type="text" maxlength="80" autocomplete="off" placeholder="{{ tr('For example: ThinkPad E14, Aspire 5') }}" aria-describedby="device-model-hint">
+              <input class="form-control" id="device_model" name="device_model" type="text" maxlength="80" autocomplete="off" placeholder="{{ tr('For example: ThinkPad E14, Aspire 5') }}" aria-describedby="device-brand-hint">
             </div>
           </div>
 
@@ -115,7 +113,7 @@
                 <label for="router_model">{{ tr('Router model') }}</label>
                 <input class="form-control" id="router_model" name="router_model" type="text" list="router_model_list" maxlength="80"
                        autocomplete="off" placeholder="{{ tr('For example: Archer AX1800') }}"
-                       aria-describedby="device-model-hint">
+                       aria-describedby="device-brand-hint">
               </div>
             </div>
             <datalist id="router_model_list">
@@ -124,8 +122,7 @@
             <p class="hint">{{ tr('Router brands and models are shown here — laptop models are not reused.') }}</p>
           </div>
 
-          <p class="hint" id="device-brand-hint">{{ tr('We use general guidance plus guidance for this brand only — never another brand.') }}</p>
-          <p class="hint" id="device-model-hint">{{ tr('Exact steps can differ by model. Choose “Other / not sure” if you cannot find the brand.') }}</p>
+          <p class="hint" id="device-brand-hint">{{ tr('We use general guidance plus guidance for this brand only — never another brand. Exact steps can differ by model.') }}</p>
         </div>
 
         {% include "_device_select.html" %}
@@ -172,8 +169,9 @@
         <button type="button" class="btn btn-outline" data-wizard-prev>{{ tr('Back') }}</button>
         <button type="button" class="btn btn-primary" data-wizard-next>{{ tr('Continue') }}</button>
       </div>
-      <button type="submit" class="btn btn-primary btn-lg ask-submit">{{ tr('Get help') }} {{ icon('arrow-right') }}</button>
+      <button type="submit" class="btn btn-primary btn-lg ask-submit">{{ tr('Start troubleshooting') }} {{ icon('arrow-right') }}</button>
       <p class="ask-foot">{{ tr('Have an error message?') }} <a href="{{ url_for('ai.screenshot') }}">{{ tr('Check an error screenshot') }}</a></p>
+      <p class="ask-foot ask-privacy">{{ icon('shield-lock') }} {{ tr('Your problem and replies are saved to your account.') }} <a href="{{ url_for('home.privacy') }}">{{ tr('Privacy Notice') }}</a></p>
     </div>
   </form>
 
@@ -184,5 +182,5 @@
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/model_picker.js', v='brand-first-1') }}" defer></script>
 <script src="{{ url_for('static', filename='js/device_intake.js') }}?v=studio-2" defer></script>
-<script src="{{ url_for('static', filename='js/studio_wizard.js', v='wizard-1') }}" defer></script>
+<script src="{{ url_for('static', filename='js/studio_wizard.js', v='wizard-2') }}" defer></script>
 {% endblock %}

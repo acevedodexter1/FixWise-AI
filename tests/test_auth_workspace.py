@@ -34,7 +34,7 @@ def test_registration_accepts_organization_and_gmail_accounts(oauth):
     gmail_client = oauth.application.test_client()
     response = gmail_client.post("/register", data={
         "name": "Student", "email": "student@example.org",
-        "password": "password123", "confirm": "password123",
+        "password": "password123", "confirm": "password123", "privacy": "y",
     }, follow_redirects=True).get_data(as_text=True)
     assert "Use an approved email account" in response
     with oauth.application.app_context():
@@ -42,7 +42,7 @@ def test_registration_accepts_organization_and_gmail_accounts(oauth):
 
     response = oauth.post("/register", data={
         "name": "Student", "email": "student@nemsu.edu.ph",
-        "password": "password123", "confirm": "password123",
+        "password": "password123", "confirm": "password123", "privacy": "y",
     }, follow_redirects=True).get_data(as_text=True)
     assert "Welcome, Student!" in response
     with oauth.application.app_context():
@@ -51,11 +51,32 @@ def test_registration_accepts_organization_and_gmail_accounts(oauth):
     gmail_client = oauth.application.test_client()
     response = gmail_client.post("/register", data={
         "name": "Gmail User", "email": "person@gmail.com",
-        "password": "password123", "confirm": "password123",
+        "password": "password123", "confirm": "password123", "privacy": "y",
     }, follow_redirects=True).get_data(as_text=True)
     assert "Welcome, Gmail User!" in response
     with oauth.application.app_context():
         assert _users()[-1] == ("person@gmail.com", "USER")
+
+
+def test_registration_requires_privacy_consent(oauth):
+    html = oauth.post("/register", data={
+        "name": "No Consent", "email": "noconsent@nemsu.edu.ph",
+        "password": "password123", "confirm": "password123",
+    }, follow_redirects=True).get_data(as_text=True)
+    assert "Please accept the Privacy Notice" in html
+    with oauth.application.app_context():
+        assert _users() == []
+
+
+def test_register_page_links_the_privacy_notice(oauth):
+    html = oauth.get("/register").get_data(as_text=True)
+    assert 'name="privacy"' in html
+    assert 'href="/privacy"' in html
+    assert "Privacy Notice" in html
+
+    notice = oauth.get("/privacy").get_data(as_text=True)
+    assert "Privacy Notice" in notice
+    assert "Do not type passwords" in notice
 
 
 def test_unapproved_domain_account_cannot_use_password_login(oauth):
@@ -201,6 +222,6 @@ def test_password_fallback_can_be_disabled(oauth):
     assert "Password sign-in is disabled" in html
     response = oauth.post("/register", data={
         "name": "Student", "email": "student@nemsu.edu.ph",
-        "password": "password123", "confirm": "password123",
+        "password": "password123", "confirm": "password123", "privacy": "y",
     })
     assert response.status_code == 302 and "/login" in response.headers["Location"]

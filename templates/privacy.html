@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Privacy Notice · alalAI{% endblock %}
+{% block content %}
+{% from "_icons.html" import icon %}
+<section class="wrap legal">
+  <a class="back-link" href="{{ url_for('home.home') }}">{{ icon('arrow-left') }} {{ tr('Back to home') }}</a>
+
+  <header class="legal-head">
+    <p class="eyebrow">{{ tr('Your data') }}</p>
+    <h1>{{ tr('Privacy Notice') }}</h1>
+    <p class="lead">{{ tr('This notice explains what alalAI keeps, why it is needed, and the choices you have. It is written in plain language on purpose.') }}</p>
+  </header>
+
+  <div class="legal-card">
+    <h2>{{ tr('What we collect') }}</h2>
+    <ul>
+      <li>{{ tr('Your name and email address when you create an account, or when you sign in with Google.') }}</li>
+      <li>{{ tr('Device details you save, such as the device type, brand, model and operating system.') }}</li>
+      <li>{{ tr('The problem you describe, your replies during troubleshooting, and the steps alalAI suggested.') }}</li>
+      <li>{{ tr('Screenshots or error text you choose to upload to the error helper.') }}</li>
+      <li>{{ tr('Optional feedback, such as a star rating and comment after a resolved session.') }}</li>
+    </ul>
+
+    <h2>{{ tr('Why we use it') }}</h2>
+    <ul>
+      <li>{{ tr('To understand your problem and guide you through safe troubleshooting steps.') }}</li>
+      <li>{{ tr('To save your sessions, devices and reports so you can continue later or show them to a technician.') }}</li>
+      <li>{{ tr('To improve the explanations alalAI gives. Feedback is optional.') }}</li>
+    </ul>
+
+    <h2>{{ tr('How it is handled') }}</h2>
+    <ul>
+      <li>{{ tr('Your sessions are tied to your account. Other users cannot open them.') }}</li>
+      <li>{{ tr('Problem text and uploaded screenshots may be sent to the configured AI provider only to classify the problem and draft a short explanation.') }}</li>
+      <li>{{ tr('Voice input is processed by your browser. alalAI receives only the transcript after you press Send or Start troubleshooting.') }}</li>
+      <li>{{ tr('We do not sell your information.') }}</li>
+    </ul>
+
+    <h2>{{ tr('Your choices') }}</h2>
+    <ul>
+      <li>{{ tr('You can edit or delete saved devices at any time from My devices.') }}</li>
+      <li>{{ tr('You can start a new session or stop using the service at any time.') }}</li>
+      <li>{{ tr('To remove your account and its saved sessions, contact the administrator of this alalAI site.') }}</li>
+    </ul>
+
+    <h2>{{ tr('Please keep private details out') }}</h2>
+    <p>{{ tr('Do not type passwords, bank details, or other sensitive information into the problem box or a screenshot. alalAI only needs the symptoms you see.') }}</p>
+
+    <p class="hint">{{ tr('By creating an account you confirm that you have read this notice and agree to how your information is used to provide troubleshooting.') }}</p>
+  </div>
+
+  <div class="legal-actions">
+    <a class="btn btn-primary" href="{{ url_for('auth.register') }}">{{ tr('Create account') }}</a>
+    <a class="btn btn-ghost" href="{{ url_for('auth.login') }}">{{ tr('Log in') }}</a>
+  </div>
+</section>
+{% endblock %}

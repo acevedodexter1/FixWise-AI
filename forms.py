@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import EmailField, PasswordField, SelectField, StringField, SubmitField, TextAreaField
+from wtforms import BooleanField, EmailField, PasswordField, SelectField, StringField, SubmitField, TextAreaField
 from wtforms.validators import DataRequired, EqualTo, Length, Optional, Regexp
 
 from services.device_service import DEVICE_TYPES, OPERATING_SYSTEMS
@@ -24,6 +24,10 @@ class RegisterForm(FlaskForm):
     confirm = PasswordField(
         "Confirm password",
         validators=[DataRequired(), EqualTo("password", message="Passwords do not match.")],
+    )
+    privacy = BooleanField(
+        "I agree to the Privacy Notice",
+        validators=[DataRequired(message="Please accept the Privacy Notice to create an account.")],
     )
     submit = SubmitField("Create account")
 

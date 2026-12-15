@@ -70,7 +70,7 @@ def test_new_account_is_sent_to_welcome_even_if_guest_preferences_were_already_s
         browser_session["language"] = "tl"
     response = client.post("/register", data={
         "name": "New User", "email": "new-account@example.com",
-        "password": "password123", "confirm": "password123",
+        "password": "password123", "confirm": "password123", "privacy": "y",
     }, follow_redirects=True)
     assert "Welcome to alalAI" in response.get_data(as_text=True)
     with client.session_transaction() as browser_session:

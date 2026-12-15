@@ -55,6 +55,12 @@ def home():
     )
 
 
+@home_bp.route("/privacy")
+def privacy():
+    """A short, plain-language notice anyone can read before creating an account."""
+    return render_template("privacy.html")
+
+
 @home_bp.route("/experience", methods=["GET", "POST"])
 @login_required
 def experience():
