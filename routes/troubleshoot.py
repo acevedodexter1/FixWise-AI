@@ -169,10 +169,6 @@ def _advance_answer(ts, node, choice, reply_text=None):
 @login_required
 def start():
     if request.method == "POST":
-        # The intake form asks for consent before the problem is sent. Remember it for
-        # this browser session so the person does not have to tick the box every time.
-        if request.form.get("privacy_ack"):
-            session["privacy_ack"] = True
         problem = request.form.get("problem", "").strip()
         if not problem:
             return _back_home()

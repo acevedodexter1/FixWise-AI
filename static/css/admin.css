@@ -48,6 +48,13 @@ body.admin-users-page .user-filters .field { margin: 0; }
 body.admin-users-page .admin-table th,
 body.admin-users-page .admin-table td { padding: .48rem .65rem; }
 body.admin-users-page .admin-table { font-size: .85rem; }
+body.admin-audit-page .wrap.admin { padding-block: 1rem 2rem; }
+body.admin-audit-page .admin-header { display: none; }
+body.admin-audit-page .admin h1 { margin: 0 0 .35rem; font-size: clamp(1.8rem, 3vw, 2.25rem); }
+body.admin-audit-page .admin > .lead { margin: 0 0 .8rem; font-size: .95rem; }
+body.admin-audit-page .admin-table { min-width: 0; font-size: .86rem; }
+body.admin-audit-page .admin-table th,
+body.admin-audit-page .admin-table td { padding: .55rem .7rem; }
 .pager { display: flex; align-items: center; justify-content: center; gap: .8rem; margin: 1rem 0; flex-wrap: wrap; }
 .pager .note { margin: 0; }
 .node-list { list-style: none; margin: 1.1rem 0 0; padding: 0; display: flex; flex-direction: column; gap: .55rem; }
@@ -94,6 +101,11 @@ body.admin-users-page .admin-table { font-size: .85rem; }
 
 /* Compact user directory cards on phones; desktop keeps the table layout. */
 @media (max-width: 620px) {
+  body.admin-audit-page .wrap.admin { width: calc(100% - 1rem); padding-block: .6rem 1rem; }
+  body.admin-audit-page .table-wrap { overflow-x: auto; }
+  body.admin-audit-page .admin-table { min-width: 620px; font-size: .8rem; }
+  body.admin-audit-page .admin-table th,
+  body.admin-audit-page .admin-table td { padding: .45rem .5rem; }
   body.admin-users-page .wrap.admin { width: calc(100% - 1rem); padding-block: .6rem 1.1rem; }
   body.admin-users-page .admin h1 { margin-bottom: .35rem; font-size: 1.7rem; }
   body.admin-users-page .user-filters { align-items: stretch; gap: .4rem; margin: .35rem 0 .55rem; padding: .55rem; }

@@ -1,8 +1,9 @@
 {% extends "admin/base_admin.html" %}
 {% block title %}Audit log · Admin · alalAI{% endblock %}
+{% block body_class %}admin-audit-page{% endblock %}
 {% block admin %}
 <h1>Audit log</h1>
-<p class="lead">Every control used in this panel is recorded here with the admin, action and time.</p>
+<p class="lead">Admin account, session, knowledge, and AI changes recorded in this panel.</p>
 
 <div class="table-wrap">
 <table class="admin-table">
@@ -12,8 +13,10 @@
     <tr>
       <td>{{ row.created_at.strftime('%b %d, %Y, %I:%M %p') if row.created_at else '' }}</td>
       <td>{{ row.actor.email if row.actor else 'Unknown account' }}</td>
-      <td><code>{{ row.action }}</code></td>
-      <td>{{ row.target_type }}{% if row.target_id %}: <code>{{ row.target_id }}</code>{% endif %}</td>
+      {% set action_labels = {'role_change': 'User role changed', 'session_close': 'Session closed', 'session_delete': 'Session deleted', 'knowledge_edit': 'Knowledge content updated', 'ai_enable': 'AI enabled', 'ai_pause': 'AI paused', 'ai_retry': 'AI availability retried'} %}
+      {% set target_labels = {'user': 'User', 'session': 'Session', 'file': 'Knowledge file', 'setting': 'AI setting'} %}
+      <td>{{ action_labels.get(row.action, row.action.replace('_', ' ')|capitalize) }}</td>
+      <td>{% if row.target_type %}{{ target_labels.get(row.target_type, row.target_type.replace('_', ' ')|capitalize) }}{% endif %}{% if row.target_id %}{% if row.target_type in ('user', 'session') %} #{{ row.target_id }}{% else %} · {{ row.target_id }}{% endif %}{% endif %}</td>
       <td>{{ row.detail }}</td>
     </tr>
   {% else %}

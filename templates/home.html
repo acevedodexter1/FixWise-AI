@@ -163,13 +163,6 @@
       </div>
     </div>
 
-    <div class="studio-consent" data-wizard-privacy>
-      <label class="consent-box consent-intake">
-        <input type="checkbox" name="privacy_ack" value="y" required{% if privacy_ack %} checked{% endif %}>
-        <span>{{ tr('I agree to the') }} <a href="{{ url_for('home.privacy') }}" target="_blank" rel="noopener noreferrer">{{ tr('Privacy Notice') }}</a> {{ tr('and understand that my device details, problem description and replies are saved to my account.') }}</span>
-      </label>
-    </div>
-
     <div class="ask-actions studio-actions">
       <p class="wizard-error" data-wizard-error hidden role="alert">{{ tr('Please complete this step before continuing.') }}</p>
       <div class="wizard-nav" data-wizard-nav hidden>
@@ -188,5 +181,5 @@
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/model_picker.js', v='brand-first-1') }}" defer></script>
 <script src="{{ url_for('static', filename='js/device_intake.js') }}?v=studio-2" defer></script>
-<script src="{{ url_for('static', filename='js/studio_wizard.js', v='wizard-3') }}" defer></script>
+<script src="{{ url_for('static', filename='js/studio_wizard.js', v='wizard-4') }}" defer></script>
 {% endblock %}
