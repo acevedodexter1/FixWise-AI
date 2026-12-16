@@ -57,9 +57,16 @@ export async function apiRequest(path, options = {}) {
   }
 }
 
-export function postForm(path, form) {
+export function postForm(path, form, files = []) {
+  const formData = new FormData(form);
+  files.forEach((file) => formData.append("attachments", file, file.name));
+  const hasFiles = files.length > 0
+    || Array.from(formData.values()).some((value) => typeof value !== "string");
+  if (hasFiles) {
+    return apiRequest(path, { method: "POST", body: formData });
+  }
   return apiRequest(path, {
     method: "POST",
-    body: new URLSearchParams(new FormData(form)),
+    body: new URLSearchParams(formData),
   });
 }

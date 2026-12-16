@@ -16,6 +16,10 @@ class Device(db.Model):
     model = db.Column(db.String(80))
     os = db.Column(db.String(30))
     notes = db.Column(db.String(300))
+    source = db.Column(db.String(20), nullable=False, default="manual")
+    is_default = db.Column(db.Boolean, nullable=False, default=False)
+    use_count = db.Column(db.Integer, nullable=False, default=0)
+    last_used_at = db.Column(db.DateTime, nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.now)
     updated_at = db.Column(db.DateTime, default=datetime.now, onupdate=datetime.now)
 

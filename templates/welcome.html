@@ -4,8 +4,7 @@
 {% block body_class %}page-onboarding{% endblock %}
 {% block content %}
 {% from "_icons.html" import icon %}
-<section class="welcome welcome-page wrap" aria-labelledby="welcome-title">
-  <div class="welcome-intro">
+<section class="welcome welcome-page wrap" aria-labelledby="welcome-titl
     <span class="welcome-mark">{{ icon('wrench-adjustable-circle-fill') }}</span>
     <div class="eyebrow">{{ tr('Welcome to alalAI') }}</div>
     <h1 id="welcome-title">{% if changing %}{{ tr('Choose your guidance level') }}{% else %}{{ tr('Computer help, made simple') }}{% endif %}</h1>
@@ -16,7 +15,8 @@
         <span><strong>{{ tr('Describe the problem') }}</strong><small>{{ tr('Start with what you noticed.') }}</small></span>
       </div>
       <div class="welcome-benefit">
-        <span class="welcome-benefit-icon">{{ icon('list-check') }}</span>
+        <span class="welcome-benefit-icon">{{ icon('list-checke">
+  <div class="welcome-intro">') }}</span>
         <span><strong>{{ tr('Follow clear steps') }}</strong><small>{{ tr('Get guided help at your pace.') }}</small></span>
       </div>
       <div class="welcome-benefit">

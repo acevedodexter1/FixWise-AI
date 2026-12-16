@@ -85,6 +85,7 @@ class DeviceForm(FlaskForm):
         "Notes for a technician",
         validators=[Optional(), Length(max=300)],
     )
+    is_default = BooleanField("Set as default device")
     submit = SubmitField("Save device")
 
 

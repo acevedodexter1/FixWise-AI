@@ -1,10 +1,25 @@
 <!DOCTYPE html>
-<html lang="{{ current_language() }}">
+{% set initial_theme = 'dark' if request.cookies.get('alalai_theme') == 'dark' else 'light' %}
+<html lang="{{ current_language() }}"{% if initial_theme == 'dark' %} data-theme="dark" class="theme-dark dark-mode"{% endif %}>
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="{% block theme_color %}#f7f9fc{% endblock %}">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="theme-color" id="theme-color-meta" content="{% block theme_color %}#f7f9fc{% endblock %}">
   <title>{% block title %}alalAI{% endblock %}</title>
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("alalai-theme");
+        if (stored === "dark" || stored === "light") {
+          document.documentElement.setAttribute("data-theme", stored);
+        }
+        var dark = document.documentElement.getAttribute("data-theme") === "dark";
+        document.documentElement.classList.toggle("theme-dark", dark);
+        document.documentElement.classList.toggle("dark-mode", dark);
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+      } catch (error) {}
+    })();
+  </script>
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/alalai-logo.png') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,11 +40,12 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive-final.css', v='responsive-1') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/ux-polish.css', v='ux-7') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/refine.css', v='refine-7') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='react/app.css', v='shell-stage-3') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='react/app.css', v='shell-stage-7') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/typography.css', v='typography-4') }}">
   {% if request.endpoint and (request.endpoint.startswith('troubleshoot.') or request.endpoint.startswith('reports.') or request.endpoint.startswith('history.')) %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/interview-layout.css', v='interview-layout-3') }}">
   {% endif %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme-dark.css', v='theme-dark-3') }}">
 </head>
 {% set current_ep = request.endpoint or '' %}
 {% set page_group = 'learning' if current_ep in ('troubleshoot.teach', 'home.learn') or current_ep.startswith('learning.') else 'troubleshooting' if current_ep.startswith('troubleshoot.') or current_ep in ('ai.screenshot', 'reports.current_report') else 'account' if current_ep.startswith('auth.') else 'dashboard' if current_ep.startswith(('history.', 'devices.')) or current_ep == 'reports.session_report' else 'admin' if current_ep.startswith('admin.') else 'home' if current_ep == 'home.home' else '' %}
@@ -52,7 +68,6 @@
     <a href="{{ url_for('home.home') }}">View user site</a>
     {% else %}
     <a class="nav-desktop-hidden" href="{{ url_for('home.home') }}">{{ tr('Home') }}</a>
-    <a class="nav-desktop-hidden" href="{{ url_for('ai.screenshot') }}">{{ tr('Check an error') }}</a>
     {% if current_user.is_authenticated %}
     <a class="nav-desktop-hidden" href="{{ url_for('devices.list_devices') }}">{{ tr('My devices') }}</a>
     <a class="nav-desktop-hidden" href="{{ url_for('home.learn') }}">{{ tr('Learn') }}</a>
@@ -81,6 +96,7 @@
     "sessionManageBase": url_for("history.detail", session_id=0),
     "searchSessions": url_for("history.search_sessions"),
     "learn": url_for("home.learn"), "admin": url_for("admin.dashboard"), "password": url_for("auth.change_password"),
+    "profile": url_for("auth.profile"), "settings": url_for("auth.settings"), "help": url_for("auth.help_page"),
     "adminUsers": url_for("admin.users"), "adminSessions": url_for("admin.sessions"),
     "adminKnowledge": url_for("admin.knowledge"), "adminFiles": url_for("admin.knowledge_files"),
     "adminAi": url_for("admin.ai_settings"), "adminAudit": url_for("admin.audit"),
@@ -102,6 +118,7 @@
     "workspace": tr("Workspace"),
     "recentChats": tr("Recent chats"), "noChats": tr("Your saved troubleshooting chats will appear here."),
     "account": tr("Account"), "logOut": tr("Log out"),
+    "myProfile": "My Profile", "settings": "Settings", "help": "Help",
     "logIn": tr("Log in"), "signUp": tr("Create account"),
     "openMenu": tr("Open menu"), "closeMenu": tr("Close menu"),
     "primaryNavigation": tr("Primary navigation")
@@ -120,8 +137,9 @@
 
   <main id="main-content">{% block content %}{% endblock %}</main>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js" defer></script>
+  <script src="{{ url_for('static', filename='js/theme.js', v='theme-1') }}" defer></script>
   <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
-  <script type="module" src="{{ url_for('static', filename='react/app.js', v='shell-stage-3') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='react/app.js', v='shell-stage-7') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

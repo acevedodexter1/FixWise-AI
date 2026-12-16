@@ -1,12 +1,17 @@
 import secrets
+from io import BytesIO
 
-from flask import Blueprint, current_app, flash, redirect, render_template, request, session, url_for
+from flask import (
+    Blueprint, abort, current_app, flash, redirect, render_template, request,
+    send_file, session, url_for,
+)
 from flask_login import current_user, login_required
 from sqlalchemy.exc import SQLAlchemyError
 
 from services import decision_tree_service as tree
 from services import troubleshooting_service as store
 from services import ai_service
+from services import attachment_service
 from services import brand_service
 from services import conversation_service
 from services import device_service
@@ -14,6 +19,7 @@ from services import knowledge_service
 from services import learning_service as learning
 from services import reference_service
 from services import safety_service
+from services import screenshot_service
 from services import symptom_service
 from services import tutorial_service
 from services.i18n_service import detect_language
@@ -23,6 +29,11 @@ from forms import FeedbackForm
 
 troubleshoot_bp = Blueprint("troubleshoot", __name__, url_prefix="/troubleshoot")
 DEVICE_KINDS = {"laptop": "Laptop", "desktop": "Desktop PC", "router": "Router / Wi-Fi"}  # the home page device cards
+WORKSPACE_DEVICE_KINDS = {
+    **DEVICE_KINDS,
+    "all-in-one": "All-in-one",
+    "other": "Other computer",
+}
 MAX_PROBLEM_LENGTH = 1000
 MAX_REPLY_LENGTH = 500
 MAX_DEVICE_BRAND_LENGTH = 60
@@ -46,6 +57,26 @@ _UNSUPPORTED_CONVERSATION_TERMS = (
 def _describes_router_problem(text):
     lower = (text or "").lower()
     return any(term in lower for term in _ROUTER_PROBLEM_TERMS)
+
+
+def _attachment_context(items, problem, categories, language):
+    """Read brief text from attached images when the AI can see them; failures never block."""
+    if not items or not ai_service.ai_available():
+        return ""
+    parts = []
+    for item in items[:2]:
+        try:
+            analysis = screenshot_service.read_with_ai(
+                (item["mime_type"], item["data"]), problem, categories, language,
+            )
+            piece = " ".join(str(part).strip() for part in (
+                analysis.get("error_text"), analysis.get("summary"),
+            ) if part)
+            if piece:
+                parts.append(piece[:400])
+        except Exception:
+            current_app.logger.warning("Could not read an attached image; continuing with typed problem")
+    return " | ".join(parts)[:800]
 
 
 def _back_home():
@@ -183,11 +214,18 @@ def start():
         if conversation_mode and any(term in problem.lower() for term in _UNSUPPORTED_CONVERSATION_TERMS):
             flash("This version currently supports computer and router troubleshooting. Smartphone and printer support is limited.", "error")
             return _back_home()
+        attachment_items, attachment_error = attachment_service.collect(
+            request.files.getlist("attachments")
+        )
+        if attachment_error:
+            flash(attachment_error, "error")
+            return _back_home()
         # Hazards are referred before any router-specific wording check, so even a
         # brief "may sunog" on the router card still reaches the safety referral.
         referral = safety_service.check_request(problem)
         intake_version = request.form.get("intake_version", "")
-        kind = request.form.get("device_kind", "")
+        kind = request.form.get("device_kind", "").strip()
+        kind_labels = WORKSPACE_DEVICE_KINDS if conversation_mode else DEVICE_KINDS
         is_router = kind == "router"
         # Router fields have their own names so a laptop brand/model can never be
         # submitted for a router, even when JavaScript is unavailable.
@@ -202,13 +240,14 @@ def start():
 
         # A referral is safety-first: it must never be held hostage by a missing brand
         # or model. Normal troubleshooting still requires both fields below.
-        if not referral and not conversation_mode:
+        if not referral:
             if len(brand) > MAX_DEVICE_BRAND_LENGTH:
                 flash(f"Please keep the device brand to {MAX_DEVICE_BRAND_LENGTH} characters or fewer.", "error")
                 return _back_home()
             if len(model) > MAX_DEVICE_MODEL_LENGTH:
                 flash(f"Please keep the device model to {MAX_DEVICE_MODEL_LENGTH} characters or fewer.", "error")
                 return _back_home()
+        if not referral and not conversation_mode:
             if intake_version == "pc-v1" and kind not in DEVICE_KINDS:
                 flash("Choose Laptop PC, Desktop PC or Router / Wi-Fi to continue.", "error")
                 return _back_home()
@@ -259,7 +298,36 @@ def start():
                     "error",
                 )
                 return _back_home()
-        brand_label = saved_brand or brand_service.label(brand_key)
+        if saved_brand:
+            brand_label = saved_brand
+        elif (
+            conversation_mode and brand and brand_key == brand_service.GENERAL
+            and device_service.clean_brand(brand)
+        ):
+            brand_label = device_service.clean_brand(brand)
+        else:
+            brand_label = brand_service.label(brand_key)
+
+        # A saved device is reused as-is; the new conversation workspace also saves
+        # a manually chosen computer once per distinct type/brand/model and bumps
+        # last-used metadata. The old pc-v1 flow keeps creating no device profile.
+        if device is not None and not referral:
+            device_service.record_used(device)
+        elif (
+            conversation_mode and not referral and not is_router
+            and current_user.is_authenticated
+            and device_service.is_meaningful_selection(kind, saved_brand or brand, saved_model or model)
+        ):
+            selected_type = device_service.normalize_type(kind)
+            saved_device = device_service.auto_save(
+                current_user.id,
+                device_type=selected_type,
+                brand=device_service.clean_brand(saved_brand or brand),
+                model=device_service.clean_model(saved_model or model),
+                source="conversation",
+            )
+            if saved_device is not None:
+                device = saved_device
 
         old = session.get("ts")
         if old and old.get("db_id") and store.owned_by(old["db_id"], current_user):
@@ -270,18 +338,43 @@ def start():
             category, node = "unknown", referral
         else:
             categories = {k: v for k, v in tree.CATEGORY_LABELS.items() if k != "unknown"}
+            image_context = _attachment_context(attachment_items, problem, categories, language)
+            analysis_problem = problem
+            if image_context:
+                analysis_problem = (problem + "\nDetails from attached image: " + image_context)[:MAX_PROBLEM_LENGTH]
+            if device is not None:
+                device_snapshot = device.snapshot()
+                ai_device = {
+                    "type": device_snapshot.get("type") or kind_labels.get(kind, ""),
+                    "brand": device_snapshot.get("brand") or (brand_label if (saved_brand or brand) else ""),
+                    "model": device_snapshot.get("model") or (
+                        model_value if model_value != "Not provided" else ""
+                    ),
+                }
+            elif conversation_mode:
+                ai_device = {"type": kind_labels.get(kind, "")}
+                if brand_key != brand_service.GENERAL or device_service.clean_brand(brand):
+                    ai_device["brand"] = brand_label
+                if model_value and model_value != "Not provided":
+                    ai_device["model"] = model_value
+            else:
+                ai_device = {
+                    "type": DEVICE_KINDS.get(kind, ""),
+                    "brand": brand_label,
+                    "model": model_value,
+                }
             analysis = ai_service.analyze_problem(
-                problem, categories, fallback=symptom_service.detect_category,
+                analysis_problem, categories, fallback=symptom_service.detect_category,
                 experience_level=experience_level, language=language,
-                device_info={"type": DEVICE_KINDS.get(kind, ""), "brand": brand_label, "model": model_value},
+                device_info=ai_device,
             )
-            known = knowledge_service.match_error(problem)  # a curated error beats the AI's guess
+            known = knowledge_service.match_error(analysis_problem)  # a curated error beats the AI's guess
             if known and not known.get("generic"):
                 analysis["category"], analysis["category_confidence"] = known["category"], None
                 analysis["low_confidence"] = False
             elif known and analysis["category"] == "unknown":
                 analysis["category"] = known["category"]  # a vague message only fills a gap
-            if (not known or known.get("generic")) and symptom_service.is_usb_detection_problem(problem):
+            if (not known or known.get("generic")) and symptom_service.is_usb_detection_problem(analysis_problem):
                 analysis["category"], analysis["category_confidence"] = "usb", None
                 analysis["low_confidence"] = False
             hint = request.form.get("category_hint", "")  # from the screenshot analyzer
@@ -324,6 +417,8 @@ def start():
 
         # Every interview belongs to the signed-in workspace account from the start.
         db_id = store.create_session(current_user.id, problem, category, node)
+        if db_id and attachment_items:
+            attachment_service.save_for_session(db_id, attachment_items)
         if db_id and device:
             device_service.attach(db_id, device)
         elif db_id and device_info:
@@ -341,6 +436,7 @@ def start():
             "experience_level": experience_level,
             "language": language,
             "device_info": device_info,
+            "attachments": attachment_service.serialized_for_session(db_id) if db_id else [],
             "brand_key": brand_key,
             "device_scope": brand_service.scope_label(brand_key),
             "history": [],
@@ -359,6 +455,20 @@ def start():
     if "ts" in session:
         return redirect(url_for("troubleshoot.interview"))
     return _back_home()
+
+
+@troubleshoot_bp.route("/attachment/<int:attachment_id>")
+@login_required
+def attachment(attachment_id):
+    """Serve an attached image only to the signed-in owner of its session."""
+    item = attachment_service.get_for_session_user(attachment_id, current_user.id)
+    if item is None:
+        abort(404)
+    response = send_file(
+        BytesIO(item.data), mimetype=item.mime_type, download_name=item.filename, max_age=0,
+    )
+    response.headers["Cache-Control"] = "private, no-store"
+    return response
 
 
 @troubleshoot_bp.route("/interview")

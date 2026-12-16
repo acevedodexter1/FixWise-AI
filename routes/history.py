@@ -5,6 +5,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from extensions import db
 from models import TroubleshootingSession
+from services import attachment_service
 from services import decision_tree_service as tree
 from services import device_service
 from services import troubleshooting_service as store
@@ -106,6 +107,7 @@ def detail(session_id):
         timeline=row.timeline(),
         status_labels=STATUS_LABELS,
         category_label=tree.CATEGORY_LABELS.get(row.category, row.category),
+        attachments=attachment_service.serialized_for_session(row.id),
         device=device_service.summary(device_service.snapshot_for(row.id)),
     )
 
@@ -137,6 +139,8 @@ def conversation(session_id):
         outcome=outcome,
         status_labels=STATUS_LABELS,
         category_label=tree.CATEGORY_LABELS.get(row.category, row.category),
+        attachments=attachment_service.serialized_for_session(row.id),
+        device=device_service.summary(device_service.snapshot_for(row.id)),
     )
 
 

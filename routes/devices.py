@@ -39,6 +39,14 @@ def _save(device, form):
     device.model = (form.model.data or "").strip() or None
     device.os = form.os.data
     device.notes = (form.notes.data or "").strip() or None
+    device.source = device.source or "manual"
+    make_default = bool(form.is_default.data)
+    if make_default:
+        others = Device.query.filter_by(user_id=device.user_id)
+        if device.id is not None:
+            others = others.filter(Device.id != device.id)
+        others.update({"is_default": False}, synchronize_session=False)
+    device.is_default = make_default
 
 
 @devices_bp.route("")
@@ -79,14 +87,38 @@ def edit(device_id):
     return render_template("dashboard/add_device.html", form=form, device=device)
 
 
+@devices_bp.route("/<int:device_id>/default", methods=["POST"])
+@login_required
+def make_default(device_id):
+    device = _own_or_404(device_id)
+    name = device.name
+    if device_service.make_default(device) is None:
+        flash("We couldn't update the default device right now. Please try again.", "error")
+        return redirect(url_for("devices.list_devices"))
+    flash(f"{name} is now your default device.", "ok")
+    return redirect(url_for("devices.list_devices"))
+
+
 @devices_bp.route("/<int:device_id>/delete", methods=["POST"])
 @login_required
 def delete(device_id):
     device = _own_or_404(device_id)
     name = device.name
+    was_default = bool(device.is_default)
+    user_id = device.user_id
     # Old reports keep their own copy of the device facts, so only the link is cleared.
     SessionDevice.query.filter_by(device_id=device.id).update({"device_id": None})
     db.session.delete(device)
     if not _commit_or_flash(f"Deleted {name}. Reports you already made keep their device details."):
         return redirect(url_for("devices.list_devices"))
+    if was_default:
+        remaining = Device.query.filter_by(user_id=user_id).order_by(
+            Device.use_count.desc(), Device.name.asc()
+        ).first()
+        if remaining is not None:
+            remaining.is_default = True
+            try:
+                db.session.commit()
+            except SQLAlchemyError:
+                db.session.rollback()
     return redirect(url_for("devices.list_devices"))

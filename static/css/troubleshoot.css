@@ -358,3 +358,15 @@ details[open] > summary .chev { transform: rotate(180deg); }
 }
 @media (prefers-reduced-motion: reduce) { .msg-latest { animation: none; } .chat-thread { scroll-behavior: auto; } }
 
+/* Attached images shown with the problem during troubleshooting and in saved chats. */
+.chat-attachments { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .35rem 0 .65rem; }
+.chat-attachment-link { display: inline-flex; align-items: center; gap: .5rem; max-width: 100%; min-width: 0; padding: .3rem .6rem .3rem .3rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font-size: .82rem; font-weight: 600; text-decoration: none; }
+.chat-attachment-link:hover { border-color: var(--signal); color: var(--signal); }
+.chat-attachment-link:focus-visible { outline: 3px solid rgba(37, 99, 235, .25); outline-offset: 2px; }
+.chat-attachment-link img { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 8px; object-fit: cover; background: var(--surface-soft); }
+.chat-attachment-link span { min-width: 0; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ts > .chat-attachments { margin: .2rem 0 .9rem; }
+.saved-device-context { display: inline-flex; align-items: center; gap: .4rem; margin: 0 0 .55rem; color: var(--muted); font-size: .84rem; }
+@media (max-width: 520px) {
+  .chat-attachment-link span { max-width: 128px; }
+}

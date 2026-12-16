@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Settings A&middot; alalAI{% endblock %}
+{% block content %}{% from "_icons.html" import icon %}
+<section class="wrap legal account-page">
+  <a class="back-link" href="{{ url_for('home.home') }}">{{ icon('arrow-left') }} {{ tr('Back to home') }}</a>
+
+  <header class="legal-head">
+    <p class="eyebrow">Account</p>
+    <h1>Settings</h1>
+    <p class="lead">Manage your sign-in details, saved devices, and privacy choices.</p>
+  </header>
+
+  <div class="legal-card settings-list">
+    <section class="settings-row">
+      <div>
+        <h2>Password and sign-in</h2>
+        <p>Change the password you use to sign in to alalAI.</p>
+      </div>
+      <a class="btn btn-ghost" href="{{ url_for('auth.change_password') }}">Change password</a>
+    </section>
+    <section class="settings-row">
+      <div>
+        <h2>Saved devices</h2>
+        <p>Update or remove the device details used in future troubleshooting reports.</p>
+      </div>
+      <a class="btn btn-ghost" href="{{ url_for('devices.list_devices') }}">My devices</a>
+    </section>
+    <section class="settings-row">
+      <div>
+        <h2>Privacy Notice</h2>
+        <p>Read how your sessions, devices, and feedback are stored and used.</p>
+      </div>
+      <a class="btn btn-ghost" href="{{ url_for('home.privacy') }}">Read notice</a>
+    </section>
+    <p class="hint">Appearance: use the Dark mode button in the page header or at the top of the conversation to switch themes. Your choice stays saved on this device.</p>
+  </div>
+</section>
+{% endblock %}

@@ -25,11 +25,53 @@ def home():
         db.session.rollback()
         current_app.logger.exception("Could not load optional welcome-page testimonials")
         testimonials = []
+    device_rows = device_service.list_for(current_user.id) if current_user.is_authenticated else []
+    brand_options = {
+        "computer": [{"value": key, "label": label} for key, label in brand_service.choices()],
+        "networking": [{"value": key, "label": label} for key, label in brand_service.choices("networking")],
+    }
+    router_models = brand_service.models_for("networking")
+    model_options = {}
+    for brand_key, entries in model_catalog_service.by_brand():
+        model_options[brand_key] = [
+            {
+                "value": entry["label"],
+                "label": entry["label"],
+                "family": entry.get("family", "Popular models"),
+                "image": entry.get("image", ""),
+            }
+            for entry in entries
+        ]
+    for brand_key, names in router_models.items():
+        model_options[brand_key] = [
+            {"value": name, "label": name, "family": "Common router models", "image": ""}
+            for name in names
+        ]
     page_context = dict(
-        devices=device_service.list_for(current_user.id) if current_user.is_authenticated else [],
+        devices=device_rows,
+        workspace_devices=[device_service.serialize(device) for device in device_rows],
+        device_picker_label="Which device is this about?" if device_rows else "",
+        device_types=[
+            {"key": "laptop", "label": "Laptop", "icon": "bi-laptop"},
+            {"key": "desktop", "label": "Desktop PC", "icon": "bi-pc-display"},
+            {"key": "all-in-one", "label": "All-in-one", "icon": "bi-display"},
+            {"key": "other", "label": "Other computer", "icon": "bi-cpu"},
+            {"key": "router", "label": "Router / Wi-Fi", "icon": "bi-router"},
+        ],
+        brand_options=brand_options,
+        model_options=model_options,
+        attachment_config={
+            "maxFiles": 3,
+            "maxBytes": 4 * 1024 * 1024,
+            "accept": "image/png,image/jpeg,image/webp",
+        },
+        device_urls={
+            "manage": url_for("devices.list_devices"),
+            "add": url_for("devices.add"),
+        },
         brand_choices=brand_service.choices(),
         router_brand_choices=brand_service.choices("networking"),
-        router_models=brand_service.models_for("networking"),
+        router_models=router_models,
         language_label="English",
         **model_catalog_service.context(),
     )

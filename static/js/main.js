@@ -291,7 +291,8 @@ document.addEventListener("submit", function (event) {
     if (window.confirm(message)) submit();
     return;
   }
-  const dark = document.body.classList.contains("page-dark");
+  var dark = document.documentElement.getAttribute("data-theme") === "dark" ||
+    document.body.classList.contains("page-dark");
   Swal.fire({
     title: form.dataset.confirmTitle || "Are you sure?",
     text: message,

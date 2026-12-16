@@ -22,7 +22,8 @@
 .saved-device-card { flex-direction: row; align-items: flex-start; justify-content: flex-start; height: auto; min-height: 0; text-align: left; display: flex; gap: .9rem; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 1rem; box-shadow: var(--shadow-sm); }
 .device-icon, .empty-icon { flex: 0 0 44px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 13px; background: var(--signal-soft); color: var(--signal); font-family: var(--heading); font-weight: 700; }
 .device-main { min-width: 0; flex: 1; }
-.device-title-row { display: flex; align-items: center; justify-content: space-between; gap: .7rem; }
+.device-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem .7rem; flex-wrap: wrap; }
+.device-badges { display: inline-flex; align-items: center; justify-content: flex-end; gap: .3rem; flex-wrap: wrap; }
 .dash .device-name { font-size: 1.03rem; overflow-wrap: anywhere; }
 .device-summary { color: var(--muted); font-size: .9rem; display: block; margin-top: .15rem; overflow-wrap: anywhere; }
 .device-notes { color: #47566c; font-size: .88rem; display: block; margin-top: .4rem; overflow-wrap: anywhere; }
@@ -47,6 +48,12 @@
 .badge-escalated { background: var(--warn-soft); color: #805900; }
 .badge-active { background: var(--signal-soft); color: #234bc4; }
 .badge-unresolved { background: #eef1f5; color: #59667a; }
+.badge-default { background: var(--ok-soft); color: #176f4a; }
+.badge-frequent { background: var(--warn-soft); color: #805900; }
+.badge-auto { background: #eef2ff; color: #3b4fa8; }
+.device-default-field .check-row { display: flex; align-items: center; gap: .55rem; margin: 0 0 .25rem; font-weight: 600; font-size: .95rem; cursor: pointer; }
+.device-default-field .check-row input[type="checkbox"] { width: 18px; min-height: 0; height: 18px; flex: 0 0 18px; margin: 0; padding: 0; accent-color: var(--signal); cursor: pointer; }
+.device-default-field .hint { margin: 0 0 0 1.55rem; }
 
 @media (max-width: 560px) {
   .dash { padding-top: 1.6rem; }

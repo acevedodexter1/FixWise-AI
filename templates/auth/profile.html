@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}My Profile A&middot; alalAI{% endblock %}
+{% block content %}{% from "_icons.html" import icon %}
+<section class="wrap legal account-page">
+  <a class="back-link" href="{{ url_for('home.home') }}">{{ icon('arrow-left') }} {{ tr('Back to home') }}</a>
+
+  <header class="legal-head">
+    <p class="eyebrow">Account</p>
+    <h1>My Profile</h1>
+    <p class="lead">The account details alalAI uses for your saved devices, conversations, and reports.</p>
+  </header>
+
+  <div class="legal-card account-card">
+    <dl class="account-details">
+      <dt>Name</dt>
+      <dd>{{ current_user.name }}</dd>
+      <dt>Email</dt>
+      <dd>{{ current_user.email }}</dd>
+      <dt>Account type</dt>
+      <dd>{% if current_user.is_admin %}Administrator{% else %}Personal account{% endif %}</dd>
+    </dl>
+    <div class="account-actions">
+      <a class="btn btn-primary" href="{{ url_for('auth.change_password') }}">{{ icon('key') }} Change password</a>
+      <a class="btn btn-ghost" href="{{ url_for('devices.list_devices') }}">{{ icon('pc-display') }} My devices</a>
+      <a class="btn btn-ghost" href="{{ url_for('auth.settings') }}">{{ icon('gear') }} Settings</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Help &middot; alalAI{% endblock %}
+{% block content %}{% from "_icons.html" import icon %}
+<section class="wrap legal account-page">
+  <a class="back-link" href="{{ url_for('home.home') }}">{{ icon('arrow-left') }} {{ tr('Back to home') }}</a>
+
+  <header class="legal-head">
+    <p class="eyebrow">Support</p>
+    <h1>Help</h1>
+    <p class="lead">Quick answers for starting a session, saving devices, and reviewing your history.</p>
+  </header>
+
+  <div class="legal-card">
+    <h2>Describe the problem</h2>
+    <p>Start from the home page and type what you noticed in plain language. You can also use the microphone button if your browser supports voice input.</p>
+
+    <h2>Follow safe steps</h2>
+    <p>Answer each question or try one guided step at a time. If a step involves opening hardware or risky electrical work, alalAI refers you to a technician instead.</p>
+
+    <h2>Review your history and reports</h2>
+    <p>Saved conversations and reports stay with your account. Use the sidebar to reopen a recent chat, view your devices, or browse earlier sessions.</p>
+
+    <h2>Account and privacy</h2>
+    <p>You can change your password, review saved devices, and read the Privacy Notice from your account pages.</p>
+
+    <div class="account-actions">
+      <a class="btn btn-primary" href="{{ url_for('home.home') }}">Start troubleshooting</a>
+      <a class="btn btn-ghost" href="{{ url_for('home.privacy') }}">Privacy Notice</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -40,6 +40,36 @@ def _ensure_conversation_metadata_columns():
             ))
 
 
+def _ensure_device_metadata_columns():
+    """Add device usage/default metadata to existing databases before ORM requests use it."""
+    columns = {
+        column["name"]
+        for column in inspect(db.engine).get_columns("devices")
+    }
+    statements = []
+    if "source" not in columns:
+        statements.append(
+            "ALTER TABLE devices ADD COLUMN source VARCHAR(20) NOT NULL DEFAULT 'manual'"
+        )
+    if "is_default" not in columns:
+        statements.append(
+            "ALTER TABLE devices ADD COLUMN is_default BOOLEAN NOT NULL DEFAULT FALSE"
+        )
+    if "use_count" not in columns:
+        statements.append(
+            "ALTER TABLE devices ADD COLUMN use_count INTEGER NOT NULL DEFAULT 0"
+        )
+    if "last_used_at" not in columns:
+        statements.append(
+            "ALTER TABLE devices ADD COLUMN last_used_at DATETIME"
+        )
+    if not statements:
+        return
+    with db.engine.begin() as connection:
+        for statement in statements:
+            connection.execute(text(statement))
+
+
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
@@ -169,6 +199,7 @@ def create_app():
         AdminSetting,
         Device,
         Feedback,
+        SessionAttachment,
         SessionDevice,
         TroubleshootingAnswer,
         TroubleshootingSession,
@@ -194,6 +225,7 @@ def create_app():
     with app.app_context():
         db.create_all()
         _ensure_conversation_metadata_columns()
+        _ensure_device_metadata_columns()
 
     return app
 

@@ -311,6 +311,33 @@ def change_password():
     return render_template("auth/change_password.html", form=form)
 
 
+@auth_bp.route("/account/profile")
+@login_required
+def profile():
+    return render_template("auth/profile.html")
+
+
+@auth_bp.route("/profile")
+def profile_alias():
+    return redirect(url_for("auth.profile"))
+
+
+@auth_bp.route("/account/settings")
+@login_required
+def settings():
+    return render_template("auth/settings.html")
+
+
+@auth_bp.route("/settings")
+def settings_alias():
+    return redirect(url_for("auth.settings"))
+
+
+@auth_bp.route("/help")
+def help_page():
+    return render_template("help.html")
+
+
 @auth_bp.route("/logout", methods=["POST"])  # POST + CSRF: a link/image on another site must not log users out
 def logout():
     logout_user()

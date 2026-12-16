@@ -5,7 +5,20 @@
 {% block footer %}{% if node.type not in ('question', 'step') %}{{ super() }}{% endif %}{% endblock %}
 
 {% block content %}
-{% from "_icons.html" import icon %}
+{% from "_icons.html" import icon %}{% from "_theme_toggle.html" import theme_toggle %}
+
+{% macro attachment_strip(items) %}
+  {% if items %}
+  <div class="chat-attachments" aria-label="{{ tr('Attached images') }}">
+    {% for a in items %}
+    <a class="chat-attachment-link" href="{{ url_for('troubleshoot.attachment', attachment_id=a.id) }}" target="_blank" rel="noopener noreferrer" title="{{ a.filename }}">
+      <img src="{{ url_for('troubleshoot.attachment', attachment_id=a.id) }}" alt="{{ a.filename }}" loading="lazy" />
+      <span>{{ a.filename }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endmacro %}
 
 {% macro restart_btn(label, cls) %}<form class="inline-form" method="post" action="{{ url_for('troubleshoot.restart') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="{{ cls }}">{{ icon('arrow-counterclockwise') }} {{ label }}</button></form>{% endmacro %}
 
@@ -62,6 +75,7 @@
       <span class="chat-avatar">{{ icon('wrench-adjustable-circle-fill') }}</span>
       <div><h1>{{ tc(category_label or 'Troubleshooting', conversation_language) }}</h1><p>{{ {'non_tech': 'Simple language', 'beginner': 'Guided explanations', 'professional': 'Technician detail'}.get(experience_level, 'Guided explanations') }} · {{ 'one step at a time' }}</p>{% if ts.device_info %}<small class="device-context">{{ ts.device_info.type }}{% if ts.device_info.brand %} · {{ ts.device_info.brand }}{% endif %}{% if ts.device_info.model %} {{ ts.device_info.model }}{% endif %}</small>{% endif %}</div>
     </div>
+    {{ theme_toggle('chat-head-theme') }}
     {{ restart_btn(tr('Start over'), 'btn btn-ghost btn-sm') }}
   </div>
 
@@ -77,6 +91,7 @@
 
   <div class="chat-thread" id="chat-thread" tabindex="0" aria-label="{{ tr('Conversation') }}">
     <div class="msg user studio-problem">{{ ts.problem }}</div>
+    {{ attachment_strip(ts.get('attachments', [])) }}
     {% for h in ts.history %}
       <div class="chat-bot-turn chat-history-turn">
         <span class="chat-bot-avatar" aria-hidden="true">{{ icon('wrench-adjustable-circle-fill') }}</span>
@@ -198,9 +213,11 @@
 {% else %}
 <section class="ts wrap studio-result">
   <div class="ts-top">
-    <div><div class="eyebrow">{{ tr('Guided troubleshooting') }}</div><h1>{{ category_label or 'Troubleshooting' }}</h1>{% if ts.device_info %}<p class="device-context">{{ tr('Device:') }} {{ ts.device_info.type }}{% if ts.device_info.brand %} · {{ ts.device_info.brand }}{% endif %}{% if ts.device_info.model %} {{ ts.device_info.model }}{% endif %}</p>{% endif %}</div>
+    <div><div class="eyebrow">{{ tr('Guided troubleshooting') }}</div><h1>{{ category_label or 'Troubleshooting' }}</h1>{% if ts.device_info %}<p class="device-context">{{ tr('Device:') }} {{ ts.device_info.type }}{% if ts.device_info.brand %} &middot; {{ ts.device_info.brand }}{% endif %}{% if ts.device_info.model %} {{ ts.device_info.model }}{% endif %}</p>{% endif %}</div>
+    {{ theme_toggle() }}
     {{ restart_btn(tr('Start over'), 'btn btn-ghost btn-sm') }}
   </div>
+  {{ attachment_strip(ts.get('attachments', [])) }}
 
   {% if node.type == 'resolved' %}
     <div class="card card-ok result-card">

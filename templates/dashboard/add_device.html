@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% block title %}{% if device %}Edit device{% else %}Add a device{% endif %} · alalAI{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
-{% block content %}{% from "_icons.html" import icon %}
+{% block content %}{% from "_icons.html" import icon %}{% from "_theme_toggle.html" import theme_toggle %}
 <section class="auth wrap device-form-page">
-  <a class="back-link" href="{{ url_for('devices.list_devices') }}">{{ icon('arrow-left') }} My devices</a>
+  <div class="subpage-topbar"><a class="back-link" href="{{ url_for('devices.list_devices') }}">{{ icon('arrow-left') }} My devices</a>{{ theme_toggle() }}</div>
   <div class="auth-header"><div class="eyebrow">Device details</div><h1>{% if device %}Edit device{% else %}Add a device{% endif %}</h1><p class="lead">Only add what you know. You can update these details later.</p></div>
   <form method="post" class="auth-form" novalidate>
     {{ form.hidden_tag() }}
@@ -14,6 +14,11 @@
       <div class="field">{{ form.brand.label }}{{ form.brand(placeholder="Acer", autocomplete="off") }}{% for e in form.brand.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
       <div class="field">{{ form.model.label }}{{ form.model(placeholder="Aspire 5 A515", autocomplete="off") }}{% for e in form.model.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
       <div class="field span-2">{{ form.notes.label }}{{ form.notes(rows=4, placeholder="Anything useful for a technician to know.") }}<p class="hint">Up to 300 characters.</p>{% for e in form.notes.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
+      <div class="field span-2 device-default-field">
+        <label class="check-row" for="is_default">{{ form.is_default() }}<span>Set as default device</span></label>
+        <p class="hint">Your default device is highlighted first when you start troubleshooting.</p>
+        {% for e in form.is_default.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
     </div>
     <div class="actions form-actions"><button type="submit" class="btn btn-primary">{{ form.submit.label.text }}</button><a class="btn btn-ghost" href="{{ url_for('devices.list_devices') }}">Cancel</a></div>
   </form>

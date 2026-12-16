@@ -6,6 +6,7 @@ from .ai_analysis import AIAnalysis
 from .ai_lesson import AILesson
 from .device import Device
 from .session_device import SessionDevice
+from .session_attachment import SessionAttachment
 from .feedback import Feedback
 from .admin_setting import AdminSetting
 from .admin_audit import AdminAudit

@@ -6,7 +6,7 @@ from flask import current_app
 
 from extensions import db
 from models import (
-    AIAnalysis, AILesson, SessionDevice, TroubleshootingAnswer,
+    AIAnalysis, AILesson, SessionAttachment, SessionDevice, TroubleshootingAnswer,
     TroubleshootingSession, TroubleshootingStep,
 )
 from services import brand_service
@@ -38,7 +38,10 @@ def create_session(user_id, problem, category, node):
 
 def stage_session_delete(row):
     """Stage removal of a session and all dependent records in the current transaction."""
-    for model in (AIAnalysis, AILesson, TroubleshootingAnswer, TroubleshootingStep, SessionDevice):
+    for model in (
+        AIAnalysis, AILesson, SessionAttachment, TroubleshootingAnswer,
+        TroubleshootingStep, SessionDevice,
+    ):
         db.session.query(model).filter(model.session_id == row.id).delete(synchronize_session=False)
     db.session.delete(row)
 
