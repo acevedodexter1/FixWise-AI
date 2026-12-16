@@ -11,7 +11,7 @@
 
 
 
-.conversation-card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 1rem; box-shadow: var(--shadow-sm); margin: 1rem 0; max-height: min(52vh, 520px); overflow-y: auto; overscroll-behavior: contain; scroll-behavior: smooth; }
+.conversation-card { background: #fff; border: 1px solid #e3e8f0; border-radius: 18px; padding: 1rem; box-shadow: 0 6px 20px rgba(31,55,88,.05); margin: 1rem 0; max-height: min(52vh, 520px); overflow-y: auto; overscroll-behavior: contain; scroll-behavior: smooth; }
 .conversation-card::-webkit-scrollbar { width: 10px; }
 .conversation-card::-webkit-scrollbar-thumb { background: rgba(18,32,51,.18); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
 .conversation-card::-webkit-scrollbar-track { background: transparent; }
@@ -43,7 +43,8 @@ details summary { cursor: pointer; color: var(--signal); font-weight: 600; }
 .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; align-items: center; }
 .report-callout { margin-top: 1rem; padding: .9rem 1rem; background: #fbf7ec; border: 1px solid #ecdfbd; border-radius: 12px; }
 .report-callout p { margin: .2rem 0 0; color: #735c2c; }
-.after-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; justify-content: space-between; margin-top: 1rem; }
+.after-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; justify-content: space-between; margin-top: 1rem; min-width:0; max-width:100%; }
+.after-actions .btn, .after-actions .link-btn, .after-actions button { max-width:100%; min-width:0; white-space:normal; overflow-wrap:anywhere; word-break:break-word; }
 .after-actions form { margin: 0; }
 .note { color: var(--muted); font-size: .9rem; }
 

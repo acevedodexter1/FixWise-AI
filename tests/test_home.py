@@ -19,11 +19,15 @@ def _chips(html):
     return re.findall(r'<button type="button"[^>]*data-text="([^"]+)"', html)
 
 
-def test_home_has_laptop_desktop_and_router_cards(client):
+def test_home_has_one_conversation_composer_without_device_cards(client):
     html = _home_html(client)
-    assert 'name="device_kind" value="laptop"' in html
-    assert 'name="device_kind" value="desktop"' in html
-    assert 'name="device_kind" value="router"' in html
+    assert 'id="chat-welcome"' in html
+    assert 'id="chat-welcome-props"' in html
+    assert 'name="device_kind"' not in html
+    assert 'name="device_brand"' not in html
+    assert 'name="device_model"' not in html
+    assert 'studio-deck' not in html
+    assert 'data-device-fields="computer"' not in html
 
 
 def test_removed_devices_are_not_offered(client):
@@ -31,24 +35,19 @@ def test_removed_devices_are_not_offered(client):
     assert "Coming soon" not in html
     assert "Mobile phone" not in html and 'value="mobile"' not in html
     assert "My printer will not print." not in html
-    assert html.count('type="radio"') == 3
+    assert html.count('type="radio"') == 0
 
 
-def test_pc_intake_asks_for_type_required_brand_and_model(client):
+def test_conversation_intake_is_loaded_without_preselection(client):
     with client.session_transaction() as browser_session:
         browser_session["experience_level"] = "beginner"
         browser_session["language"] = "en"
         browser_session["onboarding_complete"] = True
     html = page(client, "/")
-
-    assert 'name="intake_version" value="pc-v1"' in html
-    assert 'name="device_kind" value="laptop" required' in html
-    assert 'name="device_kind" value="desktop" required' in html
-    assert 'name="device_kind" value="router" required' in html
-    assert 'id="device_brand" name="device_brand"' in html
-    assert 'id="device_model" name="device_model" type="text" maxlength="80"' in html
-    # Brand/model checks move to the server so both device sections work without JS.
-    assert 'name="device_brand" required' not in html
+    assert 'id="chat-welcome"' in html
+    assert 'chat-welcome-props' in html
+    assert 'studio-deck' not in html
+    assert 'device_kind" value="laptop"' not in html
 
 
 def test_pc_intake_validates_device_type_and_brand_on_the_server(client):
@@ -105,40 +104,43 @@ def test_the_page_is_set_up_for_small_screens(client):
     assert 'name="viewport" content="width=device-width, initial-scale=1' in page(client, "/")
 
 
-def test_welcome_page_is_the_first_route_even_when_old_preferences_exist(client):
+def test_old_preferences_no_longer_block_the_conversation_dashboard(client):
     with client.session_transaction() as browser_session:
         browser_session["experience_level"] = "professional"
         browser_session["language"] = "tl"
 
     html = page(client, "/")
-    assert "Maligayang pagdating sa alalAI" in html
-    assert 'name="experience_level" value="professional" checked' in html
-    assert 'name="device_kind" value="laptop"' not in html
+    assert 'id="chat-welcome"' in html
+    assert "Choose your guidance level" not in html
+    assert "Choose your language" not in html
 
 
-def test_home_is_unlocked_only_after_both_onboarding_steps(client):
-    first = client.post("/experience", data={"experience_level": "non_tech"})
-    assert first.status_code == 302 and "/language" in first.headers["Location"]
-    assert "Welcome to alalAI" in client.get("/").get_data(as_text=True)
+def test_legacy_onboarding_routes_redirect_to_the_conversation_dashboard(client):
+    experience = client.post("/experience", data={"experience_level": "non_tech"})
+    assert experience.status_code == 302
+    assert experience.headers["Location"].endswith("/")
 
     response = client.post("/language", data={"language": "ceb"}, follow_redirects=True)
     html = response.get_data(as_text=True)
-    assert 'name="device_kind" value="laptop"' in html
-    assert "Welcome to alalAI" not in html
+    assert 'id="chat-welcome"' in html
+    assert "Choose your guidance level" not in html
+    assert "Choose your language" not in html
     with client.session_transaction() as browser_session:
         assert browser_session["experience_level"] == "non_tech"
-        assert browser_session["language"] == "ceb"
+        # UI language is fixed to English; legacy language preference must not change app UI.
+        assert browser_session.get("language", "en") == "en"
         assert browser_session["onboarding_complete"] is True
         assert "onboarding_level_selected" not in browser_session
 
 
-@pytest.mark.parametrize("text", _chips(open("templates/home.html", encoding="utf-8").read()))
-def test_every_quick_problem_reaches_a_real_category_without_the_ai(text):
+@pytest.mark.parametrize("text", [
+    "My laptop is very slow and keeps freezing.",
+    "There is no sound from my speakers.",
+    "My screen is black.",
+    "My computer shows a blue screen.",
+])
+def test_common_free_text_still_reaches_a_real_category_without_the_ai(text):
     assert symptom_service.detect_category(text) != "unknown", text
-
-
-def test_there_are_quick_problems_to_tap(client):
-    assert len(_chips(_home_html(client))) >= 8
 
 
 def test_the_chosen_device_card_is_remembered(client):
@@ -174,6 +176,19 @@ def test_router_card_uses_the_network_flow_and_keeps_brand_and_model(client):
         assert ts["device_info"]["model"] == "AX1800"
 
 
+def test_conversation_mode_redirects_unsupported_smartphone_and_printer_scope(client):
+    for problem in ("My Android phone is overheating", "My printer will not print"):
+        response = client.post("/troubleshoot", data={
+            "intake_version": "conversation-v1",
+            "device_brand": "General",
+            "device_model": "Not provided",
+            "problem": problem,
+        }, follow_redirects=True)
+        assert "Smartphone and printer support is limited" in response.get_data(as_text=True)
+        with client.session_transaction() as browser_session:
+            assert "ts" not in browser_session
+
+
 def test_router_card_rejects_an_unrelated_description(client):
     response = client.post("/troubleshoot", data={
         "intake_version": "pc-v1", "device_kind": "router", "device_brand": "TP-Link",
@@ -184,17 +199,18 @@ def test_router_card_rejects_an_unrelated_description(client):
         assert "ts" not in browser_session
 
 
-def test_router_intake_shows_only_network_brands_and_models(client):
-    router_html = _home_html(client).split('data-device-fields="router"', 1)[1].split("</form>", 1)[0]
-    assert "TP-Link" in router_html and "Archer AX1800" in router_html
-    assert "NETGEAR" in router_html and "Orbi RBK20" in router_html
-    assert "HP Spectre x360 16" not in router_html
-    assert "ThinkPad" not in router_html
-    assert 'id="router_brand" name="router_brand"' in router_html
-    assert 'id="router_model" name="router_model"' in router_html
-    assert "router_brand\" disabled" not in router_html
-    assert "router_model\" disabled" not in router_html
-    assert "Acer" not in router_html and "Aspire 5" not in router_html
+def test_router_conversation_mode_starts_the_network_flow(client):
+    response = client.post("/troubleshoot", data={
+        "intake_version": "conversation-v1",
+        "device_kind": "router",
+        "device_brand": "General",
+        "device_model": "Not provided",
+        "problem": "My Wi-Fi is connected but the internet is slow",
+    })
+    assert response.status_code == 302
+    with client.session_transaction() as browser_session:
+        assert browser_session["ts"]["category"] == "network"
+        assert browser_session["ts"]["analysis"]["device"] == "Router / Wi-Fi"
 
 
 def test_router_flow_has_its_own_start_node(client):
@@ -266,9 +282,8 @@ def test_router_card_ignores_a_laptop_brand_when_router_fields_are_present(clien
         assert browser_session["ts"]["device_info"]["brand"] == "D-Link"
 
 
-def test_studio_deck_keeps_both_device_sets_without_javascript(client):
+def test_conversation_ui_does_not_require_javascript_device_sets(client):
     html = _home_html(client)
-    assert 'data-device-fields="computer"' in html
-    assert 'data-device-fields="router"' in html
-    assert 'data-device-fields="router" hidden' not in html
-    assert "noscript-note" in html
+    assert 'id="chat-welcome"' in html
+    assert 'chat-welcome-props' in html
+    assert "data-device-fields" not in html

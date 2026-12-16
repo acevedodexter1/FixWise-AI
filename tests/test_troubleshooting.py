@@ -1,4 +1,6 @@
 import copy
+from html import unescape
+import json
 
 import pytest
 
@@ -7,10 +9,29 @@ from extensions import db
 from models import TroubleshootingAnswer, TroubleshootingSession, TroubleshootingStep
 from services import decision_tree_service as tree
 from services import ai_service
+from services import troubleshooting_service as store
 
 
 CATEGORIES = ["display", "network", "audio", "performance", "usb",
               "input", "bluetooth", "battery", "storage", "overheating", "malware_popups"]
+
+
+def test_duplicate_answer_submission_is_saved_once(client):
+    with client.application.app_context():
+        from models import User
+        user = User.query.first()
+        assert user is not None
+        db_id = store.create_session(user.id, "Test duplicate answer", "unknown", tree.PICK_NODE)
+        assert db_id is not None
+        node = tree.get_node(tree.PICK_NODE)
+        entry = {"text": node["text"], "answer": node["options"][0]["label"]}
+        next_node = node["options"][0]["next"]
+
+        assert store.record_progress(db_id, 1, node, entry, next_node, "display") is True
+        assert store.record_progress(db_id, 1, node, entry, next_node, "display") is True
+        assert TroubleshootingAnswer.query.filter_by(
+            session_id=db_id, position=1, question=entry["text"], answer=entry["answer"]
+        ).count() == 1
 
 
 def _category(**overrides):
@@ -99,6 +120,177 @@ def test_guest_resolves_network_problem(client):
     assert "A temporary DNS problem." in page(client)
 
 
+@pytest.mark.parametrize(
+    "problem,category,start_node,prompt",
+    [
+        ("My computer suddenly has no sound.", "audio", "a_start",
+         "Did the sound stop after you plugged in or removed headphones, speakers or a Bluetooth device?"),
+        ("Walang tunog ang laptop ko.", "audio", "a_start",
+         "Nawala ba ang tunog matapos mong magsaksak o magtanggal ng headphones, speaker, o Bluetooth device?"),
+        ("Walay tingog akong laptop.", "audio", "a_start",
+         "Nawala ba ang tingog human nimo mosaksak o motangtang og headphones, speaker, o Bluetooth device?"),
+        ("My laptop is connected to Wi-Fi but has no internet.", "network", "n_start",
+         "Does your computer say it is connected to Wi-Fi?"),
+        ("Nakakonekta sa Wi-Fi pero walang internet.", "network", "n_start",
+         "Sinasabi ba ng computer mo na nakakonekta ito sa Wi-Fi?"),
+        ("Naka-connect sa Wi-Fi pero walay internet.", "network", "n_start",
+         "Nag-ingon ba ang computer nga konektado kini sa Wi-Fi?"),
+        ("My computer keeps freezing.", "performance", "p_start",
+         "Which best describes the problem: one app hangs, the whole computer freezes, or the computer restarts by itself?"),
+        ("Ang bagal ng computer ko.", "performance", "p_start",
+         "Alin ang pinakatugma sa problema: nagha-hang ang isang app, nagye-yelo ang buong computer, o kusa itong nagre-restart?"),
+        ("Hinay kaayo akong computer.", "performance", "p_start",
+         "Unsa ang pinakatukma sa problema: mohunong ang usa ka app, mo-freeze ang tibuok computer, o mo-restart kini nga siya ra?"),
+        ("My microphone is not detected.", "audio", "a_mic_start",
+         "Is the microphone missing in every app, or only one?"),
+        ("Hindi gumagana ang microphone ko.", "audio", "a_mic_start",
+         "Hindi ba makita ang mikropono sa lahat ng app, o sa iisang app lang?"),
+        ("Dili moandar akong microphone.", "audio", "a_mic_start",
+         "Dili ba makita ang mikropono sa tanang app, o sa usa ra ka app?"),
+    ],
+)
+def test_requested_multilingual_problems_start_relevant_flow(client, problem, category, start_node, prompt):
+    html = start(client, problem)
+    with client.session_transaction() as browser_session:
+        ts = browser_session["ts"]
+        assert ts["category"] == category
+        assert ts["node"] == start_node
+        node = tree.get_node(start_node)
+        next_node = node["options"][0]["next"]
+        revision = ts["revision"]
+
+    assert prompt in html
+    assert 'name="choice"' in html
+    response = client.post(
+        "/troubleshoot/answer",
+        data={"choice": "0", "expected_node": start_node, "revision": str(revision)},
+        follow_redirects=True,
+    )
+    assert response.status_code == 200
+    with client.session_transaction() as browser_session:
+        ts = browser_session["ts"]
+        assert ts["node"] == next_node
+        assert ts["history"][-1]["node_id"] == start_node
+
+
+@pytest.mark.parametrize(
+    "problem,choices,expected_category,expected_node",
+    [
+        ("My computer suddenly has no sound.", ["1", "fixed"], "audio", "a_done_volume"),
+        ("Walang tunog ang laptop ko.", ["1", "fixed"], "audio", "a_done_volume"),
+        ("Walay tingog akong laptop.", ["1", "fixed"], "audio", "a_done_volume"),
+        ("My laptop is connected to Wi-Fi but has no internet.", ["0", "0", "fixed"], "network", "n_done_dns"),
+        ("Nakakonekta sa Wi-Fi pero walang internet.", ["0", "0", "fixed"], "network", "n_done_dns"),
+        ("Naka-connect sa Wi-Fi pero walay internet.", ["0", "0", "fixed"], "network", "n_done_dns"),
+        ("My computer keeps freezing.", ["1", "0", "fixed"], "performance", "p_done_taskmgr"),
+        ("Ang bagal ng computer ko.", ["1", "0", "fixed"], "performance", "p_done_taskmgr"),
+        ("Hinay kaayo akong computer.", ["1", "0", "fixed"], "performance", "p_done_taskmgr"),
+        ("My microphone is not detected.", ["1", "1", "not_fixed"], "audio", "a_mic_escalate"),
+        ("Hindi gumagana ang microphone ko.", ["1", "1", "not_fixed"], "audio", "a_mic_escalate"),
+        ("Dili moandar akong microphone.", ["1", "1", "not_fixed"], "audio", "a_mic_escalate"),
+    ],
+)
+def test_requested_multilingual_flows_keep_context_through_completion(
+        client, problem, choices, expected_category, expected_node):
+    from services import i18n_service
+
+    start(client, problem)
+    with client.session_transaction() as browser_session:
+        expected_language = {"Walang": "tl", "Walay": "ceb", "Nakakonekta": "tl",
+                             "Naka-connect": "ceb", "Ang": "tl", "Hinay": "ceb",
+                             "Hindi": "tl", "Dili": "ceb"}.get(problem.split()[0], "en")
+        assert browser_session["ts"]["language"] == expected_language
+        assert browser_session["ts"]["category"] == expected_category
+
+    for choice in choices:
+        with client.session_transaction() as browser_session:
+            ts = browser_session["ts"]
+            node_id = ts["node"]
+            revision = ts["revision"]
+        response = client.post(
+            "/troubleshoot/answer",
+            data={"choice": choice, "expected_node": node_id, "revision": str(revision)},
+            follow_redirects=True,
+        )
+        assert response.status_code == 200
+        with client.session_transaction() as browser_session:
+            ts = browser_session["ts"]
+            assert ts["history"]
+            assert ts["category"] == expected_category
+            current_node = tree.get_node(ts["node"])
+            language = ts["language"]
+        if language != "en":
+            rendered = unescape(response.get_data(as_text=True))
+            for field in ("text", "why", "title", "do", "expect", "cause", "learn", "reason", "technical"):
+                value = current_node.get(field)
+                if isinstance(value, str):
+                    translated = i18n_service.TRANSLATIONS.get(value, {}).get(language)
+                    assert translated, f"Missing {language} translation for {field}: {value}"
+                    assert translated in rendered, f"Unrendered {language} translation for {field}: {value}"
+            for field in ("options", "causes"):
+                for item in current_node.get(field, []):
+                    value = item.get("label") if isinstance(item, dict) else item
+                    if not isinstance(value, str):
+                        continue
+                    translated = i18n_service.TRANSLATIONS.get(value, {}).get(language)
+                    assert translated, f"Missing {language} translation for {field}: {value}"
+                    assert translated in rendered, f"Unrendered {language} translation for {field}: {value}"
+
+    with client.session_transaction() as browser_session:
+        ts = browser_session["ts"]
+        assert ts["node"] == expected_node
+        assert len(ts["history"]) == len(choices)
+
+
+def test_mixed_language_problem_keeps_local_language_and_primary_symptom(client):
+    start(client, "Walang sound ang laptop ko pero Wi-Fi is connected.")
+    with client.session_transaction() as browser_session:
+        assert browser_session["ts"]["language"] == "tl"
+        assert browser_session["ts"]["category"] == "audio"
+        assert browser_session["ts"]["node"] == "a_start"
+
+
+def test_microphone_workflow_requires_a_reported_microphone_failure():
+    from services import symptom_service
+
+    assert symptom_service.is_microphone_problem("Dili moandar akong microphone.")
+    assert symptom_service.is_microphone_problem("My microphone is not detected.")
+    assert not symptom_service.is_microphone_problem(
+        "My microphone works, but there is no sound from the speakers."
+    )
+
+
+def test_unexpected_bisaya_reply_does_not_advance_the_active_question(client):
+    start(client, "Walay tingog akong laptop.")
+    response = client.post(
+        "/troubleshoot/reply",
+        data={"message": "Ambot lang"},
+        follow_redirects=True,
+    )
+    assert response.status_code == 200
+    with client.session_transaction() as browser_session:
+        assert browser_session["ts"]["language"] == "ceb"
+        assert browser_session["ts"]["node"] == "a_start"
+        assert browser_session["ts"]["reply_draft"] == "Ambot lang"
+
+
+def test_new_problem_starts_without_previous_conversation_context(client):
+    start(client, "my computer has no sound")
+    client.post("/troubleshoot/answer", data={"choice": "0"})
+    with client.session_transaction() as browser_session:
+        old_session_id = browser_session["ts"]["db_id"]
+        assert browser_session["ts"]["history"]
+
+    start(client, "my laptop is connected to Wi-Fi but has no internet")
+    with client.session_transaction() as browser_session:
+        ts = browser_session["ts"]
+        assert ts["db_id"] != old_session_id
+        assert ts["problem"] == "my laptop is connected to Wi-Fi but has no internet"
+        assert ts["category"] == "network"
+        assert ts["node"] == "n_start"
+        assert ts["history"] == []
+
+
 def test_already_tried_skips_the_step(client):
     start(client, "there is no sound from my speakers")
     client.post("/troubleshoot/answer", data={"choice": "1"})       # not after plugging anything in
@@ -166,6 +358,34 @@ def test_chat_reply_uses_ai_to_map_natural_language_to_a_tree_choice(client, mon
         assert browser_session["ts"]["history"][-1]["answer"] == (
             "The power light changes or goes off, or the laptop shuts down again"
         )
+
+
+def test_ai_reply_classifier_receives_prior_conversation_answers(client, monkeypatch):
+    start(client, "my computer has no sound")
+    client.post(
+        "/troubleshoot/answer",
+        data={"choice": "0"},
+        follow_redirects=True,
+    )
+    monkeypatch.setitem(client.application.config, "AI_API_KEY", "test-key")
+    captured = {}
+
+    def classify(prompt, user_text, **kwargs):
+        captured.update(json.loads(user_text))
+        return '{"choice":"not_fixed"}'
+
+    monkeypatch.setattr(ai_service, "_call_model", classify)
+    response = client.post(
+        "/troubleshoot/reply",
+        data={"message": "It still is not fixed."},
+        follow_redirects=True,
+    )
+    assert response.status_code == 200
+    assert captured["previous_answers"] == [{
+        "question": tree.get_node("a_start")["text"],
+        "answer": tree.get_node("a_start")["options"][0]["label"],
+    }]
+    assert captured["user_reply"] == "It still is not fixed."
 
 
 def test_unclear_chat_reply_keeps_draft_and_current_question(client):

@@ -113,6 +113,200 @@ TRANSLATIONS = {
     "Overheating & fan noise": {"tl": "Sobrang init at ingay ng bentilador", "ceb": "Sobra nga kainit ug kasaba sa bentilador"},
     "Scam pop-ups & malware": {"tl": "Mga mapanlinlang na pop-up at malware", "ceb": "Mga malimbong nga pop-up ug malware"},
     "Not sure yet": {"tl": "Hindi pa matukoy", "ceb": "Dili pa sigurado"},
+    "Did the sound stop after you plugged in or removed headphones, speakers or a Bluetooth device?": {
+        "tl": "Nawala ba ang tunog matapos mong magsaksak o magtanggal ng headphones, speaker, o Bluetooth device?",
+        "ceb": "Nawala ba ang tingog human nimo mosaksak o motangtang og headphones, speaker, o Bluetooth device?",
+    },
+    "Windows sends sound to one output device at a time, and changes in connected devices can switch it.": {
+        "tl": "Isang output device lang ang pinaggagalingan ng tunog ng Windows. Kapag nagbago ang mga nakakabit na device, puwedeng mapalitan ito.",
+        "ceb": "Usa ra ka output device ang padad-an og tingog sa Windows. Kung mausab ang mga nakakonektang device, mahimo usab kini mausab.",
+    },
+    "Yes": {"tl": "Oo", "ceb": "Oo"},
+    "No": {"tl": "Hindi", "ceb": "Dili"},
+    "Is the microphone missing in every app, or only one?": {
+        "tl": "Hindi ba makita ang mikropono sa lahat ng app, o sa iisang app lang?",
+        "ceb": "Dili ba makita ang mikropono sa tanang app, o sa usa ra ka app?",
+    },
+    "Only one app": {"tl": "Sa iisang app lang", "ceb": "Sa usa ra ka app"},
+    "Every app": {"tl": "Sa lahat ng app", "ceb": "Sa tanang app"},
+    "I am not sure": {"tl": "Hindi ako sigurado", "ceb": "Dili ko sigurado"},
+    "Does the microphone appear under Settings > System > Sound > Input?": {
+        "tl": "Nakikita ba ang mikropono sa Settings > System > Sound > Input?",
+        "ceb": "Makita ba ang mikropono sa Settings > System > Sound > Input?",
+    },
+    "Yes, it appears": {"tl": "Oo, nakikita ito", "ceb": "Oo, makita kini"},
+    "No, it is missing": {"tl": "Hindi, hindi ito nakikita", "ceb": "Dili, dili kini makita"},
+    "I cannot check right now": {
+        "tl": "Hindi ko ito masuri ngayon",
+        "ceb": "Dili nako kini masusi karon",
+    },
+    "This checks whether Windows detects the microphone before troubleshooting an individual app.": {
+        "tl": "Sinusuri nito kung nakikita ng Windows ang mikropono bago ayusin ang isang app.",
+        "ceb": "Gisusi niini kung makita ba sa Windows ang mikropono una sulbaron ang usa ka app.",
+    },
+    "Check whether Windows lists the microphone device": {
+        "tl": "Tingnan kung nakalista sa Windows ang mikropono",
+        "ceb": "Susiha kung gilista sa Windows ang mikropono",
+    },
+    "If it is an external microphone, reconnect it and try another available port. Then open Device Manager and look under Audio inputs and outputs. Note whether the microphone appears or has a warning icon; do not uninstall it.": {
+        "tl": "Kung panlabas na mikropono ito, ikabit ulit at subukan sa ibang port. Buksan ang Device Manager at tingnan sa Audio inputs and outputs. Itala kung lumilitaw ang mikropono o may warning icon; huwag itong i-uninstall.",
+        "ceb": "Kung external nga mikropono kini, ikonektar pag-usab ug sulayi sa laing port. Ablihi ang Device Manager ug tan-awa ang Audio inputs and outputs. Isulat kung makita ang mikropono o adunay warning icon; ayaw kini i-uninstall.",
+    },
+    "This separates a connection or device-detection issue from an app setting.": {
+        "tl": "Malalaman dito kung koneksyon o pagkakita ng device ang problema, sa halip na setting ng app.",
+        "ceb": "Mailhan niini kung koneksyon o pagkakita sa device ang problema, dili setting sa app.",
+    },
+    "The microphone should appear in Windows input settings after a successful reconnection.": {
+        "tl": "Dapat lumitaw ang mikropono sa Windows input settings kapag maayos na itong naikabit ulit.",
+        "ceb": "Kinahanglan makita ang mikropono sa Windows input settings human kini makonektar pag-usab.",
+    },
+    "Windows still does not list the microphone after the safe connection check. A driver, device setting or hardware issue may need further diagnosis.": {
+        "tl": "Hindi pa rin nakalista sa Windows ang mikropono matapos suriin ang koneksyon. Maaaring kailanganing suriin pa ang driver, setting ng device, o hardware.",
+        "ceb": "Wala gihapon gilista sa Windows ang mikropono human sa luwas nga pagsusi sa koneksyon. Basin kinahanglan susihon pa ang driver, setting sa device, o hardware.",
+    },
+    "Microphone device or connection issue": {
+        "tl": "Problema sa mikropono o koneksyon nito",
+        "ceb": "Problema sa mikropono o sa koneksyon niini",
+    },
+    "Audio input driver or Windows device setting": {
+        "tl": "Audio input driver o setting ng device sa Windows",
+        "ceb": "Audio input driver o setting sa device sa Windows",
+    },
+    "Microphone hardware fault": {
+        "tl": "Sira sa hardware ng mikropono",
+        "ceb": "Guba sa hardware sa mikropono",
+    },
+    "Does your computer say it is connected to Wi-Fi?": {
+        "tl": "Sinasabi ba ng computer mo na nakakonekta ito sa Wi-Fi?",
+        "ceb": "Nag-ingon ba ang computer nga konektado kini sa Wi-Fi?",
+    },
+    "This separates a problem connecting from a problem after connecting.": {
+        "tl": "Malalaman dito kung problema ang pagkonekta o kung ano ang nangyayari matapos makakonekta.",
+        "ceb": "Mailhan niini kung problema ang pagkonekta o ang nahitabo human makakonekta.",
+    },
+    "Yes, it says connected": {"tl": "Oo, sinasabing nakakonekta", "ceb": "Oo, nag-ingon nga konektado"},
+    "No, it is not connected": {"tl": "Hindi, hindi ito nakakonekta", "ceb": "Dili, dili kini konektado"},
+    "Can your phone or another device use the internet on the same Wi-Fi?": {
+        "tl": "Nakakagamit ba ng internet ang phone mo o ibang device sa parehong Wi-Fi?",
+        "ceb": "Maka-internet ba ang imong phone o laing device sa maong Wi-Fi?",
+    },
+    "If other devices work, the problem is likely on this computer. If they don't, it is likely the router or internet service.": {
+        "tl": "Kung gumagana ang ibang device, malamang computer na ito ang may problema. Kung hindi, posibleng router o internet service ang dahilan.",
+        "ceb": "Kung mogana ang ubang device, lagmit kini nga computer ang problema. Kung dili, lagmit router o internet service ang hinungdan.",
+    },
+    "Yes, they work": {"tl": "Oo, gumagana ang mga ito", "ceb": "Oo, mogana sila"},
+    "No, they don't work either": {
+        "tl": "Hindi, hindi rin gumagana ang mga ito",
+        "ceb": "Dili, dili usab sila mogana",
+    },
+    "I can't check right now": {
+        "tl": "Hindi ko masuri ngayon",
+        "ceb": "Dili nako masusi karon",
+    },
+    "Clear your computer's saved website connection information": {
+        "tl": "I-clear ang naka-save na impormasyon ng koneksyon sa website ng computer",
+        "ceb": "Hawani ang na-save nga impormasyon sa koneksyon sa website sa computer",
+    },
+    "Click Start, type cmd and press Enter to open Command Prompt. Type ipconfig /flushdns and press Enter.": {
+        "tl": "I-click ang Start, i-type ang cmd, at pindutin ang Enter para buksan ang Command Prompt. I-type ang ipconfig /flushdns at pindutin ulit ang Enter.",
+        "ceb": "I-click ang Start, i-type ang cmd ug pindota ang Enter aron ablihan ang Command Prompt. I-type ang ipconfig /flushdns ug pindota pag-usab ang Enter.",
+    },
+    "Your computer remembers where websites are. If a saved entry is wrong, sites will not load even though you are connected.": {
+        "tl": "Tinatandaan ng computer mo kung saan matatagpuan ang mga website. Kapag mali ang naka-save na tala, hindi magbubukas ang mga site kahit nakakonekta ka.",
+        "ceb": "Nahinumdom ang computer kung asa makita ang mga website. Kung sayop ang na-save nga tala, dili mo-load ang mga site bisan konektado ka.",
+    },
+    "A message saying the DNS Resolver Cache was flushed. Try opening a website afterwards.": {
+        "tl": "Dapat lumabas ang mensaheng na-flush ang DNS Resolver Cache. Subukang magbukas ng website pagkatapos.",
+        "ceb": "Kinahanglan mogawas ang mensahe nga na-flush ang DNS Resolver Cache. Sulayi pag-abli og website pagkahuman.",
+    },
+    "ipconfig /flushdns clears the local DNS resolver cache, so names are looked up again.": {
+        "tl": "Nililinis ng ipconfig /flushdns ang lokal na DNS resolver cache para muling hanapin ang mga pangalan ng website.",
+        "ceb": "Gilimpyohan sa ipconfig /flushdns ang lokal nga DNS resolver cache aron pangitaon pag-usab ang mga ngalan sa website.",
+    },
+    "A temporary DNS problem.": {
+        "tl": "Pansamantalang problema sa DNS.",
+        "ceb": "Temporaryong problema sa DNS.",
+    },
+    "DNS works like a phonebook that turns a website name into an IP address. Your computer saves recent answers, and a bad saved entry can stop websites from loading.": {
+        "tl": "Parang phonebook ang DNS na nag-uugnay ng pangalan ng website sa IP address. Sine-save ng computer ang mga sagot; kapag mali ang naka-save, maaaring hindi mag-load ang mga website.",
+        "ceb": "Sama kini og phonebook nga nagdugtong sa ngalan sa website ug IP address. Gitipigan sa computer ang bag-ong mga tubag; kung sayop ang na-save, mahimong dili mo-load ang mga website.",
+    },
+    "Which best describes the problem: one app hangs, the whole computer freezes, or the computer restarts by itself?": {
+        "tl": "Alin ang pinakatugma sa problema: nagha-hang ang isang app, nagye-yelo ang buong computer, o kusa itong nagre-restart?",
+        "ceb": "Unsa ang pinakatukma sa problema: mohunong ang usa ka app, mo-freeze ang tibuok computer, o mo-restart kini nga siya ra?",
+    },
+    "An app-only hang, a whole-system freeze, and an unexpected restart need different checks.": {
+        "tl": "Magkakaiba ang pagsusuri para sa app na nagha-hang, buong system na nagyeyelo, at kusang pag-restart.",
+        "ceb": "Lahi-lahi ang pagsusi sa app nga mohunong, sa tibuok system nga mo-freeze, ug sa kalit nga pag-restart.",
+    },
+    "Only one app hangs or stops responding": {
+        "tl": "Isang app lang ang nagha-hang o hindi sumasagot",
+        "ceb": "Usa ra ka app ang mohunong o dili motubag",
+    },
+    "The whole computer freezes or stops responding": {
+        "tl": "Nagye-yelo o hindi sumasagot ang buong computer",
+        "ceb": "Mo-freeze o dili motubag ang tibuok computer",
+    },
+    "It restarts unexpectedly": {
+        "tl": "Hindi inaasahang nagre-restart ito",
+        "ceb": "Mo-restart kini nga wala damha",
+    },
+    "Check volume and mute": {
+        "tl": "Suriin ang volume at mute",
+        "ceb": "Susiha ang volume ug mute",
+    },
+    "Click the speaker icon near the clock. Make sure the volume is up and not muted, then open the volume mixer and check the app you are using is not turned down.": {
+        "tl": "I-click ang speaker icon malapit sa orasan. Taasan ang volume at tiyaking hindi naka-mute. Buksan ang volume mixer at tingnan kung hindi mahina ang volume ng app na ginagamit mo.",
+        "ceb": "I-click ang speaker icon duol sa orasan. Siguroa nga taas ang volume ug dili naka-mute. Ablihi ang volume mixer ug susiha kung wala ba gipaubos ang volume sa imong gigamit nga app.",
+    },
+    "Master volume and per-app volume are separate, so one can be silent while the other is fine.": {
+        "tl": "Magkahiwalay ang master volume at volume ng bawat app, kaya maaaring mahina ang isa kahit maayos ang isa pa.",
+        "ceb": "Lahi ang master volume ug volume sa matag app, busa mahimong hilom ang usa bisan maayo ang pikas.",
+    },
+    "You should see the volume level change as you move the slider.": {
+        "tl": "Dapat magbago ang antas ng volume habang ginagalaw mo ang slider.",
+        "ceb": "Kinahanglan mausab ang lebel sa volume samtang imong lihokon ang slider.",
+    },
+    "Volume muted or an app turned down.": {
+        "tl": "Naka-mute ang volume o mahina ang volume ng isang app.",
+        "ceb": "Naka-mute ang volume o gipaubos ang volume sa usa ka app.",
+    },
+    "Windows has a master volume, a volume for each app, and sometimes a hardware mute key. Any of them can silence sound.": {
+        "tl": "May master volume ang Windows, volume para sa bawat app, at minsan ay hardware mute key. Alinman dito ang puwedeng magpatigil ng tunog.",
+        "ceb": "Adunay master volume ang Windows, volume sa matag app, ug usahay hardware mute key. Bisan asa niini mahimong mopahilom sa tingog.",
+    },
+    "When the whole computer freezes, does Ctrl+Alt+Delete open the Windows security screen?": {
+        "tl": "Kapag nag-freeze ang buong computer, nabubuksan ba ng Ctrl+Alt+Delete ang Windows security screen?",
+        "ceb": "Kung mo-freeze ang tibuok computer, maablihan ba sa Ctrl+Alt+Delete ang Windows security screen?",
+    },
+    "If Windows still responds to the security screen, a running process may be involved; a fully unresponsive system needs further help.": {
+        "tl": "Kung tumutugon pa ang Windows sa security screen, maaaring may prosesong naka-hang. Kung wala nang tugon ang buong system, kailangan pa itong masuri.",
+        "ceb": "Kung motubag pa ang Windows sa security screen, basin adunay proseso nga nagbara. Kung dili na motubag ang tibuok system, kinahanglan pa kini susihon.",
+    },
+    "Find what is using your resources": {
+        "tl": "Alamin kung ano ang gumagamit ng mga resource ng computer",
+        "ceb": "Susiha kung unsay naggamit sa mga resource sa computer",
+    },
+    "Press Ctrl+Shift+Esc and open Processes. Click the CPU, Memory and Disk headings to sort. If one ordinary app uses most of a resource, save your work and close it.": {
+        "tl": "Pindutin ang Ctrl+Shift+Esc at buksan ang Processes. I-click ang CPU, Memory, at Disk para ayusin ayon sa paggamit. Kung isang karaniwang app ang gumagamit ng halos lahat ng resource, i-save ang ginagawa mo at isara ito.",
+        "ceb": "Pindota ang Ctrl+Shift+Esc ug ablihi ang Processes. I-click ang CPU, Memory, ug Disk aron ihan-ay sumala sa paggamit. Kung usa ka ordinaryong app ang naggamit sa kadaghanan sa resource, i-save ang imong trabaho ug isira kini.",
+    },
+    "This shows which resource is the bottleneck.": {
+        "tl": "Ipinapakita nito kung aling resource ang nagpapabagal sa computer.",
+        "ceb": "Ipakita niini kung unsang resource ang naghinungdan sa kahinay sa computer.",
+    },
+    "The busiest apps appear at the top of the list.": {
+        "tl": "Lalabas sa itaas ng listahan ang mga app na pinakamaraming gumagamit ng resource.",
+        "ceb": "Makita sa ibabaw sa lista ang mga app nga pinakadaghan mogamit sa resource.",
+    },
+    "One app or background process using most of the CPU, memory or disk.": {
+        "tl": "Isang app o background process ang gumagamit ng halos lahat ng CPU, memory, o disk.",
+        "ceb": "Usa ka app o background process ang naggamit sa kadaghanan sa CPU, memory, o disk.",
+    },
+    "Task Manager shows CPU, RAM and disk use per process. A single runaway process can slow the whole system.": {
+        "tl": "Ipinapakita ng Task Manager ang paggamit ng CPU, RAM, at disk ng bawat proseso. Kayang pabagalin ng isang prosesong sobra ang paggamit ang buong system.",
+        "ceb": "Ipakita sa Task Manager ang paggamit sa CPU, RAM, ug disk sa matag proseso. Ang usa ka prosesong sobra mogamit mahimong mopahinay sa tibuok system.",
+    },
     "Answer in your own words": {"tl": "Sagutin gamit ang sarili mong mga salita", "ceb": "Tubaga gamit ang kaugalingong mga pulong"},
     "Type your answer here...": {"tl": "I-type ang sagot mo rito...", "ceb": "I-type ang imong tubag dinhi..."},
     "Type your answer here. Enter sends, Shift+Enter adds a line.": {
@@ -982,19 +1176,36 @@ TRANSLATIONS = {
 
 
 def get_language():
-    language = session.get("language", "en")
-    return language if language in LANGUAGE_LABELS else "en"
+    """UI language is fixed to English.
+
+    Multilingual behavior is handled only inside AI/conversation responses via
+    per-message/per-session detection (see detect_language and ts['language']).
+    """
+    return "en"
 
 
-def detect_language(text):
+_ENGLISH_MARKERS = (
+    "the", "is", "are", "am", "my", "your", "it", "its", "not", "no", "yes",
+    "does", "do", "did", "can't", "cant", "cannot", "won't", "wont", "doesn't", "dont", "don't",
+    "isn't", "isnt", "aren't", "arent", "when", "after", "before", "with", "without",
+    "screen", "laptop", "computer", "turn", "on", "off", "slow", "sound", "audio",
+    "internet", "wifi", "wi-fi", "error", "please", "help", "what", "how", "why",
+    "and", "but", "or", "to", "from", "then", "still", "again", "very", "just",
+    "stopped", "working", "won", "black", "blue", "restart", "restarting", "frozen",
+    "battery", "charging", "charge", "mouse", "keyboard", "printer", "camera",
+)
+
+
+def detect_language(text, fallback="en"):
     """Guess the language of free text so replies follow the language the user wrote in.
 
     Distinctive function words are scored; ambiguous words shared by Tagalog and
-    Bisaya are left out. Empty or unclear text stays English.
+    Bisaya are left out. Empty or unclear text uses fallback (default English).
     """
+    fallback = fallback if fallback in LANGUAGE_LABELS else "en"
     value = (text or "").lower()
     if not value.strip():
-        return "en"
+        return fallback
     scores = {}
     for language, markers in _LANGUAGE_MARKERS.items():
         scores[language] = sum(
@@ -1002,17 +1213,34 @@ def detect_language(text):
             for marker in markers
             if re.search(r"(?<!\w)" + re.escape(marker) + r"(?!\w)", value)
         )
-    if scores["ceb"] > scores["tl"]:
+    if scores["ceb"] > scores["tl"] and scores["ceb"] > 0:
         return "ceb"
-    if scores["tl"] > scores["ceb"]:
+    if scores["tl"] > scores["ceb"] and scores["tl"] > 0:
         return "tl"
-    return "en"
+    en_score = sum(1 for marker in _ENGLISH_MARKERS if re.search(r"(?<!\w)" + re.escape(marker) + r"(?!\w)", value))
+    if en_score > 0:
+        return "en"
+    # Ambiguous text: keep the current conversation language when available.
+    return fallback
 
 
 def translate(message):
-    """Translate a catalog phrase; unknown or untranslated phrases remain in English."""
-    language = get_language()
-    if language == "en":
+    """Return interface text in English.
+
+    The application UI is intentionally English-only. Conversation/AI text may be
+    multilingual, but it is generated separately and must not drive UI translation.
+    """
+    return message
+
+
+def translate_conversation(message, language=None):
+    """Translate static conversation/tree text for the active conversation language.
+
+    Used only for troubleshooting conversation content (decision-tree steps,
+    options, causes). UI chrome must use translate()/tr() which stays English.
+    """
+    language = language if language in LANGUAGE_LABELS else "en"
+    if language == "en" or not isinstance(message, str):
         return message
     return TRANSLATIONS.get(message, {}).get(language, message)
 
@@ -1039,9 +1267,9 @@ def language_response_rule(language, preserved_fields=()):
     else:
         target = "natural English"
     return (
-        f"STRICT RESPONSE LANGUAGE: Write every user-facing explanatory text field entirely in {target}. "
-        "Do not answer in another language, translate only part of the explanation, or mix English with "
-        "the selected local language. Keep code, standard technical identifiers, product names, "
+        f"Write every user-facing explanatory text field primarily in {target}. Follow the user's "
+        "natural level of code-switching, and keep familiar technical terms, product names, code, "
         f"machine-readable enum values, and these explicitly preserved fields unchanged: {exempt}. "
-        "Before returning the result, check every natural-language field against this requirement."
+        "Do not force awkward translations of standard technical terms. Before returning the result, "
+        "check that every natural-language field is understandable in the selected language."
     )

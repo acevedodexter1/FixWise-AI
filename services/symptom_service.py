@@ -54,7 +54,8 @@ _LOCAL_KEYWORDS = {
                 "dili mag-karga", "battery health"],
     "network": ["walang internet", "wala internet", "walay internet", "walang net", "wala net", "walay net",
                 "walang wifi", "walay wifi", "hindi makakonekta", "dili makakonekta", "away sa internet"],
-    "audio": ["tunog", "walang tunog", "walay tunog", "dungog", "walang sounds", "dili madungog"],
+    "audio": ["tunog", "walang tunog", "walay tunog", "walang sound", "walay sound",
+              "walang audio", "walay audio", "dungog", "walang sounds", "dili madungog"],
     "display": ["blanko", "blangko", "mitim", "nag-black", "nag-itim", "nag-itom", "itom nga iskrin",
                 "itim na screen", "walang display", "walay display", "naka on ang power"],
     "storage": ["napuno", "puno na", "walang space", "wala nang space", "kulang sa space", "walay space"],
@@ -67,6 +68,18 @@ _LOCAL_KEYWORDS = {
     "overheating": ["sobrang init", "sobra ang init", "mainit na laptop", "nag-iinit", "nag-iinit ang",
                     "sobra nga kainit", "init kaayo", "nag-init", "mainit kaayo"],
 }
+_MICROPHONE_PATTERN = re.compile(
+    r"(?<!\w)(?:microphones?|mics?|mikropono|mikropon)(?!\w)", re.IGNORECASE
+)
+_MICROPHONE_FAILURE_PHRASES = (
+    "not detected", "isn't detected", "is not detected", "not recognized", "isn't recognized",
+    "is not recognized", "not showing up", "doesn't show up", "does not show up",
+    "not working", "isn't working", "is not working", "doesn't work", "does not work",
+    "can't use", "cannot use", "can't detect", "cannot detect", "not picking up",
+    "no input", "not recording", "missing", "broken", "hindi gumagana", "di gumagana",
+    "dili moandar", "dili mogana", "hindi makita", "dili makita", "hindi ma detect",
+    "dili ma detect", "walang microphone", "walang mic", "walay microphone", "walay mic",
+)
 _USB_DETECTION_TERMS = (
     "not detected", "isn't detected", "is not detected", "not recognized", "isn't recognized",
     "is not recognized", "doesn't show up", "does not show up", "not showing up",
@@ -186,11 +199,27 @@ def is_power_startup_problem(text):
 
 
 def detect_category(text):
-    """Keyword fallback used when the AI is off: the English keywords first, then local words."""
+    """Choose a known category, preferring explicit Filipino/Bisaya symptom phrases."""
     if is_power_startup_problem(text):
         return "boot"
+    local = local_category(text)
+    if local != UNKNOWN:
+        return local
     category = tree.detect_category(text)
-    return category if category != UNKNOWN else local_category(text)
+    return category
+
+
+def is_microphone_problem(text):
+    """Distinguish microphone input failures from speaker/output audio problems."""
+    value = (text or "").lower()
+    microphone = _MICROPHONE_PATTERN.search(value)
+    if not microphone:
+        return False
+    for phrase in _MICROPHONE_FAILURE_PHRASES:
+        match = re.search(r"\b" + re.escape(phrase) + r"\b", value)
+        if match and abs(match.start() - microphone.start()) <= 80:
+            return True
+    return False
 
 
 def is_usb_detection_problem(text):

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ row.problem_description|truncate(60) }} · alalAI{% endblock %}
+{% block title %}{{ title }} · alalAI{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/troubleshoot.css', v='studio-2') }}">{% endblock %}
 {% block content %}
 {% from "_icons.html" import icon %}
@@ -9,7 +9,7 @@
     <div class="chat-title">
       <span class="chat-avatar">{{ icon('chat-left-text') }}</span>
       <div>
-        <h1>{{ row.problem_description }}</h1>
+        <h1>{{ title }}</h1>
         <p>{{ category_label }} · {{ row.created_at.strftime('%b %d, %Y, %I:%M %p') }} · <span class="badge badge-{{ row.status|lower }}">{{ status_labels[row.status] }}</span></p>
       </div>
     </div>

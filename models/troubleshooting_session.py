@@ -9,6 +9,8 @@ class TroubleshootingSession(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True, index=True)
     problem_description = db.Column(db.Text, nullable=False)
+    title = db.Column(db.String(80), nullable=True)
+    pinned = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
     category = db.Column(db.String(30), nullable=False, default="unknown")
     current_node = db.Column(db.String(50), nullable=False)
     status = db.Column(db.String(12), nullable=False, default="ACTIVE")  # ACTIVE, RESOLVED, ESCALATED, UNRESOLVED

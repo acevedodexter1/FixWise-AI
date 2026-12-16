@@ -87,6 +87,18 @@ def _local_login_enabled():
     return bool(current_app.config.get("LOCAL_LOGIN_ENABLED", True))
 
 
+def _set_default_conversation_preferences():
+    """Give every authenticated user a ready conversation immediately.
+
+    Experience and language remain session preferences, but they no longer block
+    entry to the application behind a mandatory onboarding wizard.
+    """
+    session.setdefault("experience_level", "beginner")
+    session.setdefault("language", "en")
+    session["onboarding_complete"] = True
+    session.pop("onboarding_level_selected", None)
+
+
 def _google_callback_uri():
     """Use the configured public origin for OAuth, falling back to the request host."""
     public_base = str(current_app.config.get("PUBLIC_BASE_URL") or "").strip().rstrip("/")
@@ -118,10 +130,7 @@ def register():
             db.session.commit()
             login_user(user)
             next_target = _safe_next(request.args.get("next"))
-            if next_target == url_for("home.home"):
-                # New accounts choose their own preferences on the welcome screen.
-                for key in ("onboarding_complete", "onboarding_level_selected", "experience_level", "language"):
-                    session.pop(key, None)
+            _set_default_conversation_preferences()
             flash(f"Welcome, {user.name}! Your account is ready.", "ok")
             return redirect(next_target)
     return render_template(
@@ -146,6 +155,7 @@ def login():
             flash("This account cannot sign in with a password. Please use an approved email account.", "error")
         elif user and user.check_password(form.password.data):
             login_user(user)
+            _set_default_conversation_preferences()
             target = _safe_next(request.args.get("next"))
             if user.is_admin and target == url_for("home.home"):
                 # Admins land in the control panel; they can still open the
@@ -233,8 +243,12 @@ def google_callback():
         user.name = identity["name"]
         db.session.commit()
     login_user(user)
+    _set_default_conversation_preferences()
+    target = _safe_next(next_target)
+    if user.is_admin and target == url_for("home.home"):
+        target = url_for("admin.dashboard")
     flash(f"Welcome, {user.name}!", "ok")
-    response = make_response(redirect(_safe_next(next_target)))
+    response = make_response(redirect(target))
     response.headers["Cache-Control"] = "no-store"
     response.headers["Referrer-Policy"] = "no-referrer"
     return response

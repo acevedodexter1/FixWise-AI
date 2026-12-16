@@ -274,10 +274,10 @@ body.admin-login {
   html body.chat-mode .studio-chat .chat-reply-actions { display: flex; flex: 0 0 auto; align-items: center; gap: .1rem; }
   html body.chat-mode .studio-chat .chat-mic-button,
   html body.chat-mode .studio-chat .chat-send-button { box-sizing: border-box; width: 38px; min-width: 38px; max-width: 38px; height: 38px; min-height: 38px; flex: 0 0 38px; align-self: center; padding: 0; border-radius: 50%; }
-  html body.chat-mode .studio-chat .chat-mic-button { border-color: transparent; background: transparent; color: #53647c; }
+  html body.chat-mode .studio-chat .chat-mic-button { border-color: transparent; background: #f4f7fb; color: #5b6472; }
   html body.chat-mode .studio-chat .chat-mic-button svg,
   html body.chat-mode .studio-chat .chat-send-button svg { width: 17px; height: 17px; }
-  html body.chat-mode .studio-chat .chat-send-button { background: #263247; color: #fff; font-size: 0; }
+  html body.chat-mode .studio-chat .chat-send-button { background: #2563eb; color: #fff; font-size: 0; }
 }
 
 body.admin-login .react-shell-root,

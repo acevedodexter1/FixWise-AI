@@ -3,7 +3,7 @@ import os
 from flask import Flask, render_template, request, session, url_for
 from flask_login import current_user
 from flask_wtf.csrf import CSRFError
-from sqlalchemy import text
+from sqlalchemy import inspect, text
 from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.exceptions import RequestEntityTooLarge
 
@@ -15,9 +15,29 @@ from routes.auth import auth_bp
 from routes.devices import devices_bp
 from routes.home import home_bp
 from routes.troubleshoot import troubleshoot_bp
-from routes.history import history_bp
+from routes.history import history_bp, sidebar_item
 from routes.reports import reports_bp
-from services.i18n_service import get_language, translate
+from services.i18n_service import get_language, translate, translate_conversation
+from services.conversation_title_service import display_title
+
+
+def _ensure_conversation_metadata_columns():
+    """Add conversation metadata to existing databases before ORM requests use it."""
+    columns = {
+        column["name"]
+        for column in inspect(db.engine).get_columns("troubleshooting_sessions")
+    }
+    if "title" not in columns:
+        with db.engine.begin() as connection:
+            connection.execute(text(
+                "ALTER TABLE troubleshooting_sessions ADD COLUMN title VARCHAR(80)"
+            ))
+    if "pinned" not in columns:
+        with db.engine.begin() as connection:
+            connection.execute(text(
+                "ALTER TABLE troubleshooting_sessions "
+                "ADD COLUMN pinned BOOLEAN NOT NULL DEFAULT FALSE"
+            ))
 
 
 def create_app():
@@ -32,41 +52,56 @@ def create_app():
 
     @app.context_processor
     def inject_language_helpers():
-        return {"tr": translate, "current_language": get_language}
+        return {
+            "tr": translate,
+            "tc": translate_conversation,
+            "current_language": get_language,
+            "conversation_title": display_title,
+        }
 
     @app.context_processor
     def inject_sidebar_history():
         """Recent saved chats and the current thread for the desktop sidebar."""
-        empty = {"sidebar_sessions": [], "sidebar_thread": None, "sidebar_status_labels": {}}
+        empty = {
+            "sidebar_sessions": [],
+            "sidebar_thread": None,
+            "sidebar_status_labels": {},
+            "sidebar_active_session_id": None,
+        }
         endpoint = request.endpoint or ""
         if not current_user.is_authenticated or endpoint.startswith("admin."):
             return empty
         from models import TroubleshootingSession
 
         try:
-            rows = (
+            pinned_rows = (
                 TroubleshootingSession.query.filter_by(user_id=current_user.id)
+                .filter_by(pinned=True)
+                .order_by(TroubleshootingSession.created_at.desc())
+                .all()
+            )
+            recent_rows = (
+                TroubleshootingSession.query.filter_by(user_id=current_user.id, pinned=False)
                 .order_by(TroubleshootingSession.created_at.desc())
                 .limit(12)
                 .all()
             )
         except SQLAlchemyError:
             db.session.rollback()
-            rows = []
+            pinned_rows = []
+            recent_rows = []
+        thread_state = session.get("ts")
+        route_session_id = (request.view_args or {}).get("session_id")
+        active_session_id = route_session_id
+        if active_session_id is None and isinstance(thread_state, dict):
+            active_session_id = thread_state.get("db_id")
         sessions = [
-            {
-                "id": row.id,
-                "url": url_for("history.conversation", session_id=row.id),
-                "title": (row.problem_description[:60] if row.problem_description
-                          else translate("Untitled problem")),
-                "status": row.status,
-                "date": row.created_at.strftime("%b %d") if row.created_at else "",
-            }
-            for row in rows
+            sidebar_item(row, active_session_id)
+            for row in pinned_rows + recent_rows
         ]
 
         thread = None
-        ts = session.get("ts")
+        ts = thread_state
         if isinstance(ts, dict) and ts.get("problem"):
             entries = [{"role": "user", "text": str(ts["problem"])[:160]}]
             for item in (ts.get("history") or [])[-5:]:
@@ -74,11 +109,16 @@ def create_app():
                     continue
                 entries.append({"role": "bot", "text": str(item.get("text") or "")[:160]})
                 entries.append({"role": "user", "text": str(item.get("answer") or "")[:160]})
-            thread = {"id": ts.get("db_id"), "title": str(ts["problem"])[:60], "entries": entries[-8:]}
+            thread = {
+                "id": ts.get("db_id"),
+                "title": display_title(None, ts["problem"], ts.get("category", "unknown")),
+                "entries": entries[-8:],
+            }
 
         return {
             "sidebar_sessions": sessions,
             "sidebar_thread": thread,
+            "sidebar_active_session_id": active_session_id,
             "sidebar_status_labels": {
                 "ACTIVE": "In progress", "RESOLVED": "Resolved",
                 "ESCALATED": "Referred", "UNRESOLVED": "Not finished",
@@ -153,6 +193,7 @@ def create_app():
 
     with app.app_context():
         db.create_all()
+        _ensure_conversation_metadata_columns()
 
     return app
 

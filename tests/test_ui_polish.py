@@ -54,6 +54,26 @@ def test_studio_layer_loads_last_and_uses_only_local_styling():
     assert ".model-quickpick" in studio
 
 
+def test_global_typography_uses_inter_and_a_unified_scale():
+    base = (TEMPLATES / "base.html").read_text(encoding="utf-8")
+    typography = (CSS_DIR / "typography.css").read_text(encoding="utf-8")
+    style = (CSS_DIR / "style.css").read_text(encoding="utf-8")
+
+    assert "family=Inter" in base
+    assert "css/typography.css" in base
+    assert "--font-sans: \"Inter\"" in typography
+    assert "--type-page-title:" in typography
+    assert "--type-section-heading:" in typography
+    assert "--type-card-title:" in typography
+    assert "--type-body:" in typography
+    assert "--type-button:" in typography
+    assert "--type-caption:" in typography
+    assert "--heading: \"Inter\"" in style
+    assert "--body: \"Inter\"" in style
+    assert "Bricolage Grotesque" not in base
+    assert "Public Sans" not in base
+
+
 def test_templates_use_inline_bootstrap_icons_with_no_font_or_cdn():
     icons = (TEMPLATES / "_icons.html").read_text(encoding="utf-8")
     base = (TEMPLATES / "base.html").read_text(encoding="utf-8")

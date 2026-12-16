@@ -15,8 +15,8 @@
   --danger: #b13a3a;
   --danger-soft: #fdecec;
   --header-h: 72px;
-  --heading: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
-  --body: "Public Sans", "Segoe UI", system-ui, sans-serif;
+  --heading: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 22px;

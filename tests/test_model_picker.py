@@ -63,21 +63,9 @@ def test_catalog_covers_every_brand_with_a_cached_photo():
 
 def test_home_shows_brand_first_and_filters_the_model_picker(client):
     html = _home_html(client)
-    assert "data-model-picker" in html
-    assert "Choose a model for this brand" in html
-    assert 'id="device_brand" name="device_brand"' in html
-    assert html.index('id="device_brand"') < html.index('data-model-picker')
-    assert 'data-model-controls hidden' in html
-    assert 'data-model-select disabled' in html
-    assert "data-model-catalog" in html
-    assert 'data-model-panel="lenovo"' in html
-    assert 'data-brand-label="Lenovo"' in html
-    assert "/static/images/models/" in html
-    assert 'rel="noopener noreferrer nofollow"' in html
-    assert "Choose a brand above first" in html
-    assert 'class="model-more"' in html
-    # Manual entry remains available for exact models outside the catalog.
-    assert 'id="device_model" name="device_model" type="text" maxlength="80"' in html
+    assert 'id="chat-welcome"' in html
+    assert "data-model-picker" not in html
+    assert 'name="device_kind"' not in html
 
 
 def test_screenshot_result_also_offers_the_picture_picker(client):

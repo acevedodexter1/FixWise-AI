@@ -153,6 +153,9 @@ def test_google_callback_creates_and_logs_in_a_workspace_user(oauth, monkeypatch
         assert _users() == [("teacher@nemsu.edu.ph", "USER")]
     with oauth.session_transaction() as browser_session:
         assert "_user_id" in browser_session
+        assert browser_session.get("onboarding_complete") is True
+        assert browser_session.get("experience_level") == "beginner"
+        assert browser_session.get("language") == "en"
 
 
 def test_google_callback_creates_and_logs_in_a_gmail_user(oauth, monkeypatch):
@@ -168,6 +171,9 @@ def test_google_callback_creates_and_logs_in_a_gmail_user(oauth, monkeypatch):
         assert _users() == [("person@gmail.com", "USER")]
     with oauth.session_transaction() as browser_session:
         assert "_user_id" in browser_session
+        assert browser_session.get("onboarding_complete") is True
+        assert browser_session.get("experience_level") == "beginner"
+        assert browser_session.get("language") == "en"
 
 
 def test_google_callback_refuses_a_profile_error(oauth, monkeypatch):

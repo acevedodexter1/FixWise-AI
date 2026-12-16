@@ -152,11 +152,11 @@
   html body.chat-mode .studio-chat .chat-thread .msg.user {
     max-width: min(82%, 38rem);
     padding: .75rem 1rem;
-    border: 0;
-    border-radius: 20px 20px 5px 20px;
-    background: #f1f1f2;
-    color: #292a2e;
-    box-shadow: none;
+    border: 1px solid #dbe7f8;
+    border-radius: 20px 20px 6px 20px;
+    background: #edf3ff;
+    color: #1f2f45;
+    box-shadow: 0 1px 2px rgba(37,99,235,.04);
     font-size: .94rem;
     line-height: 1.55;
   }
@@ -167,8 +167,9 @@
     flex-basis: 30px;
     margin-top: .1rem;
     border-radius: 50%;
-    background: #27282b;
-    color: #fff;
+    background: #eff5ff;
+    border: 1px solid #e1e8f3;
+    color: #2563eb;
     font-size: .95rem;
   }
   html body.chat-mode .studio-chat .question-bubble,
@@ -251,7 +252,7 @@
     font-size: 0;
   }
   html body.chat-mode .studio-chat .chat-send-button .bi { width: 17px; height: 17px; }
-  html body.chat-mode .studio-chat .chat-mic-button { align-self: flex-end; min-height: 38px; width: 38px; border-color: transparent; border-radius: 50%; background: transparent; }
+  html body.chat-mode .studio-chat .chat-mic-button { align-self: flex-end; min-height: 38px; width: 38px; border-color: transparent; border-radius: 50%; background: #f4f7fb; color: #5b6472; }
   html body.chat-mode .studio-chat .chat-reply-note { margin-top: .35rem; color: #85888e; font-size: .68rem; text-align: center; }
   html body.chat-mode .studio-chat .chat-status { display: none; }
 }
@@ -311,14 +312,14 @@
   html body.chat-mode .studio-chat .chat-thread .msg.user {
     max-width: 88%;
     padding: .65rem .85rem;
-    border: 0;
-    border-radius: 18px 18px 4px 18px;
-    background: #f1f1f2;
-    color: #292a2e;
-    box-shadow: none;
+    border: 1px solid #dbe7f8;
+    border-radius: 18px 18px 5px 18px;
+    background: #edf3ff;
+    color: #1f2f45;
+    box-shadow: 0 1px 2px rgba(37,99,235,.04);
   }
   html body.chat-mode .studio-chat .chat-bot-turn { align-items: flex-start; gap: .5rem; }
-  html body.chat-mode .studio-chat .chat-bot-avatar { width: 27px; height: 27px; flex-basis: 27px; border-radius: 50%; background: #292a2e; color: #fff; font-size: .85rem; }
+  html body.chat-mode .studio-chat .chat-bot-avatar { width: 27px; height: 27px; flex-basis: 27px; border-radius: 50%; background: #eff5ff; border: 1px solid #e1e8f3; color: #2563eb; font-size: .85rem; }
   html body.chat-mode .studio-chat .question-bubble,
   html body.chat-mode .studio-chat .step-msg,
   html body.chat-mode .studio-chat .chat-history-answer { flex: 1 1 0; min-width: 0; }
@@ -344,7 +345,7 @@
   html body.chat-mode .studio-chat .chat-reply-form textarea { min-height: 42px; max-height: 110px; padding: .45rem .25rem; border: 0; border-radius: 10px; background: transparent; box-shadow: none; }
   html body.chat-mode .studio-chat .chat-send-button { align-self: flex-end; min-height: 38px; width: 38px; padding: 0; border-radius: 50%; background: #25262a; color: #fff; font-size: 0; }
   html body.chat-mode .studio-chat .chat-send-button .bi { width: 17px; height: 17px; }
-  html body.chat-mode .studio-chat .chat-mic-button { align-self: flex-end; min-height: 38px; width: 38px; border-color: transparent; border-radius: 50%; background: transparent; }
+  html body.chat-mode .studio-chat .chat-mic-button { align-self: flex-end; min-height: 38px; width: 38px; border-color: transparent; border-radius: 50%; background: #f4f7fb; color: #5b6472; }
   html body.chat-mode .studio-chat .chat-status { display: none; }
 }
 

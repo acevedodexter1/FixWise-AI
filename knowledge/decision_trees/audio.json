@@ -16,7 +16,99 @@
   "tingog"
  ],
  "start": "a_start",
+ "start_nodes": {
+  "microphone": "a_mic_start"
+ },
  "nodes": {
+  "a_mic_start": {
+   "type": "question",
+   "text": "Is the microphone missing in every app, or only one?",
+   "why": "If only one app cannot use it, that app's input selection or microphone permission is a likely place to check.",
+   "options": [
+    {
+     "label": "Only one app",
+     "next": "a_mic_app"
+    },
+    {
+     "label": "Every app",
+     "next": "a_mic_system"
+    },
+    {
+     "label": "I am not sure",
+     "next": "a_mic_system"
+    }
+   ]
+  },
+  "a_mic_app": {
+   "type": "step",
+   "title": "Check the app's microphone settings",
+   "do": "In the affected app, select the intended microphone as its input device. In Windows, open Settings > Privacy & security > Microphone and make sure microphone access and access for that app are enabled.",
+   "why": "An app can use the wrong input device or lack permission even when Windows detects the microphone.",
+   "expect": "The app should show microphone input or respond to your voice.",
+   "fixed": "a_done_mic_app",
+   "not_fixed": "a_mic_escalate"
+  },
+  "a_done_mic_app": {
+   "type": "resolved",
+   "cause": "The app selected the wrong microphone or did not have microphone permission.",
+   "learn": "Windows microphone access and an app's selected input device are separate settings."
+  },
+  "a_mic_system": {
+   "type": "question",
+   "text": "Does the microphone appear under Settings > System > Sound > Input?",
+   "why": "This checks whether Windows detects the microphone before troubleshooting an individual app.",
+   "options": [
+    {
+     "label": "Yes, it appears",
+     "next": "a_mic_level"
+    },
+    {
+     "label": "No, it is missing",
+     "next": "a_mic_device"
+    },
+    {
+     "label": "I cannot check right now",
+     "next": "a_mic_device"
+    }
+   ]
+  },
+  "a_mic_level": {
+   "type": "step",
+   "title": "Check the microphone input level",
+   "do": "Open Settings > System > Sound > Input, select the microphone, and speak while watching the input-level meter. Make sure the input volume is not at zero and the microphone is not muted.",
+   "why": "A detected microphone can still be muted or have its input level turned down.",
+   "expect": "The input-level meter should move while you speak.",
+   "fixed": "a_done_mic_level",
+   "not_fixed": "a_mic_app"
+  },
+  "a_done_mic_level": {
+   "type": "resolved",
+   "cause": "The microphone was muted or its input level was too low.",
+   "learn": "Windows lists input devices and their levels separately from speaker output."
+  },
+  "a_mic_device": {
+   "type": "step",
+   "title": "Check whether Windows lists the microphone device",
+   "do": "If it is an external microphone, reconnect it and try another available port. Then open Device Manager and look under Audio inputs and outputs. Note whether the microphone appears or has a warning icon; do not uninstall it.",
+   "why": "This separates a connection or device-detection issue from an app setting.",
+   "expect": "The microphone should appear in Windows input settings after a successful reconnection.",
+   "fixed": "a_done_mic_device",
+   "not_fixed": "a_mic_escalate"
+  },
+  "a_done_mic_device": {
+   "type": "resolved",
+   "cause": "Reconnecting the microphone restored Windows device detection.",
+   "learn": "External microphones need a working physical connection before Windows can list them as an input device."
+  },
+  "a_mic_escalate": {
+   "type": "escalate",
+   "reason": "Windows still does not list the microphone after the safe connection check. A driver, device setting or hardware issue may need further diagnosis.",
+   "causes": [
+    "Microphone device or connection issue",
+    "Audio input driver or Windows device setting",
+    "Microphone hardware fault"
+   ]
+  },
   "a_start": {
    "type": "question",
    "text": "Did the sound stop after you plugged in or removed headphones, speakers or a Bluetooth device?",

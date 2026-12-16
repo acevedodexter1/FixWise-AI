@@ -30,7 +30,7 @@ def home():
         brand_choices=brand_service.choices(),
         router_brand_choices=brand_service.choices("networking"),
         router_models=brand_service.models_for("networking"),
-        language_label=LANGUAGE_LABELS.get(session.get("language", "en"), "English"),
+        language_label="English",
         **model_catalog_service.context(),
     )
     if not current_user.is_authenticated:
@@ -40,15 +40,12 @@ def home():
             experience_label=EXPERIENCE_LABELS["beginner"], **page_context,
         )
     experience_level = session.get("experience_level")
-    if session.get("onboarding_complete") is not True or experience_level not in EXPERIENCE_LEVELS:
-        return render_template(
-            "welcome.html",
-            selected_level=experience_level if experience_level in EXPERIENCE_LEVELS else "beginner",
-            changing=False,
-            testimonials=testimonials,
-        )
-    if session.get("language") not in LANGUAGE_LABELS:
-        return redirect(url_for("home.language"))
+    if experience_level not in EXPERIENCE_LEVELS:
+        experience_level = "beginner"
+        session["experience_level"] = experience_level
+    # Application UI language is intentionally fixed to English.
+    session["onboarding_complete"] = True
+    session.pop("onboarding_level_selected", None)
     return render_template(
         "home.html", experience_level=experience_level,
         experience_label=EXPERIENCE_LABELS[experience_level], **page_context,
@@ -64,53 +61,25 @@ def privacy():
 @home_bp.route("/experience", methods=["GET", "POST"])
 @login_required
 def experience():
+    # Onboarding is no longer a login gate. Keep this route for direct/old links,
+    # but return users immediately to the conversation dashboard.
     if request.method == "POST":
         selected_level = request.form.get("experience_level", "")
-        if selected_level not in EXPERIENCE_LEVELS:
-            flash("Choose an experience level to continue.", "error")
-            return redirect(url_for("home.experience"))
-        session["experience_level"] = selected_level
-        session["onboarding_level_selected"] = True
-        ts = session.get("ts")
-        if ts:
-            ts["experience_level"] = selected_level
-            session["ts"] = ts
-        return redirect(url_for("home.language", changing=bool(request.form.get("changing"))))
-
-    return render_template(
-        "welcome.html",
-        selected_level=session.get("experience_level", "beginner"),
-        changing=True,
-        testimonials=[],
-    )
+        if selected_level in EXPERIENCE_LEVELS:
+            session["experience_level"] = selected_level
+            ts = session.get("ts")
+            if ts:
+                ts["experience_level"] = selected_level
+                session["ts"] = ts
+        return redirect(url_for("home.home"))
+    return redirect(url_for("home.home"))
 
 
 @home_bp.route("/language", methods=["GET", "POST"])
 @login_required
 def language():
-    changing = request.values.get("changing") == "True" or request.values.get("changing") == "1"
-    if (
-        session.get("onboarding_level_selected") is not True
-        or session.get("experience_level") not in EXPERIENCE_LEVELS
-    ):
-        return redirect(url_for("home.experience"))
-    if request.method == "POST":
-        selected_language = request.form.get("language", "")
-        if selected_language not in LANGUAGE_LABELS:
-            flash("Choose a language to continue.", "error")
-            return redirect(url_for("home.language", changing=changing))
-        session["language"] = selected_language
-        session["onboarding_complete"] = True
-        session.pop("onboarding_level_selected", None)
-        ts = session.get("ts")
-        if ts:
-            ts["language"] = selected_language
-            session["ts"] = ts
-        return redirect(url_for("home.home"))
-
-    return render_template(
-        "language.html", selected_language=get_language(), changing=changing,
-    )
+    # UI language is fixed to English. Keep route as a no-op for old links.
+    return redirect(url_for("home.home"))
 
 
 # Practical guide for learning through a troubleshooting session.

@@ -8,7 +8,7 @@
   <div class="session-list">
     {% for r in rows %}
     <article class="session-item">
-      <div class="session-main"><span class="session-category">{{ category_labels.get(r.category, r.category) }}</span><a class="session-problem" href="{{ url_for('history.detail', session_id=r.id) }}">{{ r.problem_description|truncate(100) }}</a><span class="session-meta">{{ r.created_at.strftime('%b %d, %Y, %I:%M %p') }}</span></div>
+      <div class="session-main"><span class="session-category">{{ category_labels.get(r.category, r.category) }}</span><a class="session-problem" href="{{ url_for('history.detail', session_id=r.id) }}">{{ conversation_title(r.title, r.problem_description, r.category) }}</a><span class="session-meta">{{ r.created_at.strftime('%b %d, %Y, %I:%M %p') }}</span></div>
       <div class="session-side"><span class="badge badge-{{ r.status|lower }}">{{ status_labels[r.status] }}</span>{% if r.status in ('ACTIVE', 'UNRESOLVED') %}<a class="btn btn-ghost btn-sm" href="{{ url_for('history.resume', session_id=r.id) }}">Continue</a>{% else %}<a class="btn btn-ghost btn-sm" href="{{ url_for('history.detail', session_id=r.id) }}">View</a>{% endif %}</div>
     </article>
     {% endfor %}

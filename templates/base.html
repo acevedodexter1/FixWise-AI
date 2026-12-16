@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="{% block theme_color %}#f7f9fc{% endblock %}">
   <title>{% block title %}alalAI{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/alalai-logo.png') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   {% block head %}{% endblock %}
@@ -20,11 +21,15 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/studio.css', v='studio-2') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/chat-workspace.css', v='chat-4') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/first-run.css', v='first-run-4') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='react/app.css', v='shell-3') }}">
   {% block page_styles %}{% endblock %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive-final.css', v='responsive-1') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/ux-polish.css', v='ux-7') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/refine.css', v='refine-7') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='react/app.css', v='shell-stage-3') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/typography.css', v='typography-4') }}">
+  {% if request.endpoint and (request.endpoint.startswith('troubleshoot.') or request.endpoint.startswith('reports.') or request.endpoint.startswith('history.')) %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/interview-layout.css', v='interview-layout-2') }}">
+  {% endif %}
 </head>
 {% set current_ep = request.endpoint or '' %}
 {% set page_group = 'learning' if current_ep in ('troubleshoot.teach', 'home.learn') or current_ep.startswith('learning.') else 'troubleshooting' if current_ep.startswith('troubleshoot.') or current_ep in ('ai.screenshot', 'reports.current_report') else 'account' if current_ep.startswith('auth.') else 'dashboard' if current_ep.startswith(('history.', 'devices.')) or current_ep == 'reports.session_report' else 'admin' if current_ep.startswith('admin.') else 'home' if current_ep == 'home.home' else '' %}
@@ -50,7 +55,6 @@
     <a class="nav-desktop-hidden" href="{{ url_for('ai.screenshot') }}">{{ tr('Check an error') }}</a>
     {% if current_user.is_authenticated %}
     <a class="nav-desktop-hidden" href="{{ url_for('devices.list_devices') }}">{{ tr('My devices') }}</a>
-    <a class="nav-desktop-hidden" href="{{ url_for('history.list_sessions') }}">{{ tr('History') }}</a>
     <a class="nav-desktop-hidden" href="{{ url_for('home.learn') }}">{{ tr('Learn') }}</a>
     {% endif %}
     {% endif %}
@@ -74,6 +78,8 @@
   "urls": {
     "home": url_for("home.home"), "checkError": url_for("ai.screenshot"),
     "history": url_for("history.list_sessions"), "devices": url_for("devices.list_devices"),
+    "sessionManageBase": url_for("history.detail", session_id=0),
+    "searchSessions": url_for("history.search_sessions"),
     "learn": url_for("home.learn"), "admin": url_for("admin.dashboard"), "password": url_for("auth.change_password"),
     "adminUsers": url_for("admin.users"), "adminSessions": url_for("admin.sessions"),
     "adminKnowledge": url_for("admin.knowledge"), "adminFiles": url_for("admin.knowledge_files"),
@@ -82,9 +88,9 @@
     "logout": url_for("auth.logout")
   },
   "chats": sidebar_sessions,
+  "activeSessionId": sidebar_active_session_id,
   "labels": {
     "newChat": tr("New chat"), "checkError": tr("Check an error"),
-    "history": tr("History"),
     "devices": tr("My devices") if current_user.is_authenticated else "",
     "learn": tr("Learn") if current_user.is_authenticated else "",
     "admin": tr("Admin") if current_user.is_authenticated and current_user.is_admin else "",
@@ -115,7 +121,7 @@
   <main id="main-content">{% block content %}{% endblock %}</main>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js" defer></script>
   <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
-  <script type="module" src="{{ url_for('static', filename='react/app.js', v='shell-3') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='react/app.js', v='shell-stage-3') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

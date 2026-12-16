@@ -5,9 +5,13 @@ from datetime import datetime
 from flask import current_app
 
 from extensions import db
-from models import AIAnalysis, TroubleshootingAnswer, TroubleshootingSession, TroubleshootingStep
+from models import (
+    AIAnalysis, AILesson, SessionDevice, TroubleshootingAnswer,
+    TroubleshootingSession, TroubleshootingStep,
+)
 from services import brand_service
 from services import decision_tree_service as tree
+from services import conversation_title_service
 from services import safety_service
 from services import retrieval_service
 from services import device_service
@@ -17,7 +21,11 @@ from services.i18n_service import detect_language
 def create_session(user_id, problem, category, node):
     try:
         row = TroubleshootingSession(
-            user_id=user_id, problem_description=problem, category=category, current_node=node
+            user_id=user_id,
+            problem_description=problem,
+            title=conversation_title_service.generate_title(problem, category),
+            category=category,
+            current_node=node,
         )
         db.session.add(row)
         db.session.commit()
@@ -26,6 +34,13 @@ def create_session(user_id, problem, category, node):
         db.session.rollback()
         current_app.logger.exception("Could not save the troubleshooting session")
         return None
+
+
+def stage_session_delete(row):
+    """Stage removal of a session and all dependent records in the current transaction."""
+    for model in (AIAnalysis, AILesson, TroubleshootingAnswer, TroubleshootingStep, SessionDevice):
+        db.session.query(model).filter(model.session_id == row.id).delete(synchronize_session=False)
+    db.session.delete(row)
 
 
 def owned_by(db_id, user):
@@ -39,7 +54,34 @@ def record_progress(db_id, position, node, entry, next_node, category):
     """Save one answered question or step, then move the session to its next node."""
     try:
         row = db.session.get(TroubleshootingSession, db_id)
-        if row is None or row.status != "ACTIVE":
+        if row is None:
+            return False
+
+        # A button or Enter key can submit the same step more than once. Treat an
+        # identical record as already saved instead of creating duplicate timeline
+        # entries or showing a false persistence error.
+        if node["type"] == "question":
+            duplicate = (
+                TroubleshootingAnswer.query.filter_by(
+                    session_id=row.id,
+                    position=position,
+                    question=entry["text"],
+                    answer=entry["answer"],
+                ).first()
+            )
+        else:
+            duplicate = (
+                TroubleshootingStep.query.filter_by(
+                    session_id=row.id,
+                    step_number=position,
+                    instruction=node["title"],
+                    result=entry["answer"],
+                ).first()
+            )
+        if duplicate is not None:
+            return True
+
+        if row.status != "ACTIVE":
             return False
         if node["type"] == "question":
             db.session.add(TroubleshootingAnswer(

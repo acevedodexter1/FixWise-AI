@@ -212,7 +212,7 @@ def _match_without_ai(message, node, choices):
     return None
 
 
-def interpret_reply(message, node, problem, language="en"):
+def interpret_reply(message, node, problem, language="en", history=()):
     """Return (choice, error) without inventing steps outside the active decision-tree node."""
     choices = _choices_for(node)
     if not choices:
@@ -228,10 +228,15 @@ or null if the reply is unclear, asks a question, asks for an explanation, or do
 current prompt. Do not answer the user or create troubleshooting steps.
 For a step, choose "fixed" only when the user clearly says it worked, "not_fixed" when they say it
 did not work, and "tried" only when they clearly say they already performed that step.
-The selected interface language is {language}.
+The selected interface language is {language}. Use previous answers only to interpret a
+short or context-dependent reply; the reply must still answer the current prompt.
 Allowed choices: {json.dumps(choices, ensure_ascii=False)}"""
         user_data = json.dumps({
             "original_problem": problem,
+            "previous_answers": [
+                {"question": item.get("text", ""), "answer": item.get("answer", "")}
+                for item in list(history)[-8:]
+            ],
             "current_prompt": node.get("text") or node.get("title", ""),
             "step_instruction": node.get("do", ""),
             "user_reply": message,

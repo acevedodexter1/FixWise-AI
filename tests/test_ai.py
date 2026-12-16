@@ -159,6 +159,14 @@ def test_the_prompt_lists_the_device_types_and_asks_for_confidence():
     assert "category_confidence" in prompt and "device_confidence" in prompt
 
 
+def test_local_language_prompt_allows_natural_code_switching():
+    from services.i18n_service import language_response_rule
+
+    rule = language_response_rule("ceb")
+    assert "primarily in natural Cebuano (Bisaya)" in rule
+    assert "Follow the user's natural level of code-switching" in rule
+
+
 def test_classification_prompt_automatically_lists_new_tree_categories():
     categories = {key: label for key, label in tree.CATEGORY_LABELS.items() if key != "unknown"}
     prompt = ai_service._build_prompt(categories)
@@ -198,6 +206,21 @@ def test_taglish_power_shutdown_overrides_ai_display_guess(client, monkeypatch):
 
     with client.session_transaction() as browser_session:
         assert browser_session["ts"]["category"] == "boot"
+
+
+def test_clear_user_symptom_overrides_conflicting_ai_category(client, monkeypatch):
+    monkeypatch.setitem(client.application.config, "AI_API_KEY", "mock-key")
+    monkeypatch.setattr(ai_service, "_call_model", lambda *args, **kwargs: json.dumps({
+        "category": "performance",
+        "category_confidence": 0.99,
+        "problem_summary": "The computer is slow.",
+    }))
+
+    start(client, "My computer suddenly has no sound.")
+
+    with client.session_transaction() as browser_session:
+        assert browser_session["ts"]["category"] == "audio"
+        assert browser_session["ts"]["node"] == "a_start"
 
 
 # --- end to end, AI off -----------------------------------------------------------------------

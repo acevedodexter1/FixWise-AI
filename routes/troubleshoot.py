@@ -37,6 +37,10 @@ _ROUTER_PROBLEM_TERMS = (
     "konek", "koneksyon", "koneksiyon", "makakonekta", "walang net", "walay net",
     "walang internet", "walay internet", "mabagal ang internet", "hinay ang internet",
 )
+_UNSUPPORTED_CONVERSATION_TERMS = (
+    "smartphone", "android phone", "android device", "iphone", "ipad",
+    "ios device", "mobile phone", "cellphone", "printer", "inkjet",
+)
 
 
 def _describes_router_problem(text):
@@ -175,6 +179,10 @@ def start():
         if len(problem) > MAX_PROBLEM_LENGTH:
             flash(f"Please keep the problem description to {MAX_PROBLEM_LENGTH} characters or fewer.", "error")
             return _back_home()
+        conversation_mode = request.form.get("intake_version", "") == "conversation-v1"
+        if conversation_mode and any(term in problem.lower() for term in _UNSUPPORTED_CONVERSATION_TERMS):
+            flash("This version currently supports computer and router troubleshooting. Smartphone and printer support is limited.", "error")
+            return _back_home()
         # Hazards are referred before any router-specific wording check, so even a
         # brief "may sunog" on the router card still reaches the safety referral.
         referral = safety_service.check_request(problem)
@@ -194,7 +202,7 @@ def start():
 
         # A referral is safety-first: it must never be held hostage by a missing brand
         # or model. Normal troubleshooting still requires both fields below.
-        if not referral:
+        if not referral and not conversation_mode:
             if len(brand) > MAX_DEVICE_BRAND_LENGTH:
                 flash(f"Please keep the device brand to {MAX_DEVICE_BRAND_LENGTH} characters or fewer.", "error")
                 return _back_home()
@@ -210,10 +218,9 @@ def start():
         experience_level = session.get("experience_level", "beginner")
         if experience_level not in ("non_tech", "beginner", "professional"):
             experience_level = "beginner"
-        # The language the user wrote in wins, so the explanation matches the question.
-        # An explicit setting cannot override a clear English request, or vice versa.
-        language = detect_language(problem)
-        session["language"] = language
+        # Conversation language is detected per session from the user's message.
+        # It must not change the application UI language.
+        language = detect_language(problem, fallback="en")
 
         device = None  # only signed-in users have devices, and only their own can be chosen
         device_id = request.form.get("device_id", "")
@@ -229,6 +236,11 @@ def start():
         if referral:
             brand_key = brand_service.GENERAL
             model_value = ""
+        elif conversation_mode:
+            brand_key = brand_service.normalize(saved_brand or brand, "networking" if is_router else None)
+            if not brand_key:
+                brand_key = brand_service.GENERAL
+            model_value = saved_model or model or "Not provided"
         else:
             # Router brands live in their own catalog; a laptop brand cannot leak into a router session.
             brand_key = brand_service.normalize(saved_brand or brand, "networking" if is_router else None)
@@ -282,7 +294,10 @@ def start():
                 analysis["category_confidence"] = None
                 analysis["low_confidence"] = False
             category = analysis["category"] if analysis["category"] in tree.START_NODES else "unknown"
-            node = tree.start_for(category, "networking" if is_router else None)
+            device_route = "networking" if is_router else None
+            if category == "audio" and symptom_service.is_microphone_problem(problem):
+                device_route = "microphone"
+            node = tree.start_for(category, device_route)
 
         if is_router:
             analysis["device_type"], analysis["device"] = "networking", DEVICE_KINDS[kind]
@@ -372,7 +387,7 @@ def interview():
             ts, brand=ts.get("brand_key"), category=ts.get("category"), current_node=node,
         ),
         experience_level=ts.get("experience_level", "beginner"),
-        language=ts.get("language", "en"),
+        conversation_language=ts.get("language", "en"),
         ai_enabled=ai_service.ai_available(),
         feedback_form=FeedbackForm(),
         feedback_saved=_feedback_status(ts.get("feedback_key")),
@@ -426,14 +441,12 @@ def reply():
         flash("For your safety, we stopped the guided steps and prepared a professional referral.", "ok")
         return redirect(url_for("troubleshoot.interview"))
 
-    written_language = detect_language(message)
-    if written_language != "en":
-        ts["language"] = written_language
-        session["language"] = written_language
-        session["ts"] = ts
+    written_language = detect_language(message, fallback=ts.get("language", "en"))
+    ts["language"] = written_language
+    session["ts"] = ts
 
     choice, issue = conversation_service.interpret_reply(
-        message, node, ts["problem"], ts.get("language", "en"),
+        message, node, ts["problem"], ts.get("language", "en"), ts.get("history", []),
     )
     if issue:
         ts["reply_draft"] = message
@@ -530,7 +543,7 @@ def teach():
     lesson, source = learning.get_lesson(
         ts.get("db_id"), level, ts["problem"], ts["history"], node,
         allow_ai=made < learning.MAX_AI_LESSONS_PER_VISIT,
-        language=ts.get("language", "en"),
+        conversation_language=ts.get("language", "en"),
         category=ts.get("category"),
         brand=ts.get("brand_key"), model=device_info.get("model"),
     )

@@ -322,10 +322,12 @@ def analyze_problem(problem, categories, fallback, experience_level="beginner", 
     model = info.get("model") or ""
     if ai_available():
         try:
+            category_hint = symptom_service.detect_category(problem)
             try:
                 evidence = retrieval_service.retrieve(
-                    problem, category_hint=symptom_service.detect_category(problem),
+                    problem, category_hint=category_hint,
                     brand=brand, model=model,
+                    category_filter=category_hint if category_hint in categories else None,
                 )
             except Exception:
                 # Retrieval is additive: an index failure must not disable the existing AI flow.
@@ -357,15 +359,10 @@ def analyze_problem(problem, categories, fallback, experience_level="beginner", 
                 analysis["device"] = symptom_service.DEVICE_LABELS[device_type]
                 analysis["device_confidence"] = None
             analysis = safety_service.apply_confidence(analysis)
-            # Explicit local symptom keywords for these newly supported categories outrank
-            # a broad AI category (or an AI "unknown") when the user's own text is clear.
-            keyword_category = symptom_service.detect_category(problem)
-            if symptom_service.is_power_startup_problem(problem) and analysis["category"] != "boot":
-                analysis["category"] = "boot"
-                analysis["category_confidence"] = None
-                analysis["low_confidence"] = False
-            elif keyword_category in ("overheating", "malware_popups") and analysis["category"] != keyword_category:
-                analysis["category"] = keyword_category
+            # A category explicitly supported by the local symptom rules must not be
+            # replaced by a contradictory model guess.
+            if category_hint in categories and analysis["category"] != category_hint:
+                analysis["category"] = category_hint
                 analysis["category_confidence"] = None
                 analysis["low_confidence"] = False
             return analysis

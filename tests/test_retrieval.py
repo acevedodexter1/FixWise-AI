@@ -38,7 +38,13 @@ def test_analysis_receives_retrieved_context_and_only_cites_retrieved_ids(monkey
         "applies_to": "Windows 10, Windows 11", "content": "Checks the path between PC and router.",
     }]
     monkeypatch.setitem(app.config, "AI_API_KEY", "test-key")
-    monkeypatch.setattr(retrieval_service, "retrieve", lambda *args, **kwargs: evidence)
+    retrieval_calls = []
+
+    def retrieve(*args, **kwargs):
+        retrieval_calls.append(kwargs)
+        return evidence
+
+    monkeypatch.setattr(retrieval_service, "retrieve", retrieve)
     seen = []
 
     def fake_model(prompt, user_text, **kwargs):
@@ -58,6 +64,7 @@ def test_analysis_receives_retrieved_context_and_only_cites_retrieved_ids(monkey
 
     assert "Checks the path between PC and router." in seen[0]
     assert [source["id"] for source in result["evidence_sources"]] == ["ms_wifi_diagnosis"]
+    assert retrieval_calls[0]["category_filter"] == "network"
 
 
 def test_retrieval_failure_does_not_disable_existing_ai(monkeypatch, app):

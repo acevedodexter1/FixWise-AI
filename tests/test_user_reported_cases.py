@@ -32,7 +32,8 @@ def _current(client):
 
 def _language(client):
     with client.session_transaction() as browser_session:
-        return browser_session["language"], browser_session["ts"]["language"]
+        # UI language is fixed to English; conversation language is scoped to the session.
+        return browser_session.get("language", "en"), browser_session["ts"]["language"]
 
 
 def _home_html(client):
@@ -53,7 +54,7 @@ def test_input_language_is_detected_without_guessing():
 def test_exact_reported_message_is_not_blocked_and_answers_in_tagalog(client):
     html = start(client, EXACT_REPORT)
 
-    assert _language(client) == ("tl", "tl")
+    assert _language(client)[1] == "tl"
     assert "Pagbukas at asul na iskrin" in html
     with client.session_transaction() as browser_session:
         assert browser_session["ts"]["category"] == "boot"
@@ -63,8 +64,8 @@ def test_exact_reported_message_is_not_blocked_and_answers_in_tagalog(client):
 def test_reported_laptop_case_uses_tagalog_and_reaches_the_safe_power_check(client):
     html = start(client, REPORTED_TAGLOG)
 
-    assert _language(client) == ("tl", "tl")
-    assert '<html lang="tl">' in html
+    assert _language(client)[1] == "tl"
+    assert '<html lang="en">' in html
     assert "Pagbukas at asul na iskrin" in html
     assert "Ano ang nangyayari kapag binuksan mo ang computer?" in html
     assert "Sandaling bumukas ang laptop" in html
@@ -83,15 +84,15 @@ def test_reported_laptop_case_uses_tagalog_and_reaches_the_safe_power_check(clie
 
 def test_reported_laptop_case_in_bisaya_and_english_matches_the_written_language(client):
     bisaya = start(client, REPORTED_BISAYA)
-    assert _language(client) == ("ceb", "ceb")
-    assert '<html lang="ceb">' in bisaya
+    assert _language(client)[1] == "ceb"
+    assert '<html lang="en">' in bisaya
     assert "Pagsugod ug asul nga iskrin" in bisaya
     assert "Unsa ang mahitabo kung i-on nimo ang computer?" in bisaya
 
     with client.session_transaction() as browser_session:
         browser_session.pop("ts")
     english = start(client, REPORTED_ENGLISH)
-    assert _language(client) == ("en", "en")
+    assert _language(client)[1] == "en"
     assert '<html lang="en">' in english
     assert "Startup and blue screen" in english
     assert "What happens when you turn the computer on?" in english
@@ -141,15 +142,18 @@ def test_new_power_pages_are_retrievable_only_for_their_brand():
     assert retrieval_service.sources_for_ids(["hp_power_boot"], brand="dell") == []
 
 
-def test_home_problem_textarea_stays_editable_and_has_voice_fallback(client):
+def test_react_welcome_composer_stays_editable_and_has_voice_fallback(client):
     html = _home_html(client)
-    tag = re.search(r"<textarea[^>]*id=\"problem\"[^>]*>", html)
-    assert tag, html[:500]
-    assert "readonly" not in tag.group(0)
+    component = (ROOT / "frontend" / "main.jsx").read_text(encoding="utf-8")
+    tag = re.search(r"<textarea[\s\S]*?id=\"chat-welcome-message\"[\s\S]*?/>", component)
+    assert tag, component[:500]
+    assert "readOnly" not in tag.group(0)
     assert "disabled" not in tag.group(0)
-    assert 'inputmode="text"' in tag.group(0)
-    assert "data-problem-dictate" in html
-    assert "data-problem-mic" in html
+    assert 'rows="2"' in tag.group(0)
+    assert 'id="chat-welcome"' in html
+    assert 'id="chat-welcome-props"' in html
+    assert "chat-welcome-mic" in component
+    assert '"stopRecordingLabel"' in html
     assert "Voice input is not supported by this browser" in html
 
 
@@ -162,6 +166,11 @@ def test_chat_reply_textarea_stays_editable_and_has_voice_fallback(client):
     assert "data-chat-reply" in html
     assert 'data-speech-language="en-US"' in html
     assert "data-chat-mic" in html
+    assert 'id="chat-reply-status" data-chat-status aria-live="polite"' in html
+    assert 'data-stop-recording-label="Stop voice input"' in html
+
+    tagalog_html = start(client, REPORTED_TAGLOG)
+    assert 'data-speech-language="fil-PH"' in tagalog_html
 
 
 def test_free_form_reply_works_even_when_the_answer_engine_is_off(client):
@@ -172,12 +181,15 @@ def test_free_form_reply_works_even_when_the_answer_engine_is_off(client):
 
 
 def test_voice_scripts_turn_speech_into_text_and_keep_the_typed_fallback():
-    home_js = (ROOT / "static" / "js" / "main.js").read_text(encoding="utf-8")
+    home_js = (ROOT / "frontend" / "main.jsx").read_text(encoding="utf-8")
     chat_js = (ROOT / "static" / "js" / "troubleshoot.js").read_text(encoding="utf-8")
     screenshot_js = (ROOT / "static" / "js" / "screenshot.js").read_text(encoding="utf-8")
 
-    assert "SpeechRecognition" in home_js and "problem.value = [problem.value.trim(), transcript]" in home_js
+    assert "SpeechRecognition" in home_js and "setMessage((current) => [current.trim(), transcript]" in home_js
     assert "SpeechRecognition" in chat_js and "message.value = [message.value.trim(), transcript]" in chat_js
-    assert "data-problem-mic" in home_js and "data-chat-mic" in chat_js
+    assert "chat-welcome-mic" in home_js and "data-chat-mic" in chat_js
+    assert "permissionDeniedMessage" in home_js
+    assert "speechDeniedMessage" in chat_js
+    assert 'window.matchMedia("(max-width: 760px)")' in chat_js
     # Pasting a screenshot must not swallow a normal text paste into a description box.
     assert "Never steal a text paste" in screenshot_js

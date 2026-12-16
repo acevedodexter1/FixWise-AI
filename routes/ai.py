@@ -4,6 +4,7 @@ from flask_login import current_user, login_required
 
 from services import decision_tree_service as tree
 from services import ai_service, brand_service, device_service, model_catalog_service, screenshot_service
+from services.i18n_service import detect_language
 
 ai_bp = Blueprint("ai", __name__, url_prefix="/troubleshoot")
 
@@ -56,7 +57,7 @@ def screenshot():
     categories = {k: v for k, v in tree.CATEGORY_LABELS.items() if k != "unknown"}
     result = screenshot_service.analyze(
         image, typed, categories, allow_ai=made < screenshot_service.MAX_AI_SCREENSHOTS_PER_VISIT,
-        language=session.get("language", "en"),
+        language=detect_language(typed, fallback="en"),
     )
     if result["ai_called"]:
         session["shots_made"] = made + 1

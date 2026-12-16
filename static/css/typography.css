@@ -1,0 +1,324 @@
+:root {
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --type-page-title: clamp(24px, 2.5vw, 28px);
+  --type-section-heading: 19px;
+  --type-card-title: 15.5px;
+  --type-body: 14.5px;
+  --type-button: 14px;
+  --type-caption: 12.5px;
+}
+
+html,
+body,
+body * ,
+button,
+input,
+textarea,
+select,
+code,
+pre {
+  font-family: var(--font-sans);
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-size: var(--type-body);
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: -0.006em;
+}
+
+h1,
+.admin h1,
+.sheet h1,
+.chat-welcome-copy h1 {
+  font-size: var(--type-page-title);
+  font-weight: 750;
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+h2,
+.admin h2,
+.sheet h2,
+.chat-welcome-copy h2,
+.chat-title h1 {
+  font-size: var(--type-section-heading);
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+h3,
+.card h3,
+.sheet h3,
+.admin-cols h3,
+.stats dt,
+.app-section-label,
+.dock-label {
+  font-size: var(--type-card-title);
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -0.012em;
+  overflow-wrap: anywhere;
+}
+
+p,
+li,
+dd,
+dt,
+label,
+.lead,
+.hint,
+.note,
+.problem,
+.chat-history-answer,
+.chat-history-user,
+.question-bubble .why,
+.step-detail p,
+.step-msg p {
+  font-size: var(--type-body);
+  line-height: 1.55;
+  letter-spacing: -0.004em;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+small,
+caption,
+.eyebrow,
+.prompt-label,
+.detail-label,
+.app-chat-list a small,
+.app-account-name small,
+.chat-progress,
+.chat-title p,
+.device-context,
+.sources small,
+.references small,
+.tutorial-text small,
+.risk-pill,
+.pager .note,
+.admin-table .note,
+.user-joined small,
+.chips-small span {
+  font-size: var(--type-caption);
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+
+.btn,
+button,
+.choice-btn,
+.link-btn,
+.pill-btn,
+.app-main-nav a,
+.app-new-chat,
+.app-account-name,
+.app-logout,
+.admin-nav a,
+.tabbar a,
+.pager a,
+.site-nav a,
+.menu-toggle {
+  font-size: var(--type-button);
+  font-weight: 550;
+  line-height: 1.35;
+  letter-spacing: -0.006em;
+}
+
+.choice-btn,
+.dock-actions .btn,
+.dock-actions .link-btn,
+.btn {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+input,
+textarea,
+select,
+.form-control,
+.form-select {
+  font-size: var(--type-body);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: -0.004em;
+}
+
+textarea::placeholder,
+input::placeholder {
+  font-size: var(--type-body);
+  font-weight: 400;
+  line-height: 1.5;
+  opacity: 1;
+}
+
+.app-brand,
+.guest-brand,
+.brand,
+.sheet-brand {
+  font-family: var(--font-sans);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+.app-section-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.admin-table {
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.admin-table th {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.stats dd {
+  font-family: var(--font-sans);
+  font-weight: 750;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.chat-welcome-copy h1 {
+  font-size: clamp(28px, 3vw, 36px);
+  font-weight: 750;
+}
+
+.chat-welcome-copy p {
+  font-size: 17px;
+  font-weight: 400;
+}
+
+html body.chat-mode .studio-chat .question-bubble h2,
+html body.chat-mode .studio-chat .step-msg h2 {
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.38;
+  letter-spacing: -0.015em;
+}
+
+html body.chat-mode .studio-chat .chat-history-answer,
+html body.chat-mode .studio-chat .chat-thread .msg,
+html body.chat-mode .studio-chat .question-bubble .why,
+html body.chat-mode .studio-chat .step-detail p {
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+@media (max-width: 560px) {
+  :root {
+    --type-page-title: 24px;
+    --type-section-heading: 18px;
+    --type-card-title: 15px;
+    --type-body: 14px;
+  }
+
+  body {
+    line-height: 1.5;
+  }
+
+  .chat-welcome-copy h1 {
+    font-size: 26px;
+  }
+
+  .chat-welcome-copy p {
+    font-size: 15.5px;
+  }
+
+  .app-main-nav a,
+  .app-new-chat,
+  .app-account-name,
+  .app-logout,
+  .btn,
+  button,
+  .choice-btn,
+  .admin-nav a {
+    font-size: 13.5px;
+  }
+
+  .admin-table {
+    font-size: 13px;
+  }
+}
+
+/* Final role-specific sizing overrides: these selectors intentionally win over
+   legacy page and interview rules loaded earlier in the template. */
+html body .choice-btn,
+html body .dock-actions .btn,
+html body .dock-actions .link-btn,
+html body .btn,
+html body button,
+html body .app-main-nav a,
+html body .app-new-chat,
+html body .app-logout,
+html body .admin-nav a {
+  font-size: var(--type-button);
+  line-height: 1.35;
+  font-weight: 550;
+}
+
+html body .chat-welcome-composer textarea,
+html body .chat-reply-form textarea,
+html body input,
+html body textarea,
+html body select {
+  font-size: var(--type-body);
+  line-height: 1.5;
+}
+
+@media (max-width: 560px) {
+  html body .choice-btn,
+  html body .dock-actions .btn,
+  html body .dock-actions .link-btn,
+  html body .btn,
+  html body button,
+  html body .app-main-nav a,
+  html body .app-new-chat,
+  html body .app-logout,
+  html body .admin-nav a {
+    font-size: var(--type-button);
+  }
+}
+
+html body.chat-mode .studio-chat .choice-btn,
+html body.chat-mode .studio-chat .dock-actions .btn,
+html body.chat-mode .studio-chat .dock-actions .link-btn,
+html body.chat-mode .studio-chat .chat-send-button,
+html body.chat-mode .studio-chat .chat-mic-button {
+  font-size: var(--type-button);
+  font-weight: 550;
+  line-height: 1.35;
+  letter-spacing: -0.006em;
+}
+
+/* Authentication promotional photography: keep promotional headlines and
+   supporting copy legible above the image regardless of earlier h1 rules. */
+html body.auth-clean .auth-promo-copy h1,
+html body.auth-clean .guest-visual-copy h1 {
+  color: #FFFFFF !important;
+  text-shadow: 0 2px 16px rgba(4,16,32,.38);
+}
+
+html body.auth-clean .auth-promo-copy p,
+html body.auth-clean .auth-promo-copy li,
+html body.auth-clean .guest-visual-copy > p,
+html body.auth-clean .guest-visual-copy li {
+  color: #FFFFFF;
+  text-shadow: 0 1px 10px rgba(4,16,32,.28);
+}

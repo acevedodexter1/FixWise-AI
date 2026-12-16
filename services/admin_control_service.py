@@ -16,12 +16,11 @@ from sqlalchemy import func
 
 from extensions import db
 from models import (
-    AdminAudit, AdminSetting, AIAnalysis, AILesson, SessionDevice,
-    TroubleshootingAnswer, TroubleshootingSession, TroubleshootingStep, User,
+    AdminAudit, AdminSetting, TroubleshootingSession, User,
 )
 from services import (
     ai_service, decision_tree_service as tree, knowledge_service,
-    retrieval_service, source_service, tutorial_service,
+    retrieval_service, source_service, tutorial_service, troubleshooting_service as session_store,
 )
 
 MAX_FILE_CHARS = 200_000
@@ -95,9 +94,7 @@ def delete_session(session_id, actor_id):
     row = db.session.get(TroubleshootingSession, session_id)
     if row is None:
         raise ControlError("That session no longer exists.")
-    for model in (AIAnalysis, AILesson, TroubleshootingAnswer, TroubleshootingStep, SessionDevice):
-        db.session.query(model).filter(model.session_id == row.id).delete(synchronize_session=False)
-    db.session.delete(row)
+    session_store.stage_session_delete(row)
     _audit(actor_id, "session_delete", "session", row.id, row.problem_description[:120])
     db.session.commit()
     return True

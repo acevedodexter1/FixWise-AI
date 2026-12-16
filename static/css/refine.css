@@ -245,9 +245,13 @@ html body.chat-mode .studio-chat .chat-send-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-color: var(--bs-primary, #0d6efd);
-  background: var(--bs-primary, #0d6efd);
+  border-color: #2563eb;
+  background: #2563eb;
   box-shadow: none;
+}
+html body.chat-mode .studio-chat .chat-mic-button {
+  background: #f4f7fb;
+  color: #5b6472;
 }
 html body.chat-mode .studio-chat .chat-send-button .bi,
 html body.chat-mode .studio-chat .chat-mic-button .bi {
