@@ -596,17 +596,21 @@ html body.chat-mode .studio-chat .chat-dock {
 @media (max-width: 1120px) {
   html body.chat-mode {
     height: 100dvh;
+    overflow: hidden;
   }
 
   html body.chat-mode #main-content,
   html body.chat-mode main {
-    height: calc(100dvh - 52px);
+    height: calc(100dvh - var(--header-h, 64px) - env(safe-area-inset-top, 0px));
+    min-height: 0;
+    overflow: hidden;
   }
 
   html body.chat-mode .studio-chat.chat.wrap {
     width: 100%;
     max-width: 820px;
-    height: calc(100dvh - 52px);
+    height: 100%;
+    min-height: 0;
   }
 }
 
@@ -614,17 +618,25 @@ html body.chat-mode .studio-chat .chat-dock {
   /* Keep one scroll area: the thread. Dock stays visible; page does not scroll. */
   html body.chat-mode { height: 100dvh; overflow: hidden; }
   html body.chat-mode #main-content,
-  html body.chat-mode main { height: 100dvh; min-height: 0; overflow: hidden; }
+  html body.chat-mode main {
+    height: calc(100dvh - var(--header-h, 64px) - env(safe-area-inset-top, 0px));
+    min-height: 0;
+    overflow: hidden;
+  }
   html body.chat-mode .studio-chat.chat.wrap {
     width: 100%;
     max-width: 100%;
-    height: calc(100dvh - 10px);
+    height: 100%;
     min-height: 0;
     padding: 4px 10px calc(8px + env(safe-area-inset-bottom, 0px));
     gap: 6px;
     overflow: hidden;
   }
-  html body.chat-mode .studio-chat .chat-head { min-height: 48px; height: auto; padding: 4px 0; }
+  html body.chat-mode .studio-chat .chat-head { min-height: 48px; height: auto; padding: 4px 0; gap: .5rem; flex-wrap: nowrap; }
+  html body.chat-mode .studio-chat .chat-title { min-width: 0; flex: 1 1 auto; }
+  html body.chat-mode .studio-chat .chat-title h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html body.chat-mode .studio-chat .chat-head > .inline-form { flex: 0 0 auto; }
+  html body.chat-mode .studio-chat .chat-head > .inline-form .btn { white-space: nowrap; }
   html body.chat-mode .studio-chat .chat-progress { padding: 0; gap: 8px; }
   html body.chat-mode .studio-chat .chat-context { display: none; }
   html body.chat-mode .studio-chat .chat-thread {
@@ -635,6 +647,7 @@ html body.chat-mode .studio-chat .chat-dock {
     padding: 6px 0 8px;
     overflow-x: hidden;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
   html body.chat-mode .studio-chat .question-bubble h2,
   html body.chat-mode .studio-chat .step-msg h2 { font-size: 1.08rem; line-height: 1.45; }

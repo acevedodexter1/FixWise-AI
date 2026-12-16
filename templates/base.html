@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='react/app.css', v='shell-stage-3') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/typography.css', v='typography-4') }}">
   {% if request.endpoint and (request.endpoint.startswith('troubleshoot.') or request.endpoint.startswith('reports.') or request.endpoint.startswith('history.')) %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/interview-layout.css', v='interview-layout-2') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/interview-layout.css', v='interview-layout-3') }}">
   {% endif %}
 </head>
 {% set current_ep = request.endpoint or '' %}

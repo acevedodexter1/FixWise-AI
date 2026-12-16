@@ -96,6 +96,20 @@ pre { max-width: 100%; overflow-x: auto; }
   .chart-box { max-width: 100%; }
 }
 
+@media (max-width: 1120px) {
+  /* Keep mobile/tablet from showing two stacked scroll areas on the chat screen. */
+  html body.chat-mode {
+    overflow: hidden;
+    padding-bottom: 0 !important;
+  }
+  html body.chat-mode #main-content,
+  html body.chat-mode main {
+    min-height: 0;
+    overflow: hidden;
+  }
+  html body.chat-mode .tabbar { display: none !important; }
+}
+
 @media (max-width: 560px) {
   .wrap,
   .dash,
