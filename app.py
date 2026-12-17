@@ -60,9 +60,16 @@ def _ensure_device_metadata_columns():
             "ALTER TABLE devices ADD COLUMN use_count INTEGER NOT NULL DEFAULT 0"
         )
     if "last_used_at" not in columns:
-        statements.append(
-            "ALTER TABLE devices ADD COLUMN last_used_at DATETIME"
-        )
+        # PostgreSQL rejects DATETIME (it needs TIMESTAMP). Keep the plain form on
+        # SQLite/MySQL, which do not all support ADD COLUMN IF NOT EXISTS.
+        if db.engine.dialect.name == "postgresql":
+            statements.append(
+                "ALTER TABLE devices ADD COLUMN IF NOT EXISTS last_used_at TIMESTAMP"
+            )
+        else:
+            statements.append(
+                "ALTER TABLE devices ADD COLUMN last_used_at TIMESTAMP"
+            )
     if not statements:
         return
     with db.engine.begin() as connection:
