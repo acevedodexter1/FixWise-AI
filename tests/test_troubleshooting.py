@@ -1,5 +1,6 @@
 import copy
 from html import unescape
+import io
 import json
 
 import pytest
@@ -7,6 +8,7 @@ import pytest
 from conftest import page, start
 from extensions import db
 from models import TroubleshootingAnswer, TroubleshootingSession, TroubleshootingStep
+from models import Device
 from services import decision_tree_service as tree
 from services import ai_service
 from services import troubleshooting_service as store
@@ -377,7 +379,7 @@ def test_ai_reply_classifier_receives_prior_conversation_answers(client, monkeyp
     monkeypatch.setattr(ai_service, "_call_model", classify)
     response = client.post(
         "/troubleshoot/reply",
-        data={"message": "It still is not fixed."},
+        data={"message": "The symptom seems unchanged since the last check."},
         follow_redirects=True,
     )
     assert response.status_code == 200
@@ -385,7 +387,7 @@ def test_ai_reply_classifier_receives_prior_conversation_answers(client, monkeyp
         "question": tree.get_node("a_start")["text"],
         "answer": tree.get_node("a_start")["options"][0]["label"],
     }]
-    assert captured["user_reply"] == "It still is not fixed."
+    assert captured["user_reply"] == "The symptom seems unchanged since the last check."
 
 
 def test_unclear_chat_reply_keeps_draft_and_current_question(client):
@@ -455,6 +457,49 @@ def test_unknown_problem_offers_every_category(client):
     assert "I&#39;m not sure yet" in html or "I'm not sure yet" in html
     for option in tree.TREE["pick"]["options"]:
         assert option["label"].replace("'", "&#39;") in html or option["label"] in html
+
+
+def test_unrelated_chat_image_is_rejected_before_device_or_session_is_saved(client, monkeypatch):
+    monkeypatch.setitem(client.application.config, "AI_API_KEY", "test-key")
+    monkeypatch.setattr("routes.troubleshoot.screenshot_service.read_with_ai", lambda *a, **k: {
+        "is_troubleshooting_image": False,
+        "error_text": "",
+        "summary": "",
+    })
+    response = client.post(
+        "/troubleshoot",
+        data={
+            "problem": "My laptop has no sound",
+            "intake_version": "conversation-v1",
+            "device_kind": "laptop",
+            "device_brand": "Acer",
+            "device_model": "Test device",
+            "attachments": (io.BytesIO(b"\x89PNG\r\n\x1a\n" + b"x" * 20), "photo.png"),
+        },
+        headers={"X-Requested-With": "XMLHttpRequest"},
+        content_type="multipart/form-data",
+    )
+    assert response.status_code == 200
+    assert "does not appear to show a supported computer or Wi-Fi troubleshooting issue" in response.get_json()["notice"]
+    with client.session_transaction() as browser_session:
+        assert "ts" not in browser_session
+    with client.application.app_context():
+        assert TroubleshootingSession.query.count() == 0
+        assert Device.query.count() == 0
+
+
+def test_unrelated_reply_gets_scope_message_without_advancing_interview(client):
+    start(client, "my laptop screen is black")
+    before = page(client)
+    response = client.post(
+        "/troubleshoot/reply",
+        data={"message": "What are the ingredients of adobo?"},
+        follow_redirects=True,
+    )
+    assert response.status_code == 200
+    assert "not unrelated topics like recipes" in response.get_data(as_text=True)
+    with client.session_transaction() as browser_session:
+        assert browser_session["ts"]["node"] == "d_start"
 
 
 @pytest.mark.parametrize("choice", ["-1", "99", "not-a-number"])

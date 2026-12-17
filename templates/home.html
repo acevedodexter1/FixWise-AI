@@ -38,9 +38,10 @@
           <a class="btn btn-outline btn-lg" href="{{ url_for('auth.login', next=request.full_path.rstrip('?')) }}">{{ icon('box-arrow-in-right') }} {{ tr('Log in') }}</a>
         </div>
         <p class="guest-privacy">{{ icon('shield-lock') }} {{ tr('Your saved sessions stay with your account.') }} <a href="{{ url_for('home.privacy') }}">{{ tr('Privacy Notice') }}</a></p>
+      </div>
+      <p class="start-note studio-note guest-safety-note">{{ icon('shield-exclamation') }}<span><strong>{{ tr('Safety first.') }}</strong> {{ tr('alalAI does not guide dangerous electrical work or opening hardware. If something smells burnt or looks swollen, unplug it and see a technician.') }}</span></p>
     </div>
   </div>
-  <p class="start-note studio-note guest-safety-note">{{ icon('shield-exclamation') }}<span><strong>{{ tr('Safety first.') }}</strong> {{ tr('alalAI does not guide dangerous electrical work or opening hardware. If something smells burnt or looks swollen, unplug it and see a technician.') }}</span></p>
 </section>
 {% else %}
 <section class="chat-welcome-page" aria-label="{{ tr('alalAI conversation') }}">

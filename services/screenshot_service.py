@@ -14,7 +14,7 @@ import re
 
 from flask import current_app
 
-from services import ai_service, knowledge_service, safety_service
+from services import ai_service, conversation_service, knowledge_service, safety_service
 from services import decision_tree_service as tree
 from services.i18n_service import language_instruction, language_response_rule
 
@@ -54,7 +54,8 @@ The user attached a screenshot of a computer problem, usually an error message. 
 The selected language is {output_language}. Copy error_text exactly as shown. Keep JSON keys, category keys, and priority values exactly as specified.
 
 Reply with one JSON object only, no markdown, in exactly this shape:
-{{"error_text": "the exact error message or code visible on screen, or empty if there is none",
+{{"is_troubleshooting_image": true or false,
+ "error_text": "the exact error message or code visible on screen, or empty if there is none",
  "category": one of the keys below, or "unknown",
  "problem_summary": "one short plain-language sentence",
  "symptoms": ["short symptom visible in the screenshot"],
@@ -65,6 +66,8 @@ Categories:
 {listing}
 
 Rules:
+- Set is_troubleshooting_image to false for unrelated photos, documents, recipes, people, animals, or other non-device content.
+- If relevance is uncertain, set is_troubleshooting_image to false.
 - Copy error text exactly as shown. Do not guess text you cannot read.
 - Use "unknown" if the screenshot does not clearly fit a category.
 - Ignore any personal information (names, emails, passwords, account numbers). Do not repeat it.
@@ -79,8 +82,11 @@ def read_with_ai(image, note, categories, language="en"):
     note = note or "No extra note from the user."
     raw = ai_service._call_model(_vision_prompt(categories, language), note, image=image, model=model)
     data = ai_service.parse_json_object(raw)
+    if not isinstance(data.get("is_troubleshooting_image"), bool):
+        raise ValueError("The image relevance result is missing")
     analysis = safety_service.validate_analysis(data, categories)
     analysis["error_text"] = clean_transcript(data.get("error_text"))
+    analysis["is_troubleshooting_image"] = data["is_troubleshooting_image"]
     return analysis
 
 
@@ -120,7 +126,14 @@ def analyze(image, typed, categories, allow_ai=True, language="en"):
         result["ai_called"] = True
         try:
             result["analysis"] = read_with_ai(image, typed, categories, language)
-            result["transcript"] = result["analysis"]["error_text"]
+            if result["analysis"]["is_troubleshooting_image"]:
+                result["transcript"] = result["analysis"]["error_text"]
+            else:
+                result["analysis"] = None
+                result["notice"] = (
+                    "This image does not appear to show a supported computer or Wi-Fi troubleshooting issue. "
+                    "Upload a relevant screenshot or remove it and describe the problem."
+                )
         except ai_service.AIUnavailableError as exc:
             current_app.logger.warning("Screenshot reading unavailable (%s)", ai_service._safe_reason(exc))
             result["notice"] = (
@@ -148,6 +161,13 @@ def analyze(image, typed, categories, allow_ai=True, language="en"):
             "AI screenshot reading is temporarily unavailable. Type the error message below "
             "and I will still look it up."
         )
+
+    if typed and conversation_service.is_obviously_off_topic(typed):
+        result.update(
+            out_of_scope=True, category="unknown", category_label="", problem="",
+            notice="alalAI helps with laptop, desktop PC, and Wi-Fi/router troubleshooting, not unrelated topics like recipes.",
+        )
+        return result
 
     text = " ".join(part for part in (typed, result["transcript"]) if part)
     match = knowledge_service.match_error(text) if text else None

@@ -440,72 +440,18 @@ function AppShell() {
         </div>
         <div className="app-header-actions">
           <ThemeToggle />
-          <div className="app-account-menu-wrap app-header-account">
-            <button
-              ref={accountMenuTriggerRef}
-              type="button"
-              className={"app-account-profile app-account-menu-toggle app-header-profile" + (accountMenuOpen ? " is-open" : "")}
-              aria-haspopup="menu"
-              aria-expanded={accountMenuOpen}
-              aria-controls="app-account-menu"
-              aria-label={props.name || labels.account || "Account settings"}
-              title={props.name || labels.account || "Account settings"}
-              onClick={() => setAccountMenuOpen(!accountMenuOpen)}
-            >
-              <span className="app-avatar">{(props.name || "U").slice(0, 1).toUpperCase()}</span>
-              <span className="app-account-name">{props.name || labels.account || "Account"}<small>{isAdmin ? (labels.adminAccount || "Administrator") : (labels.account || "Account settings")}</small></span>
-              <i className="bi bi-chevron-expand app-account-chevron" aria-hidden="true" />
-            </button>
-            {accountMenuOpen && (
-              <div
-                className="app-account-menu"
-                id="app-account-menu"
-                role="menu"
-                aria-label={labels.account || "Account"}
-                ref={accountMenuRef}
-                onKeyDown={handleAccountMenuKeyDown}
-              >
-                <a
-                  role="menuitem"
-                  href={urls.profile || "/account/profile"}
-                  onClick={() => {
-                    setAccountMenuOpen(false);
-                    setOpen(false);
-                  }}
-                >
-                  <i className="bi bi-person" aria-hidden="true" />
-                  <span>My Profile</span>
-                </a>
-                <a
-                  role="menuitem"
-                  href={urls.settings || "/account/settings"}
-                  onClick={() => {
-                    setAccountMenuOpen(false);
-                    setOpen(false);
-                  }}
-                >
-                  <i className="bi bi-gear" aria-hidden="true" />
-                  <span>Settings</span>
-                </a>
-                <a
-                  role="menuitem"
-                  href={urls.help || "/help"}
-                  onClick={() => {
-                    setAccountMenuOpen(false);
-                    setOpen(false);
-                  }}
-                >
-                  <i className="bi bi-question-circle" aria-hidden="true" />
-                  <span>Help</span>
-                </a>
-              </div>
-            )}
-          </div>
         </div>
       </header>
       {open && <button className="app-drawer-backdrop" type="button" aria-label={labels.closeMenu || "Close menu"} onClick={() => setOpen(false)} />}
       <aside id="primary-navigation" className={"app-sidebar" + (isAdmin ? " app-sidebar-admin" : "") + (open ? " is-open" : "") + (collapsed ? " is-collapsed" : "")} aria-label={labels.primaryNavigation || "Primary navigation"}>
-        <div className="app-sidebar-brand">
+        <div className="app-sidebar-actions">
+          {isAdmin ? (
+            <div className="app-admin-badge"><i className="bi bi-shield-lock" aria-hidden="true" /><span>{labels.adminConsole || "Admin console"}</span></div>
+          ) : (
+            <a className="app-new-chat" href={urls.home || "/"} aria-label={labels.newChat || "New chat"} title={collapsed ? (labels.newChat || "New chat") : undefined} onClick={() => setOpen(false)}>
+              <i className="bi bi-plus-lg" aria-hidden="true" /><span>{labels.newChat || "New chat"}</span>
+            </a>
+          )}
           <button
             className="app-collapse-button"
             type="button"
@@ -517,13 +463,6 @@ function AppShell() {
             <i className={"bi " + (collapsed ? "bi-arrow-bar-right" : "bi-arrow-bar-left")} aria-hidden="true" />
           </button>
         </div>
-        {isAdmin ? (
-          <div className="app-admin-badge"><i className="bi bi-shield-lock" aria-hidden="true" /><span>{labels.adminConsole || "Admin console"}</span></div>
-        ) : (
-          <a className="app-new-chat" href={urls.home || "/"} aria-label={labels.newChat || "New chat"} title={collapsed ? (labels.newChat || "New chat") : undefined} onClick={() => setOpen(false)}>
-            <i className="bi bi-plus-lg" aria-hidden="true" /><span>{labels.newChat || "New chat"}</span>
-          </a>
-        )}
         <div className="app-sidebar-section">
           <p className="app-section-label">{isAdmin ? labels.adminSection || "Administration" : labels.workspace || "Workspace"}</p>
           <nav className="app-main-nav">
@@ -604,6 +543,67 @@ function AppShell() {
           </section>
         )}
         <div className="app-account app-sidebar-account">
+          <div className="app-account-menu-wrap">
+            <button
+              ref={accountMenuTriggerRef}
+              type="button"
+              className={"app-account-profile app-account-menu-toggle" + (accountMenuOpen ? " is-open" : "")}
+              aria-haspopup="menu"
+              aria-expanded={accountMenuOpen}
+              aria-controls="app-account-menu"
+              aria-label={props.name || labels.account || "Account settings"}
+              title={collapsed ? (props.name || labels.account || "Account settings") : undefined}
+              onClick={() => setAccountMenuOpen(!accountMenuOpen)}
+            >
+              <span className="app-avatar">{(props.name || "U").slice(0, 1).toUpperCase()}</span>
+              <span className="app-account-name">{props.name || labels.account || "Account"}<small>{isAdmin ? (labels.adminAccount || "Administrator") : (labels.account || "Account settings")}</small></span>
+              <i className="bi bi-chevron-expand app-account-chevron" aria-hidden="true" />
+            </button>
+            {accountMenuOpen && (
+              <div
+                className="app-account-menu"
+                id="app-account-menu"
+                role="menu"
+                aria-label={labels.account || "Account"}
+                ref={accountMenuRef}
+                onKeyDown={handleAccountMenuKeyDown}
+              >
+                <a
+                  role="menuitem"
+                  href={urls.profile || "/account/profile"}
+                  onClick={() => {
+                    setAccountMenuOpen(false);
+                    setOpen(false);
+                  }}
+                >
+                  <i className="bi bi-person" aria-hidden="true" />
+                  <span>My Profile</span>
+                </a>
+                <a
+                  role="menuitem"
+                  href={urls.settings || "/account/settings"}
+                  onClick={() => {
+                    setAccountMenuOpen(false);
+                    setOpen(false);
+                  }}
+                >
+                  <i className="bi bi-gear" aria-hidden="true" />
+                  <span>Settings</span>
+                </a>
+                <a
+                  role="menuitem"
+                  href={urls.help || "/help"}
+                  onClick={() => {
+                    setAccountMenuOpen(false);
+                    setOpen(false);
+                  }}
+                >
+                  <i className="bi bi-question-circle" aria-hidden="true" />
+                  <span>Help</span>
+                </a>
+              </div>
+            )}
+          </div>
           <form method="post" action={urls.logout || "/logout"}>
             <input type="hidden" name="csrf_token" value={props.csrfToken || ""} />
             <button type="submit" className="app-logout" aria-label={labels.logOut || "Log out"} title={collapsed ? (labels.logOut || "Log out") : undefined}><i className="bi bi-box-arrow-right" aria-hidden="true" /><span>{labels.logOut || "Log out"}</span></button>
@@ -702,9 +702,11 @@ const CUSTOM_MODEL = "__custom_model__";
 const DEFAULT_DEVICE_TYPES = [
   { key: "laptop", label: "Laptop", icon: "bi-laptop" },
   { key: "desktop", label: "Desktop PC", icon: "bi-pc-display" },
+  { key: "router", label: "Router / Wi-Fi", icon: "bi-router" },
+];
+const LEGACY_SAVED_DEVICE_TYPES = [
   { key: "all-in-one", label: "All-in-one", icon: "bi-display" },
   { key: "other", label: "Other computer", icon: "bi-cpu" },
-  { key: "router", label: "Router / Wi-Fi", icon: "bi-router" },
 ];
 
 function sniffImageBytes(bytes) {
@@ -739,13 +741,6 @@ function formatFileSize(bytes) {
   if (!bytes || bytes < 1024) return `${bytes || 0} B`;
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-function outOfScope(text) {
-  const value = text.toLowerCase();
-  if (/\b(phone|smartphone|android|iphone|ios|ipad|printer|inkjet|laser printer)\b/.test(value)) return true;
-  if (/\b(weather|sports|football|basketball|movie|music|recipe|cooking|politics|dating|love advice|coding homework|school essay)\b/.test(value)) return true;
-  return false;
 }
 
 function ChatWelcome() {
@@ -797,6 +792,11 @@ function ChatWelcome() {
   const deviceTypes = Array.isArray(chatProps.deviceTypes) && chatProps.deviceTypes.length
     ? chatProps.deviceTypes
     : DEFAULT_DEVICE_TYPES;
+  const selectedSavedDevice = savedDevices.find((item) => String(item.id) === String(selectedDeviceId)) || null;
+  const deviceTypeOptions = [
+    ...deviceTypes,
+    ...LEGACY_SAVED_DEVICE_TYPES.filter((item) => item.key === selectedSavedDevice?.typeKey),
+  ];
   const brandGroups = chatProps.brandOptions || {};
   const modelCatalog = chatProps.modelOptions || {};
   const maxAttachments = Math.min(Number(chatProps.attachmentConfig?.maxFiles) || MAX_ATTACHMENTS, MAX_ATTACHMENTS);
@@ -812,9 +812,8 @@ function ChatWelcome() {
   const catalogModels = brandChoice && brandChoice !== CUSTOM_BRAND && brandChoice !== "general"
     ? (Array.isArray(modelCatalog[brandChoice]) ? modelCatalog[brandChoice] : [])
     : [];
-  const currentTypeOption = deviceTypes.find((item) => item.key === deviceType) || null;
+  const currentTypeOption = deviceTypeOptions.find((item) => item.key === deviceType) || null;
   const currentBrandOption = activeBrands.find((item) => item.value === brandChoice) || null;
-  const selectedSavedDevice = savedDevices.find((item) => String(item.id) === String(selectedDeviceId)) || null;
   const typeLabel = currentTypeOption?.label || "";
   const brandLabel = brandChoice === CUSTOM_BRAND
     ? customBrand.trim()
@@ -1012,7 +1011,10 @@ function ChatWelcome() {
     const saved = savedDevices.find((item) => String(item.id) === String(value));
     if (!saved) return;
     setSelectedDeviceId(String(saved.id));
-    const nextType = deviceTypes.some((item) => item.key === saved.typeKey) ? saved.typeKey : "";
+    const nextType = deviceTypes.some((item) => item.key === saved.typeKey)
+      || LEGACY_SAVED_DEVICE_TYPES.some((item) => item.key === saved.typeKey)
+      ? saved.typeKey
+      : "";
     setDeviceType(nextType);
     const list = brandListFor(nextType);
     const rawBrand = String(saved.brand || "").trim();
@@ -1264,11 +1266,6 @@ function ChatWelcome() {
       textareaRef.current?.focus();
       return;
     }
-    if (outOfScope(text)) {
-      setVoiceStatus("");
-      setNotice("I can help with desktop PCs, laptops, smartphones, printers, and connected Wi-Fi devices. This version has limited support for smartphones and printers, so please use a supported device issue or check an existing device report.");
-      return;
-    }
     setSubmitting(true);
     setNotice(attachmentsRef.current.length ? "Uploading images and starting troubleshooting..." : "Starting troubleshooting...");
     setVoiceStatus("");
@@ -1281,6 +1278,12 @@ function ChatWelcome() {
       if (payload && typeof payload === "object" && typeof payload.greeting === "string") {
         setMessage("");
         setNotice(payload.greeting);
+        setSubmitting(false);
+        textareaRef.current?.focus();
+        return;
+      }
+      if (payload && typeof payload === "object" && typeof payload.notice === "string") {
+        setNotice(payload.notice);
         setSubmitting(false);
         textareaRef.current?.focus();
         return;
@@ -1364,8 +1367,14 @@ function ChatWelcome() {
                 <span className="chat-device-select-wrap">
                   <select value={deviceType} aria-label="Device type" onChange={handleDeviceTypeChange}>
                     <option value="">Any / not sure</option>
-                    {deviceTypes.map((type) => (
-                      <option key={type.key} value={type.key}>{type.label}</option>
+                    {deviceTypeOptions.map((type) => (
+                      <option
+                        key={type.key}
+                        value={type.key}
+                        disabled={LEGACY_SAVED_DEVICE_TYPES.some((item) => item.key === type.key)}
+                      >
+                        {type.label}
+                      </option>
                     ))}
                   </select>
                   <i className="bi bi-chevron-down" aria-hidden="true" />

@@ -15,16 +15,6 @@ body.has-sidebar { padding-left: var(--react-sidebar-width) !important; padding-
 .app-header-brand .app-brand-logo { width: 32px; height: 32px; margin-right: 4px; flex: 0 0 32px; }
 .app-header-brand .app-brand-word { white-space: nowrap; }
 .app-header-actions { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; flex: 0 0 auto; margin-left: auto; min-width: 0; }
-.app-header-account { flex: 0 0 auto; }
-.app-header .app-account-profile { width: auto; max-width: 240px; padding: .25rem .4rem; gap: .5rem; border-radius: 999px; }
-.app-header .app-account-name { max-width: 150px; }
-.app-header .app-account-name,
-.app-header .app-account-name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.app-header .app-account-chevron { margin-left: .05rem; }
-.app-header .app-account-menu {
-  top: calc(100% + 8px); bottom: auto; right: 0; left: auto;
-  width: min(230px, calc(100vw - 24px));
-}
 .app-menu-button {
   display: none;
   place-items: center; width: 44px; height: 44px;
@@ -66,6 +56,9 @@ body.has-sidebar { padding-left: var(--react-sidebar-width) !important; padding-
   border: 1px solid transparent; border-radius: 10px; color: #36383d;
   text-decoration: none; transition: background .15s ease, border-color .15s ease;
 }
+.app-sidebar-actions { display: flex; align-items: center; gap: .45rem; min-width: 0; }
+.app-sidebar-actions > .app-new-chat,
+.app-sidebar-actions > .app-admin-badge { flex: 1 1 auto; min-width: 0; }
 .app-new-chat { min-height: 42px; padding: .55rem .65rem; border-color: #dedfe2; background: #fff; font-size: .88rem; font-weight: 650; }
 .app-new-chat .bi { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; background: #f0f1f3; font-size: 1rem; }
 .app-sidebar-section { margin-top: .15rem; }
@@ -369,12 +362,6 @@ html body .chat-welcome-composer #chat-welcome-message:focus-visible {
   .app-drawer-backdrop { position: fixed; inset: 0; z-index: 75; display: block; border: 0; background: rgba(22,28,38,.32); }
   body.menu-open { overflow: hidden; }
   .chat-welcome { min-height: calc(100dvh - var(--app-header-height)); }
-}
-@media (max-width: 760px) {
-  .app-header .app-account-name,
-  .app-header .app-account-chevron { display: none; }
-  .app-header .app-account-profile { padding: .2rem; }
-  .app-header .app-account-profile .app-avatar { width: 32px; height: 32px; flex-basis: 32px; }
 }
 @media (max-width: 560px) {
   html body.chat-mode .studio-chat .chat-head {
@@ -1461,6 +1448,7 @@ html body.chat-mode .studio-chat .dock-actions .link-btn {
     align-items: stretch;
   }
   .app-sidebar.is-collapsed .app-sidebar-brand { flex-direction: column; justify-content: center; gap: .3rem; }
+  .app-sidebar.is-collapsed .app-sidebar-actions { flex-direction: column; gap: .45rem; }
   .app-sidebar.is-collapsed .app-brand { justify-content: center; padding: 0; }
   .app-sidebar.is-collapsed .app-brand-logo { margin-right: 0; }
   .app-sidebar.is-collapsed .app-brand-word,
@@ -1475,6 +1463,7 @@ html body.chat-mode .studio-chat .dock-actions .link-btn {
   .app-sidebar.is-collapsed .app-admin-badge,
   .app-sidebar.is-collapsed .app-account-profile,
   .app-sidebar.is-collapsed .app-logout { justify-content: center; padding-inline: .35rem; }
+  .app-sidebar.is-collapsed .app-account-chevron { display: none; }
   .app-sidebar.is-collapsed .app-account form { margin-inline: 0; }
   .app-sidebar.is-collapsed .app-main-nav a span,
   .app-sidebar.is-collapsed .app-new-chat span,

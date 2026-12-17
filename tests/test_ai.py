@@ -246,8 +246,40 @@ def test_device_and_confidence_are_shown_when_the_ai_understood(client, monkeypa
         "device": "Laptop PC", "device_type": "computer", "device_confidence": 0.94,
         "category": "battery", "category_confidence": 0.89, "problem_summary": "The laptop is not charging",
     }))
-    html = start(client, "dili mo-charge akong laptop")
+    html = start(client, "my laptop is acting strangely")
     assert "Device:" in html and "Laptop PC" in html and "94% sure" in html
+
+
+def test_clear_local_category_skips_the_slow_ai_call(client, monkeypatch):
+    monkeypatch.setitem(client.application.config, "AI_API_KEY", "test-key")
+
+    def must_not_run(*args, **kwargs):
+        raise AssertionError("clear locally classified problems should not wait for AI")
+
+    monkeypatch.setattr(ai_service, "_call_model", must_not_run)
+    start(client, "walang tunog ang laptop ko")
+    with client.session_transaction() as browser_session:
+        analysis = browser_session["ts"]["analysis"]
+        assert browser_session["ts"]["category"] == "audio"
+        assert analysis["source"] == "keywords"
+
+
+def test_ambiguous_problem_still_uses_ai_when_configured(client, monkeypatch):
+    monkeypatch.setitem(client.application.config, "AI_API_KEY", "test-key")
+    calls = []
+
+    def classify(*args, **kwargs):
+        calls.append(True)
+        return json.dumps({
+            "category": "network", "category_confidence": 0.9,
+            "problem_summary": "The network connection is not working.",
+        })
+
+    monkeypatch.setattr(ai_service, "_call_model", classify)
+    start(client, "something is wrong but I cannot tell what")
+    with client.session_transaction() as browser_session:
+        assert calls == [True]
+        assert browser_session["ts"]["category"] == "network"
 
 
 def test_low_confidence_shows_the_note_and_the_pick_question(client, monkeypatch):

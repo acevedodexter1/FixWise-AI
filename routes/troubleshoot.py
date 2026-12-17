@@ -39,6 +39,14 @@ MAX_REPLY_LENGTH = 500
 MAX_DEVICE_BRAND_LENGTH = 60
 MAX_DEVICE_MODEL_LENGTH = 80
 
+
+class UnrelatedTroubleshootingImage(ValueError):
+    """An uploaded image was confirmed not to show a supported troubleshooting issue."""
+
+
+class ImageScopeUnavailable(RuntimeError):
+    """The uploaded image could not be checked for troubleshooting relevance."""
+
 # A router card must not turn a blank or unrelated description into a network session.
 _ROUTER_PROBLEM_TERMS = (
     "wifi", "wi-fi", "wi fi", "internet", "network", "router", "modem", "hotspot",
@@ -60,23 +68,53 @@ def _describes_router_problem(text):
 
 
 def _attachment_context(items, problem, categories, language):
-    """Read brief text from attached images when the AI can see them; failures never block."""
-    if not items or not ai_service.ai_available():
+    """Read relevant attached images and reject ones that cannot be safely scoped."""
+    if not items:
         return ""
+    if not ai_service.ai_available():
+        raise ImageScopeUnavailable
     parts = []
-    for item in items[:2]:
+    for item in items:
         try:
             analysis = screenshot_service.read_with_ai(
                 (item["mime_type"], item["data"]), problem, categories, language,
             )
+            if analysis.get("is_troubleshooting_image") is False:
+                raise UnrelatedTroubleshootingImage
+            if analysis.get("is_troubleshooting_image") is not True:
+                raise ImageScopeUnavailable
             piece = " ".join(str(part).strip() for part in (
                 analysis.get("error_text"), analysis.get("summary"),
             ) if part)
             if piece:
                 parts.append(piece[:400])
-        except Exception:
-            current_app.logger.warning("Could not read an attached image; continuing with typed problem")
+        except (UnrelatedTroubleshootingImage, ImageScopeUnavailable):
+            raise
+        except Exception as exc:
+            current_app.logger.warning("Could not verify an attached image's troubleshooting scope")
+            raise ImageScopeUnavailable from exc
     return " | ".join(parts)[:800]
+
+
+def _scope_notice(language, image=False):
+    if image:
+        messages = {
+            "tl": "Hindi mukhang tungkol sa computer o Wi-Fi troubleshooting ang image na ito. Mag-upload ng kaugnay na screenshot o alisin ito at ilarawan ang problema.",
+            "ceb": "Dili murag may kalabotan sa computer o Wi-Fi troubleshooting ang hulagway. Pag-upload og may kalabotang screenshot o tangtanga kini ug ihulagway ang problema.",
+        }
+        return messages.get(language, "This image does not appear to show a supported computer or Wi-Fi troubleshooting issue. Upload a relevant screenshot or remove it and describe the problem.")
+    messages = {
+        "tl": "Para sa laptop, desktop PC, at Wi-Fi/router troubleshooting ang alalAI. Hindi sakop ang ibang paksa gaya ng recipes. Ano ang problema sa device mo?",
+        "ceb": "Para sa laptop, desktop PC, ug Wi-Fi/router troubleshooting ang alalAI. Dili sakop ang ubang hilisgutan sama sa mga resipe. Unsa ang problema sa imong device?",
+    }
+    return messages.get(language, "alalAI helps with laptop, desktop PC, and Wi-Fi/router troubleshooting, not unrelated topics like recipes. What is happening with your device?")
+
+
+def _inline_notice(message):
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return jsonify({"notice": message})
+    flash(message, "error")
+    return _back_home()
 
 
 def _back_home():
@@ -210,10 +248,16 @@ def start():
         if len(problem) > MAX_PROBLEM_LENGTH:
             flash(f"Please keep the problem description to {MAX_PROBLEM_LENGTH} characters or fewer.", "error")
             return _back_home()
+        referral = safety_service.check_request(problem)
         if conversation_service.is_greeting_only(problem) and not any(
             upload and upload.filename for upload in request.files.getlist("attachments")
         ):
             greeting = "Hi! Tell me what's happening with your device, and I'll help you troubleshoot it."
+            language = detect_language(problem, fallback="en")
+            if language == "tl":
+                greeting = "Kumusta! Matutulungan kitang mag-troubleshoot ng laptop, desktop PC, o Wi-Fi/router. Ano ang nangyayari sa device mo?"
+            elif language == "ceb":
+                greeting = "Kumusta! Makatabang ko sa pag-troubleshoot sa laptop, desktop PC, o Wi-Fi/router. Unsa ang problema sa imong device?"
             if request.headers.get("X-Requested-With") == "XMLHttpRequest":
                 # The React composer submits in the background; reply inline so the
                 # greeting is visible instead of being consumed by the fetch redirect.
@@ -221,18 +265,19 @@ def start():
             flash(greeting, "ok")
             return _back_home()
         conversation_mode = request.form.get("intake_version", "") == "conversation-v1"
+        language = detect_language(problem, fallback="en")
+        if not referral and conversation_service.is_obviously_off_topic(problem):
+            return _inline_notice(_scope_notice(language))
         if conversation_mode and any(term in problem.lower() for term in _UNSUPPORTED_CONVERSATION_TERMS):
-            flash("This version currently supports computer and router troubleshooting. Smartphone and printer support is limited.", "error")
-            return _back_home()
+            return _inline_notice(
+                "This version currently supports computer and router troubleshooting. Smartphone and printer support is limited."
+            )
         attachment_items, attachment_error = attachment_service.collect(
             request.files.getlist("attachments")
         )
         if attachment_error:
             flash(attachment_error, "error")
             return _back_home()
-        # Hazards are referred before any router-specific wording check, so even a
-        # brief "may sunog" on the router card still reaches the safety referral.
-        referral = safety_service.check_request(problem)
         intake_version = request.form.get("intake_version", "")
         kind = request.form.get("device_kind", "").strip()
         kind_labels = WORKSPACE_DEVICE_KINDS if conversation_mode else DEVICE_KINDS
@@ -318,40 +363,26 @@ def start():
         else:
             brand_label = brand_service.label(brand_key)
 
-        # A saved device is reused as-is; the new conversation workspace also saves
-        # a manually chosen computer once per distinct type/brand/model and bumps
-        # last-used metadata. The old pc-v1 flow keeps creating no device profile.
-        if device is not None and not referral:
-            device_service.record_used(device)
-        elif (
-            conversation_mode and not referral and not is_router
-            and current_user.is_authenticated
-            and device_service.is_meaningful_selection(kind, saved_brand or brand, saved_model or model)
-        ):
-            selected_type = device_service.normalize_type(kind)
-            saved_device = device_service.auto_save(
-                current_user.id,
-                device_type=selected_type,
-                brand=device_service.clean_brand(saved_brand or brand),
-                model=device_service.clean_model(saved_model or model),
-                source="conversation",
-            )
-            if saved_device is not None:
-                device = saved_device
-
-        old = session.get("ts")
-        if old and old.get("db_id") and store.owned_by(old["db_id"], current_user):
-            store.mark_abandoned(old["db_id"])
-
         if referral:
             analysis = safety_service.empty_analysis("unknown")  # the AI is not called at all
             category, node = "unknown", referral
         else:
             categories = {k: v for k, v in tree.CATEGORY_LABELS.items() if k != "unknown"}
-            image_context = _attachment_context(attachment_items, problem, categories, language)
+            try:
+                image_context = _attachment_context(attachment_items, problem, categories, language)
+            except UnrelatedTroubleshootingImage:
+                return _inline_notice(_scope_notice(language, image=True))
+            except ImageScopeUnavailable:
+                return _inline_notice(
+                    "I couldn't verify that image right now. Remove it and describe the computer or Wi-Fi problem, or try the image again later."
+                )
             analysis_problem = problem
             if image_context:
                 analysis_problem = (problem + "\nDetails from attached image: " + image_context)[:MAX_PROBLEM_LENGTH]
+                if safety_service.check_request(analysis_problem):
+                    return _inline_notice(
+                        "The image description may indicate a safety hazard. Stop using the device and contact a qualified technician; alalAI will not guide repair steps for this issue."
+                    )
             if device is not None:
                 device_snapshot = device.snapshot()
                 ai_device = {
@@ -376,8 +407,10 @@ def start():
             analysis = ai_service.analyze_problem(
                 analysis_problem, categories, fallback=symptom_service.detect_category,
                 experience_level=experience_level, language=language,
-                device_info=ai_device,
+                device_info=ai_device, prefer_local=True,
             )
+            if analysis.get("in_scope") is False:
+                return _inline_notice(_scope_notice(language))
             known = knowledge_service.match_error(analysis_problem)  # a curated error beats the AI's guess
             if known and not known.get("generic"):
                 analysis["category"], analysis["category_confidence"] = known["category"], None
@@ -401,6 +434,30 @@ def start():
             if category == "audio" and symptom_service.is_microphone_problem(problem):
                 device_route = "microphone"
             node = tree.start_for(category, device_route)
+
+        # Do not mutate saved devices or abandon the previous interview until the
+        # submitted message and every attached image have passed the scope checks.
+        if device is not None and not referral:
+            device_service.record_used(device)
+        elif (
+            conversation_mode and not referral and not is_router
+            and current_user.is_authenticated
+            and device_service.is_meaningful_selection(kind, saved_brand or brand, saved_model or model)
+        ):
+            selected_type = device_service.normalize_type(kind)
+            saved_device = device_service.auto_save(
+                current_user.id,
+                device_type=selected_type,
+                brand=device_service.clean_brand(saved_brand or brand),
+                model=device_service.clean_model(saved_model or model),
+                source="conversation",
+            )
+            if saved_device is not None:
+                device = saved_device
+
+        old = session.get("ts")
+        if old and old.get("db_id") and store.owned_by(old["db_id"], current_user):
+            store.mark_abandoned(old["db_id"])
 
         if is_router:
             analysis["device_type"], analysis["device"] = "networking", DEVICE_KINDS[kind]
@@ -574,6 +631,7 @@ def reply():
         flash({
             "unclear": "I couldn't match that to an answer. Please rephrase it or choose one of the buttons.",
             "ai_error": "I couldn't process that reply right now. Please try again or choose one of the buttons.",
+            "out_of_scope": _scope_notice(written_language),
         }.get(issue, "I couldn't match that to an answer. Please choose one of the buttons."), "error")
         return redirect(url_for("troubleshoot.interview"))
 

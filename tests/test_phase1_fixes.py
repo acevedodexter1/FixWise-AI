@@ -41,7 +41,13 @@ def test_background_hi_submit_returns_the_greeting_inline(client):
     )
     body = response.get_json()
     assert response.status_code == 200
-    assert body["greeting"].startswith("Hi! Tell me what's happening with your device")
+    assert (
+        body["greeting"].startswith("Hi! Tell me what's happening with your device")
+        or body["greeting"].startswith("Kumusta!")
+    )
+    assert any(phrase in body["greeting"] for phrase in (
+        "Tell me what's happening", "Ano ang nangyayari", "Unsa ang problema",
+    ))
     assert body["redirect"] == "/"
     with client.session_transaction() as browser_session:
         assert "ts" not in browser_session and "_flashes" not in browser_session
@@ -66,6 +72,57 @@ def test_a_greeting_plus_a_real_issue_still_starts_troubleshooting(client):
         assert browser_session["ts"]["problem"] == "hi, ayaw mag-on ng laptop ko"
     with client.application.app_context():
         assert TroubleshootingSession.query.count() == 1
+
+
+def test_off_topic_recipe_gets_an_inline_scope_notice_without_starting_a_session(client):
+    response = client.post(
+        "/troubleshoot",
+        data={
+            "problem": "What are the ingredients of adobo?",
+            "intake_version": "conversation-v1",
+            "device_kind": "laptop",
+            "device_brand": "General",
+            "device_model": "Not provided",
+        },
+        headers={"X-Requested-With": "XMLHttpRequest"},
+    )
+    assert response.status_code == 200
+    assert "not unrelated topics like recipes" in response.get_json()["notice"]
+    with client.session_transaction() as browser_session:
+        assert "ts" not in browser_session
+    with client.application.app_context():
+        assert TroubleshootingSession.query.count() == 0
+
+
+def test_recipe_detection_does_not_block_known_device_symptoms():
+    assert conversation_service.is_obviously_off_topic("What are the ingredients of adobo?")
+    assert not conversation_service.is_obviously_off_topic("My laptop recipe app will not open")
+
+
+def test_ai_scope_classification_rejects_an_ambiguous_off_topic_request(client, monkeypatch):
+    monkeypatch.setattr("routes.troubleshoot.ai_service.analyze_problem", lambda *a, **k: {
+        "in_scope": False,
+    })
+    response = client.post(
+        "/troubleshoot",
+        data={
+            "problem": "Can you answer a general question?",
+            "intake_version": "conversation-v1",
+            "device_kind": "laptop",
+            "device_brand": "Acer",
+            "device_model": "Test device",
+        },
+        headers={"X-Requested-With": "XMLHttpRequest"},
+    )
+    assert response.status_code == 200
+    assert "not unrelated topics like recipes" in response.get_json()["notice"]
+    with client.application.app_context():
+        assert TroubleshootingSession.query.count() == 0
+
+
+def test_scope_notice_is_handled_inline_by_the_welcome_composer():
+    source = (ROOT / "frontend" / "main.jsx").read_text(encoding="utf-8")
+    assert 'typeof payload.notice === "string"' in source
 
 
 # ---------- false "No issue described" summary ----------
@@ -146,3 +203,26 @@ def test_mobile_interview_dock_is_not_height_capped_or_an_inner_scroll_area():
     assert "max-height: none" in dock_rule
     assert "overflow: visible" in dock_rule
     assert "44dvh" not in dock_rule
+
+
+def test_short_landscape_interview_uses_page_scrolling_instead_of_nested_panels():
+    css = (ROOT / "static" / "css" / "interview-layout.css").read_text(encoding="utf-8")
+    landscape = css.split(
+        "@media (max-width: 1120px) and (max-height: 600px) and (orientation: landscape)",
+        1,
+    )[1]
+    assert "overflow-y: auto" in landscape
+    assert "height: auto;" in landscape and "overflow: visible;" in landscape
+    assert ".studio-chat .chat-thread" in landscape
+    assert ".studio-chat .chat-dock" in landscape
+
+
+def test_admin_knowledge_tables_and_json_editor_have_mobile_sizing():
+    admin_css = (ROOT / "static" / "css" / "admin.css").read_text(encoding="utf-8")
+    categories = (ROOT / "templates" / "admin" / "categories.html").read_text(encoding="utf-8")
+    error_cases = (ROOT / "templates" / "admin" / "error_cases.html").read_text(encoding="utf-8")
+    assert "class=\"admin-table knowledge-table\"" in categories
+    assert "class=\"admin-table error-cases-table\"" in error_cases
+    assert ".admin-table.knowledge-table tbody tr" in admin_css
+    assert ".admin-table.error-cases-table tbody tr" in admin_css
+    assert ".file-editor textarea.json-editor { height: 60vh;" in admin_css

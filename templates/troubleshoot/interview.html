@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Troubleshooting · alalAI{% endblock %}
-{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/troubleshoot.css', v='studio-3') }}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/troubleshoot.css', v='studio-4') }}">{% endblock %}
 {% block body_class %}{% if node.type in ('question', 'step') %}chat-mode{% endif %}{% endblock %}
 {% block footer %}{% if node.type not in ('question', 'step') %}{{ super() }}{% endif %}{% endblock %}
 
@@ -247,13 +247,15 @@
     <p class="hint">{% if ts.db_id %}{{ icon('bookmark-plus') }} {{ tr('Saved to your history.') }} <a href="{{ url_for('history.list_sessions') }}">{{ tr('history') }}</a>.{% else %}{{ tr('This session could not be saved. Please start again.') }}{% endif %}</p>
   </div>
 
-  {{ understood_card(ts) }}
-  {{ references_card(ts, session_references) }}
+  <div class="result-details-grid">
+    {{ understood_card(ts) }}
+    {{ references_card(ts, session_references) }}
 
-  <details class="recap">
-    <summary>{{ icon('clock-history') }} {{ tr('What you tried') }} <span class="count">{{ ts.history|length }}</span><span class="chev">{{ icon('chevron-down') }}</span></summary>
-    <div class="conversation-log"><div class="msg user">{{ ts.problem }}</div>{% for h in ts.history %}<div class="msg bot">{{ h.text }}</div><div class="msg user">{{ h.answer }}</div>{% endfor %}</div>
-  </details>
+    <details class="recap">
+      <summary>{{ icon('clock-history') }} {{ tr('What you tried') }} <span class="count">{{ ts.history|length }}</span><span class="chev">{{ icon('chevron-down') }}</span></summary>
+      <div class="conversation-log"><div class="msg user">{{ ts.problem }}</div>{% for h in ts.history %}<div class="msg bot">{{ h.text }}</div><div class="msg user">{{ h.answer }}</div>{% endfor %}</div>
+    </details>
+  </div>
 
   {% if node.type == 'resolved' %}
     {% if feedback_saved %}

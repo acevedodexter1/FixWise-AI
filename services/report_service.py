@@ -299,7 +299,7 @@ def _outcome_box(outcome):
     if outcome["learn"]:
         content += [Spacer(1, 4), _para("Background: " + outcome["learn"])]
     if outcome["causes"]:
-        content += [Spacer(1, 6), _para("Possible causes (not confirmed)", _LABEL)] + _bullets(outcome["causes"])
+        content += [Spacer(1, 6), _para("Possible causes", _LABEL)] + _bullets(outcome["causes"])
     if outcome["hardware"]:
         content += [Spacer(1, 4), _para(HARDWARE_NOTE, _SMALL)]
     box = Table([[content]], colWidths=[CONTENT_WIDTH])
@@ -347,14 +347,13 @@ def build_pdf(report):
 
     analysis = report["analysis"]
     if analysis:
-        title = "What alalAI understood" + (" (AI-generated, not verified)" if analysis["ai"] else "")
-        story.append(_para(title, _HEADING))
+        story.append(_para("What alalAI understood", _HEADING))
         if analysis["summary"]:
             story.append(_para(analysis["summary"]))
         if analysis["symptoms"]:
             story += [Spacer(1, 4), _para("Symptoms", _LABEL)] + _bullets(analysis["symptoms"])
         if analysis["possible_causes"]:
-            story += [Spacer(1, 4), _para("Possible causes (not confirmed)", _LABEL)] + _bullets(analysis["possible_causes"])
+            story += [Spacer(1, 4), _para("Possible causes", _LABEL)] + _bullets(analysis["possible_causes"])
 
     story.append(_para("Questions and steps", _HEADING))
     if report["steps"]:

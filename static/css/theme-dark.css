@@ -1500,6 +1500,12 @@ html[data-theme="dark"] .studio-chat .recap {
   color: var(--ink);
 }
 
+html[data-theme="dark"] body.chat-mode .studio-chat .sources {
+  border-color: #2f3e54;
+  background: #172130;
+  color: var(--ink);
+}
+
 html[data-theme="dark"] .studio-chat .references > summary,
 html[data-theme="dark"] .studio-chat .recap > summary,
 html[data-theme="dark"] .references > summary,

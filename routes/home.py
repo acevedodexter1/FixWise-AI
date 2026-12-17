@@ -44,8 +44,6 @@ def home():
         device_types=[
             {"key": "laptop", "label": "Laptop", "icon": "bi-laptop"},
             {"key": "desktop", "label": "Desktop PC", "icon": "bi-pc-display"},
-            {"key": "all-in-one", "label": "All-in-one", "icon": "bi-display"},
-            {"key": "other", "label": "Other computer", "icon": "bi-cpu"},
             {"key": "router", "label": "Router / Wi-Fi", "icon": "bi-router"},
         ],
         brand_options=brand_options,

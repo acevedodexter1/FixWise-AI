@@ -275,6 +275,46 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .after-actions .hint .bi { color: var(--signal); }
 .tutorial-play { width: 36px; height: 36px; flex: 0 0 36px; display: grid; place-items: center; border-radius: 10px; background: var(--signal); color: #fff; font-size: 1.1rem; }
 
+/* Keep the completed-session controls compact without narrowing small screens. */
+.studio-result .after-actions {
+  justify-content: flex-start;
+  gap: .6rem 1rem;
+}
+.studio-result .after-actions > .hint { margin: 0; }
+.result-details-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .6rem;
+  margin-top: .75rem;
+}
+.result-details-grid > * { min-width: 0; margin: 0; }
+.result-details-grid .understood-text { min-width: 0; overflow-wrap: anywhere; }
+.studio-result .feedback-card { margin-top: .75rem; padding: 1rem; }
+.studio-result .feedback-card > .hint { margin-bottom: .6rem; }
+.studio-result .feedback-form {
+  max-width: none;
+  grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr);
+  gap: .65rem;
+}
+.studio-result .feedback-form .field { min-width: 0; }
+.studio-result .feedback-form select,
+.studio-result .feedback-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+.studio-result .feedback-form button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+@media (min-width: 700px) {
+  .result-details-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .studio-result .feedback-form { grid-template-columns: minmax(0, 1fr); }
+  .studio-result .feedback-form button { grid-column: auto; }
+}
+
 /* ---- Error checker ---- */
 .shot-card { margin-top: 1rem; padding: 0; overflow: hidden; }
 .shot-head { display: flex; align-items: center; gap: .9rem; padding: 1.1rem 1.25rem; background: linear-gradient(180deg, #f8faff, #fff); border-bottom: 1px solid var(--line); }

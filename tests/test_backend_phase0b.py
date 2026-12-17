@@ -185,6 +185,20 @@ def test_free_form_reply_still_maps_locally_during_a_cooldown(ai_ready, monkeypa
     assert called == []
 
 
+def test_free_form_reply_uses_local_match_before_ai_when_available(ai_ready, monkeypatch):
+    app = ai_ready
+    app.config["AI_API_KEY"] = "test-key"
+    called = []
+    monkeypatch.setattr(ai_service, "_call_model", lambda *a, **k: called.append(a))
+
+    node = {"type": "step", "fixed": "It worked", "not_fixed": "Still not working", "tried": "I already tried this"}
+    with app.app_context():
+        choice, error = conversation_service.interpret_reply("hindi pa gumagana", node, "walang internet")
+
+    assert choice == "not_fixed" and error is None
+    assert called == []
+
+
 def test_admin_settings_report_the_temporary_state(ai_ready):
     app = ai_ready
     app.config["AI_API_KEY"] = "test-key"

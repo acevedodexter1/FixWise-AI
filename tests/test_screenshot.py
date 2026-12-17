@@ -43,6 +43,7 @@ def _analysis(error_text="DNS_PROBE_FINISHED_NO_INTERNET", category="network"):
     return {
         "category": category, "summary": "No internet", "symptoms": [], "possible_causes": [],
         "priority": "Medium", "warning": "", "error_text": error_text,
+        "is_troubleshooting_image": True,
     }
 
 
@@ -136,6 +137,36 @@ def test_ai_reads_the_screenshot_and_the_result_is_shown(client, monkeypatch):
     html = _upload(client).get_data(as_text=True)
     assert len(calls) == 1 and calls[0][0][0] == "image/png"
     assert "Error on the screen" in html and "Website address could not be found" in html
+
+
+def test_unrelated_image_is_rejected_with_a_warning(client, monkeypatch):
+    _ai_on(client, monkeypatch, {
+        **_analysis(error_text="", category="unknown"),
+        "is_troubleshooting_image": False,
+    })
+    html = _upload(client).get_data(as_text=True)
+    assert "does not appear to show a supported computer or Wi-Fi troubleshooting issue" in html
+    assert "Start guided troubleshooting" not in html
+
+
+def test_image_ai_response_must_include_scope_result(client, monkeypatch):
+    _ai_on(client, monkeypatch, {
+        "category": "network", "summary": "No internet", "error_text": "No internet",
+    })
+    html = _upload(client).get_data(as_text=True)
+    assert "could not read that screenshot" in html
+    assert "Start guided troubleshooting" not in html
+
+
+def test_unrelated_image_does_not_discard_a_valid_typed_problem(client, monkeypatch):
+    _ai_on(client, monkeypatch, {
+        **_analysis(error_text="", category="unknown"),
+        "is_troubleshooting_image": False,
+    })
+    html = _upload(client, text="My Wi-Fi has no internet").get_data(as_text=True)
+    assert "does not appear to show a supported computer or Wi-Fi troubleshooting issue" in html
+    assert "Start guided troubleshooting" in html
+    assert "My Wi-Fi has no internet" in html
 
 
 def test_ai_failure_falls_back_to_a_message_and_typed_text_still_works(client, monkeypatch):

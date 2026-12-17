@@ -41,7 +41,7 @@ def _walk_to_end(client):
 
 # ---------- one shared header, one toggle ----------
 
-def test_shared_header_has_the_only_theme_toggle_beside_the_profile():
+def test_shared_header_keeps_theme_toggle_and_sidebar_keeps_the_account_profile():
     source = _read(FRONTEND / "main.jsx")
     assert source.count("<ThemeToggle") == 1
     assert 'if (!props.authenticated) return null;' in source
@@ -49,11 +49,12 @@ def test_shared_header_has_the_only_theme_toggle_beside_the_profile():
     assert "app-header-left" in source and "app-header-brand" in source
     assert "app-menu-button" in source
     assert "app-header-actions" in source
-    assert "app-header-account" in source
     header = source.split('<header className="app-header"', 1)[1].split("</header>", 1)[0]
     assert "<ThemeToggle />" in header
-    assert "app-account-profile" in header
-    assert header.index("<ThemeToggle />") < header.index("app-account-profile")
+    assert "app-account-profile" not in header
+    sidebar = source.split('<aside id="primary-navigation"', 1)[1].split("</aside>", 1)[0]
+    account_footer = sidebar.split('className="app-account app-sidebar-account"', 1)[1]
+    assert account_footer.index("app-account-profile") < account_footer.index("app-logout")
     assert "chat-welcome-theme" not in source
     assert "app-mobilebar" not in source
     assert "app-mobile-user" not in source
@@ -155,8 +156,8 @@ def test_shared_header_is_fixed_and_offsets_sidebar_and_content():
     mobile = shell.split("@media (max-width: 1120px)", 1)[1].split("@media (max-width: 760px)", 1)[0]
     assert "body.has-sidebar { padding-left: 0 !important; }" in mobile
     assert ".app-menu-button { display: grid; }" in mobile
-    assert ".app-header .app-account-name," in shell
-    assert ".app-header .app-account-chevron { display: none; }" in shell
+    assert ".app-header .app-account-name" not in shell
+    assert ".app-sidebar.is-collapsed .app-account-chevron { display: none; }" in shell
     assert "@media (min-width: 1121px)" in shell
     assert "html body.chat-mode #main-content,\nhtml body.chat-mode main {\n  height: calc(100dvh - var(--app-header-height, 56px));" in _read(CSS / "interview-layout.css")
     assert "height: calc(100dvh - var(--app-header-height, 56px));" in _read(CSS / "interview-layout.css").split("html body.chat-mode .studio-chat.chat.wrap {", 1)[1].split("}", 1)[0]

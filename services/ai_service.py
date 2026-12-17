@@ -175,7 +175,8 @@ Communication style: {style}
 Common shorthand: "pc", "kompyuter" = computer; "net" = internet; "router" or "modem" = network device.{hint}{scope}
 
 Reply with one JSON object only, no markdown, in exactly this shape:
-{{"device": "the device in plain words, e.g. Router / Wi-Fi or Laptop PC, or empty if not stated",
+{{"in_scope": true or false,
+ "device": "the device in plain words, e.g. Router / Wi-Fi or Laptop PC, or empty if not stated",
  "device_type": one of {devices}, or "unknown",
  "device_confidence": number from 0 to 1,
  "category": one of the keys below, or "unknown",
@@ -190,6 +191,9 @@ Categories:
 {listing}
 
 Rules:
+- Set in_scope to false for unrelated requests such as recipes, cooking, weather, sports, or homework.
+- A greeting or a message asking what alalAI can help with should be handled conversationally, not classified as a device fault.
+- Set in_scope to true only when the user's request concerns troubleshooting a supported device or its error.
 - Name the device the user is really describing, even if it is not a computer.
 - Be honest about confidence: use below 0.5 when the description is vague or could fit several categories.
 - Use "unknown" if the problem does not clearly fit a category above.
@@ -200,7 +204,7 @@ Rules:
 - Never claim a component is definitely broken.{evidence_context}"""
 
 
-def _call_model(system_prompt, user_text, image=None, model=None):
+def _call_model(system_prompt, user_text, image=None, model=None, max_tokens=None):
     """Ask the model one question. `image` is an optional (mime_type, bytes) pair for screenshots."""
     cfg = current_app.config
     if not ai_available():
@@ -235,7 +239,7 @@ def _call_model(system_prompt, user_text, image=None, model=None):
         response = client.chat.completions.create(
             model=model,
             temperature=0.2,
-            max_tokens=2000 if image else 1200,
+            max_tokens=max_tokens or (2000 if image else 400),
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": content},
@@ -310,16 +314,28 @@ def _extract_json(text):
     return parse_json_object(text)
 
 
-def analyze_problem(problem, categories, fallback, experience_level="beginner", language="en", device_info=None):
+def analyze_problem(
+    problem, categories, fallback, experience_level="beginner", language="en",
+    device_info=None, prefer_local=False,
+):
     """Return a validated analysis. Falls back to keyword matching if the AI is off or fails.
 
     categories: {"display": "Display", ...} (the categories the decision tree supports)
     fallback:   function(problem) -> category key, used when the AI is unavailable
     device_info: the device selected before troubleshooting; scopes retrieved evidence to its brand
+    prefer_local: skip the AI call when the local rules already match a supported category
     """
     info = device_info if isinstance(device_info, dict) else {}
     brand = brand_service.normalize(info.get("brand"))
     model = info.get("model") or ""
+    fallback_category = fallback(problem)
+    if prefer_local and fallback_category != "unknown" and fallback_category in categories:
+        analysis = safety_service.empty_analysis(
+            fallback_category, device_type=symptom_service.detect_device(problem),
+        )
+        analysis["scope"] = brand_service.scope_label(brand)
+        return analysis
+
     if ai_available():
         try:
             category_hint = symptom_service.detect_category(problem)
@@ -371,6 +387,6 @@ def analyze_problem(problem, categories, fallback, experience_level="beginner", 
             current_app.logger.warning("AI analysis unavailable (%s); using keyword matching", _safe_reason(exc))
         except Exception:
             current_app.logger.exception("AI analysis failed, using keyword matching instead")
-    analysis = safety_service.empty_analysis(fallback(problem), device_type=symptom_service.detect_device(problem))
+    analysis = safety_service.empty_analysis(fallback_category, device_type=symptom_service.detect_device(problem))
     analysis["scope"] = brand_service.scope_label(brand)
     return analysis

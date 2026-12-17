@@ -1,4 +1,6 @@
 """Guest access is fully removed: only signed-in workspace accounts can use the tools."""
+import re
+
 import pytest
 
 from conftest import start
@@ -37,6 +39,15 @@ def test_home_shows_the_workspace_gate_to_anonymous_visitors(anonymous_client):
     assert "Sign in to start troubleshooting" in html
     assert "Create account" in html
     assert 'name="device_kind"' not in html
+
+
+def test_guest_safety_notice_stays_with_the_sign_in_panel(anonymous_client):
+    html = anonymous_client.get("/").get_data(as_text=True)
+    assert re.search(
+        r'<div class="guest-panel-wrap">.*?<p class="start-note studio-note guest-safety-note">.*?</p>\s*</div>\s*</div>',
+        html,
+        re.S,
+    )
 
 
 @pytest.mark.parametrize("url", PROTECTED_GET)

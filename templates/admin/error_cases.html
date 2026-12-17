@@ -4,16 +4,16 @@
 <h1>Error cases</h1>
 <p class="lead">Known error messages the screenshot analyzer recognises. They live in <code>knowledge/error_cases/</code>. {{ cases|length }} cases loaded.</p>
 
-<div class="table-wrap">
-<table class="admin-table">
+<div class="table-wrap error-cases-table-wrap">
+<table class="admin-table error-cases-table">
   <thead><tr><th scope="col">Error</th><th scope="col">Area</th><th scope="col">Matches on</th></tr></thead>
   <tbody>
   {% for c in cases %}
     <tr>
-      <td><strong>{{ c.title }}</strong>{% if c.generic %} <span class="badge badge-unresolved" title="Vague message. The AI's or keywords' area is trusted first.">Generic</span>{% endif %}
+      <td><span class="mobile-cell-label" aria-hidden="true">Error</span><strong>{{ c.title }}</strong>{% if c.generic %} <span class="badge badge-unresolved" title="Vague message. The AI's or keywords' area is trusted first.">Generic</span>{% endif %}
         <div class="note">{{ c.meaning }}</div></td>
-      <td>{{ c.category_label }}</td>
-      <td>{% for p in c.patterns %}<code>{{ p }}</code>{% if not loop.last %} {% endif %}{% endfor %}</td>
+      <td><span class="mobile-cell-label" aria-hidden="true">Area</span>{{ c.category_label }}</td>
+      <td><span class="mobile-cell-label" aria-hidden="true">Matches on</span>{% for p in c.patterns %}<code>{{ p }}</code>{% if not loop.last %} {% endif %}{% endfor %}</td>
     </tr>
   {% endfor %}
   </tbody>

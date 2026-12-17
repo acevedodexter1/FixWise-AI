@@ -707,3 +707,37 @@ html body.chat-mode .studio-chat .chat-dock {
     grid-column: auto;
   }
 }
+
+@media (max-width: 1120px) and (max-height: 600px) and (orientation: landscape) {
+  html body.chat-mode {
+    height: auto;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  html body.chat-mode #main-content,
+  html body.chat-mode main {
+    height: auto;
+    min-height: calc(100dvh - var(--header-h, 64px) - env(safe-area-inset-top, 0px));
+    overflow: visible;
+  }
+
+  html body.chat-mode .studio-chat.chat.wrap {
+    height: auto;
+    min-height: calc(100dvh - var(--header-h, 64px) - env(safe-area-inset-top, 0px));
+    overflow: visible;
+  }
+
+  html body.chat-mode .studio-chat .chat-thread {
+    max-height: none;
+    flex: 0 1 auto;
+    overflow: visible;
+  }
+
+  html body.chat-mode .studio-chat .chat-dock,
+  html body.chat-mode .studio-chat .chat-suggestions {
+    max-height: none;
+    overflow: visible;
+  }
+}

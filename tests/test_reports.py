@@ -86,6 +86,19 @@ def test_ai_analysis_is_labelled_and_empty_analysis_is_hidden():
     assert report_service.build_report("p", "unknown", node, [], analysis=empty)["analysis"] is None
 
 
+def test_downloaded_pdf_uses_unbracketed_analysis_and_cause_labels():
+    node = tree.TREE["x_scope"]
+    ai = {"summary": "No sound", "symptoms": ["silent"], "possible_causes": ["driver"], "source": "ai"}
+    report = report_service.build_report("p", "unknown", node, [], analysis=ai)
+    text = _pdf_text(report_service.build_pdf(report))
+
+    assert "What alalAI understood" in text
+    assert "AI-generated, not verified" not in text
+    assert "Possible causes (not confirmed)" not in text
+    assert "Possible causes" in text
+    assert "driver" in text
+
+
 def test_every_category_produces_a_valid_pdf():
     for category, start_node in tree.START_NODES.items():
         for choice in ("fixed", "not_fixed"):

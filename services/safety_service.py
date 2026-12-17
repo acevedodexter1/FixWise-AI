@@ -137,6 +137,7 @@ def validate_analysis(data, categories):
     priority = data.get("priority")
     device_text = _text(data.get("device"), 40)
     return {
+        "in_scope": data.get("in_scope") if isinstance(data.get("in_scope"), bool) else None,
         "category": category,
         "summary": clean_summary(data.get("problem_summary")),
         "device": device_text,

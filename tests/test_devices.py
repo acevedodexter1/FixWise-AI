@@ -129,6 +129,18 @@ def test_home_offers_the_picker_only_to_signed_in_users_with_saved_devices(clien
     assert "Which device is this about" in page(client, "/")
 
 
+def test_home_device_type_choices_only_include_laptop_desktop_and_router(client):
+    _login(client)
+    with client.session_transaction() as browser_session:
+        browser_session["experience_level"] = "beginner"
+        browser_session["language"] = "en"
+        browser_session["onboarding_complete"] = True
+    html = page(client, "/")
+    marker = '<script id="chat-welcome-props" type="application/json">'
+    props = json.loads(html.split(marker, 1)[1].split("</script>", 1)[0])
+    assert [item["key"] for item in props["deviceTypes"]] == ["laptop", "desktop", "router"]
+
+
 def test_session_remembers_the_chosen_device(client):
     _login(client)
     _add(client)
