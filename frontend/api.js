@@ -15,20 +15,25 @@ async function readResponse(response) {
   return response.text();
 }
 
+export const API_TIMEOUT_MS = 30000;
+export const TROUBLESHOOT_TIMEOUT_MS = 60000;
+export const UPLOAD_TIMEOUT_MS = 150000;
+
 export async function apiRequest(path, options = {}) {
+  const { timeoutMs = API_TIMEOUT_MS, ...fetchOptions } = options;
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 30000);
+  const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
 
   try {
     const response = await fetch(path, {
       credentials: "same-origin",
       redirect: "follow",
       signal: controller.signal,
-      ...options,
+      ...fetchOptions,
       headers: {
         Accept: "application/json, text/html;q=0.9",
         "X-Requested-With": "XMLHttpRequest",
-        ...(options.headers || {}),
+        ...(fetchOptions.headers || {}),
       },
     });
 
@@ -63,10 +68,11 @@ export function postForm(path, form, files = []) {
   const hasFiles = files.length > 0
     || Array.from(formData.values()).some((value) => typeof value !== "string");
   if (hasFiles) {
-    return apiRequest(path, { method: "POST", body: formData });
+    return apiRequest(path, { method: "POST", body: formData, timeoutMs: UPLOAD_TIMEOUT_MS });
   }
   return apiRequest(path, {
     method: "POST",
     body: new URLSearchParams(formData),
+    timeoutMs: TROUBLESHOOT_TIMEOUT_MS,
   });
 }

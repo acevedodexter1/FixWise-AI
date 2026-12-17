@@ -155,7 +155,7 @@ def test_the_chosen_device_card_is_remembered(client):
 
 def test_an_unknown_device_card_value_is_ignored(client):
     client.post("/troubleshoot", data={
-        "problem": "hello po", "device_kind": "toaster",
+        "problem": "my wifi has no internet", "device_kind": "toaster",
         "device_brand": "general", "device_model": "Test laptop",
     })
     with client.session_transaction() as browser_session:

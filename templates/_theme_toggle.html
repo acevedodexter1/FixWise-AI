@@ -2,6 +2,7 @@
 <button type="button" class="theme-toggle{% if extra_class %} {{ extra_class }}{% endif %}" data-theme-toggle aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode">
   <i class="bi bi-moon-stars theme-toggle-icon theme-toggle-moon" aria-hidden="true"></i>
   <i class="bi bi-sun theme-toggle-icon theme-toggle-sun" aria-hidden="true"></i>
-  <span class="theme-toggle-label">Dark mode</span>
+  <span class="theme-toggle-label theme-toggle-label-full">Dark mode</span>
+  <span class="theme-toggle-label theme-toggle-label-short" aria-hidden="true">Dark</span>
 </button>
 {%- endmacro %}

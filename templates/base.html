@@ -38,14 +38,14 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/first-run.css', v='first-run-4') }}">
   {% block page_styles %}{% endblock %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive-final.css', v='responsive-1') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/ux-polish.css', v='ux-7') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/ux-polish.css', v='ux-9') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/refine.css', v='refine-7') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='react/app.css', v='shell-stage-7') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='react/app.css', v='shell-stage-9') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/typography.css', v='typography-4') }}">
   {% if request.endpoint and (request.endpoint.startswith('troubleshoot.') or request.endpoint.startswith('reports.') or request.endpoint.startswith('history.')) %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/interview-layout.css', v='interview-layout-3') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/interview-layout.css', v='interview-layout-5') }}">
   {% endif %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme-dark.css', v='theme-dark-3') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme-dark.css', v='theme-dark-4') }}">
 </head>
 {% set current_ep = request.endpoint or '' %}
 {% set page_group = 'learning' if current_ep in ('troubleshoot.teach', 'home.learn') or current_ep.startswith('learning.') else 'troubleshooting' if current_ep.startswith('troubleshoot.') or current_ep in ('ai.screenshot', 'reports.current_report') else 'account' if current_ep.startswith('auth.') else 'dashboard' if current_ep.startswith(('history.', 'devices.')) or current_ep == 'reports.session_report' else 'admin' if current_ep.startswith('admin.') else 'home' if current_ep == 'home.home' else '' %}
@@ -137,9 +137,9 @@
 
   <main id="main-content">{% block content %}{% endblock %}</main>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js" defer></script>
-  <script src="{{ url_for('static', filename='js/theme.js', v='theme-1') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/theme.js', v='theme-2') }}" defer></script>
   <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
-  <script type="module" src="{{ url_for('static', filename='react/app.js', v='shell-stage-7') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='react/app.js', v='shell-stage-9') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

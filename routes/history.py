@@ -8,6 +8,7 @@ from models import TroubleshootingSession
 from services import attachment_service
 from services import decision_tree_service as tree
 from services import device_service
+from services import time_service
 from services import troubleshooting_service as store
 from services.conversation_title_service import MAX_TITLE_LENGTH, display_title
 
@@ -27,8 +28,8 @@ def sidebar_item(row, active_session_id=None):
         "url": url_for("history.conversation", session_id=row.id),
         "title": display_title(row.title, row.problem_description, row.category),
         "status": row.status,
-        "date": row.created_at.strftime("%b %d") if row.created_at else "",
-        "createdAt": row.created_at.isoformat() if row.created_at else "",
+        "date": time_service.format_datetime(row.created_at, "%b %d") if row.created_at else "",
+        "createdAt": time_service.isoformat_local(row.created_at) if row.created_at else "",
         "pinned": row.pinned,
         "active": row.id == active_session_id,
     }

@@ -33,13 +33,22 @@
 
   function syncControls(theme) {
     var dark = theme === "dark";
+    var label = dark ? "Light mode" : "Dark mode";
+    var shortLabel = dark ? "Light" : "Dark";
     document.querySelectorAll("[data-theme-toggle]").forEach(function (button) {
       button.setAttribute("aria-pressed", String(dark));
       button.classList.toggle("is-dark", dark);
       button.setAttribute("title", dark ? "Switch to light mode" : "Switch to dark mode");
-      button.setAttribute("aria-label", "Dark mode");
-      var label = button.querySelector(".theme-toggle-label");
-      if (label) label.textContent = "Dark mode";
+      button.setAttribute("aria-label", label);
+      var fullLabel = button.querySelector(".theme-toggle-label-full");
+      var shortLabelNode = button.querySelector(".theme-toggle-label-short");
+      if (fullLabel) {
+        fullLabel.textContent = label;
+        if (shortLabelNode) shortLabelNode.textContent = shortLabel;
+      } else {
+        var fallbackLabel = button.querySelector(".theme-toggle-label");
+        if (fallbackLabel) fallbackLabel.textContent = label;
+      }
     });
   }
 

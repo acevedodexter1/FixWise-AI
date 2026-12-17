@@ -247,7 +247,7 @@ def test_device_and_confidence_are_shown_when_the_ai_understood(client, monkeypa
         "category": "battery", "category_confidence": 0.89, "problem_summary": "The laptop is not charging",
     }))
     html = start(client, "dili mo-charge akong laptop")
-    assert "Gamit:" in html and "Laptop PC" in html and "94% kasiguroan" in html
+    assert "Device:" in html and "Laptop PC" in html and "94% sure" in html
 
 
 def test_low_confidence_shows_the_note_and_the_pick_question(client, monkeypatch):
@@ -256,11 +256,13 @@ def test_low_confidence_shows_the_note_and_the_pick_question(client, monkeypatch
         "category": "network", "category_confidence": 0.3, "problem_summary": "The problem is unclear",
     }))
     html = start(client, "hindi gumagana")
-    assert "magtatanong ako sa halip na manghula" in html and "pinakamalapit" in html
+    text = html.replace("&#39;", "'")
+    assert "I am not sure enough which area this belongs to, so I will ask instead of guessing." in text
+    assert "Hindi pa ko sigurado kung anong bahagi ito. Alin ang pinakamalapit sa problema mo?" in text
 
 
 def test_unknown_problem_still_asks_which_area(client):
-    html = start(client, "hello po")
+    html = start(client, "hindi gumagana")
     assert ("pinakamalapit" in html or "hindi pa ko sigurado" in html.lower()
             or "which sounds closest" in html.lower() or "not sure yet" in html.lower())
 

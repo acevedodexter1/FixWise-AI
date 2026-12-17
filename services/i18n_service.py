@@ -1092,14 +1092,14 @@ TRANSLATIONS = {
         "ceb": "Log in o magparehistro aron matipigan kini nga sesyon.",
     },
     "Thanks for your review": {"tl": "Salamat sa iyong review", "ceb": "Salamat sa imong review"},
-    "Your rating helps other people decide whether alalAI can help.": {
-        "tl": "Ang rating mo ay tumutulong sa iba na magpasya kung makakatulong ang alalAI.",
-        "ceb": "Ang imong rating makatabang sa uban nga mohukom kon makatabang ang alalAI.",
+    "Your feedback helps us improve alalAI.": {
+        "tl": "Ang feedback mo ay tumutulong para mapabuti ang alalAI.",
+        "ceb": "Ang imong feedback makatabang sa pagpauswag sa alalAI.",
     },
     "How did this fix go?": {"tl": "Paano ang pag-aayos?", "ceb": "Unsa ang pag-ayo?"},
-    "Optional. Your feedback will appear on the welcome page to help others.": {
-        "tl": "Opsyonal. Lalabas ang feedback mo sa welcome page para sa iba.",
-        "ceb": "Opsyonal. Mopakita ang imong feedback sa welcome page para sa uban.",
+    "Optional. Your feedback helps us improve alalAI and is not shown publicly.": {
+        "tl": "Opsyonal. Ang feedback mo ay tumutulong para mapabuti ang alalAI at hindi ito ipinapakita sa publiko.",
+        "ceb": "Opsyonal. Ang imong feedback makatabang sa pagpauswag sa alalAI ug dili kini ipakita sa publiko.",
     },
     "Star rating": {"tl": "Rating na bituin", "ceb": "Rating sa bituon"},
     "Choose a rating": {"tl": "Pumili ng rating", "ceb": "Pilia ang rating"},

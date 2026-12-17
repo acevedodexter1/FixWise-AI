@@ -5,7 +5,6 @@ dict. The on-screen page, as_text() and build_pdf() all render that same dict, s
 can never disagree with each other.
 """
 import re
-from datetime import datetime
 from io import BytesIO
 from xml.sax.saxutils import escape
 
@@ -16,7 +15,7 @@ from reportlab.lib.units import mm
 from reportlab.platypus import HRFlowable, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from services import decision_tree_service as tree
-from services import device_service, safety_service, source_service
+from services import device_service, safety_service, source_service, time_service
 
 TITLE = "alalAI Troubleshooting Report"
 MAX_PROBLEM = 1500  # characters of the user's description shown in the report
@@ -39,6 +38,8 @@ def reference_for(db_id):
 
 
 def _stamp(moment):
+    if moment.tzinfo is not None:
+        moment = time_service.to_display(moment)
     return moment.strftime("%b %d, %Y, %I:%M %p")
 
 
@@ -51,7 +52,7 @@ def _clean_analysis(analysis):
     if not analysis:
         return None
     clean = {
-        "summary": analysis.get("summary") or "",
+        "summary": safety_service.clean_summary(analysis.get("summary") or ""),
         "symptoms": list(analysis.get("symptoms") or []),
         "possible_causes": list(analysis.get("possible_causes") or []),
         "ai": analysis.get("source") == "ai",
@@ -132,7 +133,7 @@ def build_report(problem, category, node, history, status=None, analysis=None,
     return {
         "reference": reference,
         "filename": f"fixwise-report-{file_part}.pdf",
-        "generated": _stamp(now or datetime.now()),
+        "generated": _stamp(now if now is not None else time_service.now_local()),
         "started": _stamp(started) if started else "",
         "problem": (problem or "").strip()[:MAX_PROBLEM],
         "category": tree.CATEGORY_LABELS.get(category, category or "Not sure yet"),

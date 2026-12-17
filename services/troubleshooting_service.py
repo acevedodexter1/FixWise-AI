@@ -170,7 +170,7 @@ def load_analysis(db_id):
         except (TypeError, ValueError):
             evidence_ids = []
     return {
-        "summary": row.summary or "",
+        "summary": safety_service.clean_summary(row.summary or ""),
         "symptoms": symptoms,
         "possible_causes": causes,
         "warning": safety_service.WARNING,

@@ -14,7 +14,7 @@ from models import TroubleshootingSession
 from routes.troubleshoot import _get_ts
 from services import brand_service
 from services import decision_tree_service as tree
-from services import device_service, reference_service, report_service
+from services import device_service, reference_service, report_service, time_service
 from services import troubleshooting_service as store
 
 reports_bp = Blueprint("reports", __name__)
@@ -67,7 +67,7 @@ def _saved_report(session_id):
         status=row.status,
         analysis=analysis,
         reference=report_service.reference_for(row.id),
-        started=row.created_at,
+        started=time_service.to_display(row.created_at) if row.created_at else None,
         device=device,
         references=reference_service.for_session(
             {"analysis": analysis, "history": history},

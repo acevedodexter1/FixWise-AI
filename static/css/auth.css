@@ -43,6 +43,9 @@ body.auth-clean #main-content {
   place-items: center;
   padding: clamp(1rem, 4vh, 2.5rem) 1rem;
 }
+body.page-account:not(.auth-clean) .auth-screen {
+  min-height: calc(100dvh - var(--app-header-height, 56px));
+}
 
 .auth-panel {
   width: min(100%, 440px);
@@ -367,7 +370,7 @@ html body.page-guest .guest-safety-note { width: 100%; max-width: 1120px; margin
 @media (max-width: 560px) {
   body.auth-clean #main-content,
   .auth-screen { min-height: 100dvh; }
-  body.page-account:not(.auth-clean) .auth-screen { min-height: calc(100dvh - 52px); }
+  body.page-account:not(.auth-clean) .auth-screen { min-height: calc(100dvh - var(--app-header-height, 56px)); }
   .auth-screen { align-items: start; padding: 1rem .85rem 2rem; }
   .auth-panel { padding: 1.25rem; border-radius: 16px; }
   .auth-brand { margin-bottom: 1.2rem; }

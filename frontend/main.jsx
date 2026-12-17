@@ -33,12 +33,14 @@ function useTheme() {
 function ThemeToggle({ className = "" }) {
   const [theme, toggle] = useTheme();
   const dark = theme === "dark";
+  const label = dark ? "Light mode" : "Dark mode";
+  const shortLabel = dark ? "Light" : "Dark";
   return (
     <button
       type="button"
       className={"theme-toggle" + (className ? " " + className : "") + (dark ? " is-dark" : "")}
       data-theme-toggle
-      aria-label="Dark mode"
+      aria-label={label}
       aria-pressed={dark}
       title={dark ? "Switch to light mode" : "Switch to dark mode"}
       onClick={(event) => {
@@ -48,7 +50,8 @@ function ThemeToggle({ className = "" }) {
     >
       <i className="bi bi-moon-stars theme-toggle-icon theme-toggle-moon" aria-hidden="true" />
       <i className="bi bi-sun theme-toggle-icon theme-toggle-sun" aria-hidden="true" />
-      <span className="theme-toggle-label">Dark mode</span>
+      <span className="theme-toggle-label theme-toggle-label-full">{label}</span>
+      <span className="theme-toggle-label theme-toggle-label-short" aria-hidden="true">{shortLabel}</span>
     </button>
   );
 }
@@ -425,23 +428,84 @@ function AppShell() {
 
   return (
     <>
-      <header className="app-mobilebar">
-        <button className="app-menu-button" type="button" aria-label={open ? labels.closeMenu || "Close menu" : labels.openMenu || "Open menu"} aria-expanded={open} aria-controls="primary-navigation" onClick={() => setOpen(!open)}>
-          <i className={"bi " + (open ? "bi-x-lg" : "bi-list")} aria-hidden="true" />
-        </button>
-        <a className="app-brand app-brand-mobile" href={brandHref} aria-label="alalAI home">
-          <img className="app-brand-logo" src="/static/images/alalai-logo.png" alt="" />
-          <span className="app-brand-word">alal<span>AI</span></span>
-        </a>
-        {props.authenticated && <span className="app-mobile-user" aria-label={props.name}>{(props.name || "U").slice(0, 1).toUpperCase()}</span>}
+      <header className="app-header" role="banner">
+        <div className="app-header-left">
+          <button className="app-menu-button" type="button" aria-label={open ? labels.closeMenu || "Close menu" : labels.openMenu || "Open menu"} aria-expanded={open} aria-controls="primary-navigation" onClick={() => setOpen(!open)}>
+            <i className={"bi " + (open ? "bi-x-lg" : "bi-list")} aria-hidden="true" />
+          </button>
+          <a className="app-brand app-header-brand" href={brandHref} aria-label="alalAI home">
+            <img className="app-brand-logo" src="/static/images/alalai-logo.png" alt="" />
+            <span className="app-brand-word">alal<span>AI</span></span>
+          </a>
+        </div>
+        <div className="app-header-actions">
+          <ThemeToggle />
+          <div className="app-account-menu-wrap app-header-account">
+            <button
+              ref={accountMenuTriggerRef}
+              type="button"
+              className={"app-account-profile app-account-menu-toggle app-header-profile" + (accountMenuOpen ? " is-open" : "")}
+              aria-haspopup="menu"
+              aria-expanded={accountMenuOpen}
+              aria-controls="app-account-menu"
+              aria-label={props.name || labels.account || "Account settings"}
+              title={props.name || labels.account || "Account settings"}
+              onClick={() => setAccountMenuOpen(!accountMenuOpen)}
+            >
+              <span className="app-avatar">{(props.name || "U").slice(0, 1).toUpperCase()}</span>
+              <span className="app-account-name">{props.name || labels.account || "Account"}<small>{isAdmin ? (labels.adminAccount || "Administrator") : (labels.account || "Account settings")}</small></span>
+              <i className="bi bi-chevron-expand app-account-chevron" aria-hidden="true" />
+            </button>
+            {accountMenuOpen && (
+              <div
+                className="app-account-menu"
+                id="app-account-menu"
+                role="menu"
+                aria-label={labels.account || "Account"}
+                ref={accountMenuRef}
+                onKeyDown={handleAccountMenuKeyDown}
+              >
+                <a
+                  role="menuitem"
+                  href={urls.profile || "/account/profile"}
+                  onClick={() => {
+                    setAccountMenuOpen(false);
+                    setOpen(false);
+                  }}
+                >
+                  <i className="bi bi-person" aria-hidden="true" />
+                  <span>My Profile</span>
+                </a>
+                <a
+                  role="menuitem"
+                  href={urls.settings || "/account/settings"}
+                  onClick={() => {
+                    setAccountMenuOpen(false);
+                    setOpen(false);
+                  }}
+                >
+                  <i className="bi bi-gear" aria-hidden="true" />
+                  <span>Settings</span>
+                </a>
+                <a
+                  role="menuitem"
+                  href={urls.help || "/help"}
+                  onClick={() => {
+                    setAccountMenuOpen(false);
+                    setOpen(false);
+                  }}
+                >
+                  <i className="bi bi-question-circle" aria-hidden="true" />
+                  <span>Help</span>
+                </a>
+              </div>
+            )}
+          </div>
+        </div>
       </header>
       {open && <button className="app-drawer-backdrop" type="button" aria-label={labels.closeMenu || "Close menu"} onClick={() => setOpen(false)} />}
       <aside id="primary-navigation" className={"app-sidebar" + (isAdmin ? " app-sidebar-admin" : "") + (open ? " is-open" : "") + (collapsed ? " is-collapsed" : "")} aria-label={labels.primaryNavigation || "Primary navigation"}>
         <div className="app-sidebar-brand">
-          <a className="app-brand" href={brandHref} aria-label="alalAI home">
-            <img className="app-brand-logo" src="/static/images/alalai-logo.png" alt="" />
-            <span className="app-brand-word">alal<span>AI</span></span>
-          </a>
           <button
             className="app-collapse-button"
             type="button"
@@ -539,68 +603,7 @@ function AppShell() {
             )}
           </section>
         )}
-        <div className="app-account">
-          <div className="app-account-menu-wrap">
-            <button
-              ref={accountMenuTriggerRef}
-              type="button"
-              className={"app-account-profile app-account-menu-toggle" + (accountMenuOpen ? " is-open" : "")}
-              aria-haspopup="menu"
-              aria-expanded={accountMenuOpen}
-              aria-controls="app-account-menu"
-              aria-label={props.name || labels.account || "Account settings"}
-              title={collapsed ? (props.name || labels.account || "Account settings") : undefined}
-              onClick={() => setAccountMenuOpen(!accountMenuOpen)}
-            >
-              <span className="app-avatar">{(props.name || "U").slice(0, 1).toUpperCase()}</span>
-              <span className="app-account-name">{props.name || labels.account || "Account"}<small>{isAdmin ? (labels.adminAccount || "Administrator") : (labels.account || "Account settings")}</small></span>
-              <i className="bi bi-chevron-expand app-account-chevron" aria-hidden="true" />
-            </button>
-            {accountMenuOpen && (
-              <div
-                className="app-account-menu"
-                id="app-account-menu"
-                role="menu"
-                aria-label={labels.account || "Account"}
-                ref={accountMenuRef}
-                onKeyDown={handleAccountMenuKeyDown}
-              >
-                <a
-                  role="menuitem"
-                  href={urls.profile || "/account/profile"}
-                  onClick={() => {
-                    setAccountMenuOpen(false);
-                    setOpen(false);
-                  }}
-                >
-                  <i className="bi bi-person" aria-hidden="true" />
-                  <span>My Profile</span>
-                </a>
-                <a
-                  role="menuitem"
-                  href={urls.settings || "/account/settings"}
-                  onClick={() => {
-                    setAccountMenuOpen(false);
-                    setOpen(false);
-                  }}
-                >
-                  <i className="bi bi-gear" aria-hidden="true" />
-                  <span>Settings</span>
-                </a>
-                <a
-                  role="menuitem"
-                  href={urls.help || "/help"}
-                  onClick={() => {
-                    setAccountMenuOpen(false);
-                    setOpen(false);
-                  }}
-                >
-                  <i className="bi bi-question-circle" aria-hidden="true" />
-                  <span>Help</span>
-                </a>
-              </div>
-            )}
-          </div>
+        <div className="app-account app-sidebar-account">
           <form method="post" action={urls.logout || "/logout"}>
             <input type="hidden" name="csrf_token" value={props.csrfToken || ""} />
             <button type="submit" className="app-logout" aria-label={labels.logOut || "Log out"} title={collapsed ? (labels.logOut || "Log out") : undefined}><i className="bi bi-box-arrow-right" aria-hidden="true" /><span>{labels.logOut || "Log out"}</span></button>
@@ -1274,7 +1277,14 @@ function ChatWelcome() {
     setListening(false);
     try {
       const files = attachmentsRef.current.map((item) => item.file);
-      const { response } = await postForm(chatProps.troubleshootUrl || "/troubleshoot", form, files);
+      const { response, payload } = await postForm(chatProps.troubleshootUrl || "/troubleshoot", form, files);
+      if (payload && typeof payload === "object" && typeof payload.greeting === "string") {
+        setMessage("");
+        setNotice(payload.greeting);
+        setSubmitting(false);
+        textareaRef.current?.focus();
+        return;
+      }
       window.location.assign(response.url);
     } catch (error) {
       setNotice(error instanceof ApiError ? error.message : "Unable to start troubleshooting.");
@@ -1293,7 +1303,6 @@ function ChatWelcome() {
 
   return (
     <section className="chat-welcome" aria-labelledby="chat-welcome-title">
-      <ThemeToggle className="chat-welcome-theme" />
       <div className="chat-welcome-inner">
         <div className="chat-welcome-hero">
           <img

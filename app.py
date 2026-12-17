@@ -18,6 +18,7 @@ from routes.troubleshoot import troubleshoot_bp
 from routes.history import history_bp, sidebar_item
 from routes.reports import reports_bp
 from services.i18n_service import get_language, translate, translate_conversation
+from services import time_service
 from services.conversation_title_service import display_title
 
 
@@ -95,6 +96,8 @@ def create_app():
             "current_language": get_language,
             "conversation_title": display_title,
         }
+
+    app.jinja_env.filters["local_datetime"] = time_service.format_datetime
 
     @app.context_processor
     def inject_sidebar_history():

@@ -1,11 +1,8 @@
-from flask import Blueprint, current_app, flash, redirect, render_template, request, session, url_for
+from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 from flask_login import current_user, login_required
-from sqlalchemy.exc import SQLAlchemyError
 
-from extensions import db
 from services import brand_service, device_service, model_catalog_service
 from services.i18n_service import LANGUAGE_LABELS, get_language
-from models import Feedback
 
 home_bp = Blueprint("home", __name__)
 EXPERIENCE_LEVELS = ("non_tech", "beginner", "professional")
@@ -18,13 +15,6 @@ EXPERIENCE_LABELS = {
 
 @home_bp.route("/")
 def home():
-    try:
-        testimonials = Feedback.query.order_by(Feedback.created_at.desc()).limit(6).all()
-    except SQLAlchemyError:
-        # Login must remain usable if an older database has not created this optional table yet.
-        db.session.rollback()
-        current_app.logger.exception("Could not load optional welcome-page testimonials")
-        testimonials = []
     device_rows = device_service.list_for(current_user.id) if current_user.is_authenticated else []
     brand_options = {
         "computer": [{"value": key, "label": label} for key, label in brand_service.choices()],

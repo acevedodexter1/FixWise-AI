@@ -10,6 +10,23 @@ _CERTAIN = re.compile(
     r"\b(is|are|has)\s+(completely\s+|totally\s+)?(broken|dead|defective|faulty|damaged|failed)\b",
     re.IGNORECASE,
 )
+# An AI summary that claims nothing was described is never useful: troubleshooting
+# only starts after the user typed a real problem. Drop it so the UI does not show
+# a false "No issue described" card when a category or known error was recognized.
+_NO_ISSUE_SUMMARY = re.compile(
+    r"(?:^|\b)(?:there\s+(?:is|was|are|were)\s+)?"
+    r"(?:no|not\s+any)\s+"
+    r"(?:(?:specific|clear|real|actual|concrete|particular|further|additional|meaningful|useful|explicit|relevant)\s+){0,3}"
+    r"(?:issue|problem|error|fault|symptom|complaint|concern)s?\s+"
+    r"(?:(?:was|were|is|are|has\s+been|have\s+been)\s+)?"
+    r"(?:described|reported|mentioned|provided|specified|given|stated|identified|detected|found)\b"
+    r"|(?:the\s+)?user\s+(?:did\s+not|didn['’]t|has\s+not|hasn['’]t)\s+"
+    r"(?:describe|report|mention|provide|specify|state|give)\s+(?:any\s+)?"
+    r"(?:(?:specific|clear|real|actual|concrete|particular)\s+)?"
+    r"(?:issue|problem|error|fault|symptom|complaint)\b"
+    r"|^(?:nothing|none)\s+(?:was\s+|were\s+|is\s+)?(?:described|reported|mentioned|provided|specified)\b",
+    re.IGNORECASE,
+)
 
 # What the user types is checked BEFORE any troubleshooting or AI call.
 _HAZARD = re.compile(
@@ -92,6 +109,11 @@ def _text(value, limit):
     return text[:limit]
 
 
+def clean_summary(value):
+    text = _text(value, 160)
+    return "" if _NO_ISSUE_SUMMARY.search(text) else text
+
+
 def _text_list(value, max_items, limit):
     if not isinstance(value, list):
         return []
@@ -116,7 +138,7 @@ def validate_analysis(data, categories):
     device_text = _text(data.get("device"), 40)
     return {
         "category": category,
-        "summary": _text(data.get("problem_summary"), 160),
+        "summary": clean_summary(data.get("problem_summary")),
         "device": device_text,
         # whatever the AI wrote for the device is mapped to one standard type
         "device_type": symptom_service.normalize_device(data.get("device_type") or device_text),

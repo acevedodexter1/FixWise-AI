@@ -1,0 +1,239 @@
+diff --git a/AUDIT_REPORT.md b/AUDIT_REPORT.md
+new file mode 100644
+index 0000000..c013254
+--- /dev/null
++++ b/AUDIT_REPORT.md
+@@ -0,0 +1,233 @@
++# alalAI — Comprehensive Project Audit
++
++**Scope:** Read-only audit of the actual workspace `C:\laragon\www\alalAI` (the referenced `E:\alalAI` path does not exist). No project files, dependencies, schemas, or database records were modified. Sensitive values from `.env` are withheld.
++
++**Verification boundary:** The test suite and golden-symptom script were executed read-only. A live browser session, real MySQL/PostgreSQL boot, Google OAuth, SMTP delivery, Docker/Render deployment, and live AI-provider calls were **NOT VERIFIED**, because importing the real app would load `.env` and run `db.create_all()` plus schema `ALTER` helpers against the configured database.
++
++---
++
++## 1. Executive Summary
++
++alalAI is a well-structured, safety-conscious troubleshooting MVP with genuine engineering strengths: curated decision trees control all repair guidance, AI is constrained to classification/explanation support, safety referral runs before AI calls, ownership checks are consistently applied, and the test suite exercises a broad route/service surface. There is **no evidence of a critical remote-code-execution, SQL-injection, authentication-bypass, or secret-exposure vulnerability**.
++
++It is **not yet production-ready**. The highest-priority gaps are operational and hardening-related, not architectural collapse:
++
++- No rate limiting on authentication, password-reset, screenshot, or AI endpoints.
++- Weak local-password policy and a temporary password login fallback shipped enabled in `render.yaml`.
++- No centralized security headers.
++- Three genuine stale test failures; no CI configuration found.
++- No database migration framework; schema evolves through startup `create_all()` and ad-hoc `ALTER TABLE` helpers.
++- Unpinned Python dependencies and a root-running container.
++- Misleading feedback/testimonial copy; intentionally English-only UI while dead language/onboarding templates and outdated docs remain.
++- Scalability constraints: single Gunicorn worker, synchronous 30–45s AI requests, unbounded history list/search, attachments stored as database blobs, and per-visit rather than account-level AI caps.
++
++### Key Evidence Snapshot
++
++| Metric | Result |
++|---|---|
++| Knowledge base | 15 category decision trees + `_shared.json`; 36 error cases; 18 RAG docs; 14 sources; 12 model-catalog entries; 3 procedures |
++| Test suite | 638 passed, 3 skipped; 3 genuine stale-copy failures; 4 separate Windows temp-permission errors passed with redirected `--basetemp` |
++| Golden fallback | 126/126 (100%) on the frozen keyword-fallback set — not a live-AI quality score |
++| Dead code | 23 zero-byte orphan files excluding package `__init__.py` markers, plus 3 unused non-empty templates |
++| Frontend weight | 23 CSS files in the project; 17 global stylesheets plus conditional/interview CSS loaded via `base.html` |
++| Deployment | Multi-stage Docker build, `/healthz`, single Gunicorn worker (`--workers 1 --threads 4 --timeout 120`), no CI found |
++
++**Status calibration:** No category received a clean **PASS** because live runtime and operational verification are incomplete. No category received **FAIL** because the core implementation is present, coherent, and substantially tested; failures are in hardening, consistency, or verification, not absent core functionality.
++
++---
++
++## 2. Quality Assessment Table — 15 Categories
++
++| # | Category | Status | Priority | Key Findings |
++|---|---|---|---|---|
++| 1 | Architecture & Code Organization | **PARTIAL** | P2 | Clear Flask app-factory/blueprint/service separation; AI does not generate repair steps; curated trees own flow (`PROJECT_CONTEXT.md:33-38`, `app.py`, `routes/`, `services/`). However, route/service/template responsibilities are split across Flask, a React shell, and legacy JS; schema evolution is handled in `app.py:24-71,233-235` rather than migrations. |
++| 2 | Maintainability & Technical Debt | **PARTIAL** | P2 | 23 zero-byte orphan files, unused `welcome.html`/`language.html`/`placeholder.html`, dead legacy selectors in `static/js/main.js`, and 17 global CSS stylesheets layered in `templates/base.html:27-48`. Root helper scripts (`list_models.py`, `test_ai_call.py`, `make_admin.py`) coexist with tests without a documented maintenance policy. |
++| 3 | Functional Completeness & Workflow Correctness | **PARTIAL** | P2 | Core flows are implemented and tested: intake, safety gate, decision-tree interview, screenshots, reports, history, devices, admin controls, ownership guards, resume. Gaps: feedback copy promises public display on a welcome page that no longer renders testimonials; `/language` is a no-op (`routes/home.py:120-124`); `/learn` is a short guide, not the full catalog implied elsewhere; live end-to-end flow is **NOT VERIFIED**. |
++| 4 | Security | **PARTIAL** | P1 | Strong fundamentals: secret-key requirement, CSRF, parameterized SQL, output auto-escaping, image magic-byte sniffing, size caps, owner-checked attachments, admin 404 masking, no `eval`/`exec`/`pickle`/`dangerouslySetInnerHTML`. Missing: global security headers (only `Referrer-Policy` on some auth responses, `routes/auth.py:213,253,294`), auth/endpoint rate limiting, password strength beyond length, and CDN scripts/fonts without integrity metadata (`templates/base.html:26,139`, `templates/admin/dashboard.html:66`). |
++| 5 | Authentication & Authorization | **PARTIAL** | P1 | Google OAuth verifies `email_verified` and domains; password resets use fingerprinted, time-limited tokens and generic responses; admin routes return 404 to non-admins; resource ownership is checked. Weaknesses: no login/register/reset throttling; registration reveals existing emails (`routes/auth.py:124-125`); local password minimum is only 8 characters; reset mail is sent synchronously; `render.yaml:18-19` enables local login by default, contrary to README guidance to disable it after Google sign-in works. |
++| 6 | Database & Data Integrity | **PARTIAL** | P2 | Transactional writes, ownership checks, and rollback handling are present. However, there is no migration framework; startup `create_all()` and MySQL/Postgres-specific `ALTER TABLE` helpers are fragile for future schema changes. Attachments live in the database, history queries are unbounded, and no documented retention/cleanup policy exists. Session interview state is held in a signed cookie; cookie-size risk for long runs is **NOT VERIFIED**. |
++| 7 | Error Handling & Reliability | **PARTIAL** | P2 | Good user-facing flashes, AI fallback, 300-second circuit breaker, admin kill switch, `.healthz` endpoint, safe out-of-date tree handling, and graceful optional-table failure on login. Gaps: in-memory breaker is per-process; synchronous SMTP and AI calls can hang requests; no central error monitoring/alerting or retry policy was found. |
++| 8 | Performance & Scalability | **PARTIAL** | P2 | Works for a small single-instance deployment, but Gunicorn uses one worker/four threads (`Dockerfile:18`); AI calls take 30–45 seconds (`services/ai_service.py:129-134,216`) and can exhaust threads. History list and search load all matching rows without pagination (`routes/history.py:54-55,87-89`). Attachments are loaded from DB; no caching/streaming. |
++| 9 | UI/UX Design | **PARTIAL** | P2 | Thoughtful UX elements: guest sign-in gate, focused chat welcome, dark/light theme with persistence, React sidebar search/rename/pin/delete, skip link, ARIA labels, keyboard handling, clear safety language. Negatives: UI is intentionally English-only even though the target context includes Tagalog/Bisaya and translation helpers remain; stale feedback copy says reviews appear publicly; unused onboarding/language templates create product ambiguity. Visual quality/live browser behavior **NOT VERIFIED**. |
++| 10 | Responsive Design & Accessibility | **PARTIAL** | P2 | Responsive CSS, phone-oriented step wizard, ARIA attributes, live regions, focus handling, and keyboard submit paths are present. No browser, real-device, screen-reader, Lighthouse, or axe audit was run; contrast, overflow, focus traps, and CDN-font offline behavior remain **NOT VERIFIED**. |
++| 11 | AI/LLM Integration Quality | **PARTIAL** | P2 | Strong guardrails: safety check precedes AI, curated trees own steps, untrusted-description wrapping, JSON-schema instructions, field validation, citation handling, screenshot/lesson caps, fallback classifier, kill switch, and circuit breaker. Gaps: local keyword rules can override the model category (`services/ai_service.py:362-366`); caps are per-session, not account-level; live model accuracy, latency, hallucination resistance, and cost are **NOT VERIFIED**. |
++| 12 | Testing & QA | **PARTIAL** | P1 | Broad 28-file pytest suite plus golden fallback 126/126 is a real strength. Three genuine failures remain because tests assert old Tagalog UI copy while the UI now uses English labels: `test_admin_controls.py::test_controls_write_an_audit_trail`, `test_ai.py::test_device_and_confidence_are_shown_when_the_ai_understood`, and `test_ai.py::test_low_confidence_shows_the_note_and_the_pick_question`. No CI, browser/E2E, live-DB, or live-provider tests were found. |
++| 13 | Documentation | **PARTIAL** | P2 | README, `PROJECT_CONTEXT.md`, and `DEPLOY_FREE.md` are substantial, and README honestly discloses the lack of migrations (`README.md:79`). Outdated statements remain: multilingual product framing vs English-only UI, onboarding/language flow descriptions, `PROJECT_CONTEXT.md:74` says no deployment config exists while Render/Docker files exist, and `DEPLOY_FREE.md` references the old `FixWise-AI` repository. |
++| 14 | Deployment & DevOps | **PARTIAL** | P1 | Multi-stage Dockerfile builds React assets and runs Gunicorn; Render blueprint defines health check and secure cookies. Weaknesses: unpinned `requirements.txt`, container runs as root (no `USER`), no CI pipeline, no migrations, `LOCAL_LOGIN_ENABLED=1` in `render.yaml`, single-worker scaling limit, and free-tier operational constraints. Live deployment **NOT VERIFIED**. |
++| 15 | Privacy & Compliance | **PARTIAL** | P2 | Clear plain-language `/privacy` notice discloses AI transfer, voice processing, ownership, and admin-mediated account deletion; reports/attachments are owner-only; admin audit trail exists. Gaps: no self-service account deletion/export, no explicit retention schedule, feedback/privacy wording conflicts with the interview form's promise that comments appear on the welcome page, and third-party AI subprocessors are not named. |
++
++---
++
++## 3. Critical / High-Priority Issues
++
++No critical-severity exploit (RCE, SQL injection, auth bypass, exposed secrets) was found. The following are the launch-blocking or near-blocking issues:
++
++1. **Authentication abuse and fallback exposure — P1**
++   - No rate limiting was found for login, register, forgot/reset password, screenshot analysis, or AI calls.
++   - Password policy is minimum length only; no breach/complexity check.
++   - `render.yaml:18-19` sets `LOCAL_LOGIN_ENABLED=1`; README says disable it after Google works.
++   - Registration discloses whether an email is already registered (`routes/auth.py:124-125`).
++   - Forgot-password invokes SMTP synchronously, creating latency and abuse risk.
++
++2. **Missing centralized security headers and supply-chain hardening — P1**
++   - No global `after_request` policy for CSP, HSTS, `X-Content-Type-Options`, `X-Frame-Options`/`frame-ancestors`, or site-wide `Referrer-Policy`.
++   - SweetAlert2, Chart.js, and Google Fonts are loaded from third-party CDNs without integrity metadata.
++   - Python dependencies in `requirements.txt` are unpinned.
++   - Docker container has no non-root `USER`.
++
++3. **Test suite is not green and has no CI gate — P1**
++   - Three tests assert removed Tagalog copy; they should be updated or intentionally restored.
++   - No CI configuration was found, so test, golden-score, frontend-build, and dependency checks are not enforced on changes.
++
++4. **Schema changes have no safe migration path — P1/P2**
++   - App bootstrap runs `db.create_all()` plus manual `ALTER TABLE` logic against both MySQL and Postgres (`app.py:24-71,233-235`).
++   - README acknowledges migrations are required before post-launch schema changes.
++   - Single-worker deployment reduces immediate race risk but does not solve versioning, rollback, or reviewability.
++
++5. **Feedback/testimonial flow is misleading and partially orphaned — P1/P2**
++   - Interview UI says feedback "will appear on the welcome page" (`templates/troubleshoot/interview.html:266`).
++   - Testimonials are rendered only by unused `templates/welcome.html`; active `home.html` does not render them.
++   - The privacy notice describes feedback as improving explanations, not as public content.
++   - This is simultaneously a UX defect, a dead-feature path, and a privacy/consent inconsistency.
++
++6. **Scale, availability, and cost-control risks — P2**
++   - One worker/four threads plus 30–45s synchronous AI calls limits concurrency.
++   - History list/search is unbounded.
++   - Screenshot and lesson AI caps are per-session counters, not account/IP quotas.
++   - Circuit breaker state is in-memory and would not be shared across multiple workers.
++
++---
++
++## 4. Missing Features / Unfinished Capabilities
++
++- **Self-service account deletion and data export** — privacy notice directs users to contact an administrator.
++- **Documented data-retention and attachment cleanup policy.**
++- **Pagination/filtering for session history and search.**
++- **Explicit feedback consent/moderation/public-display workflow** — either implement testimonial display with consent or remove the promise and unused data flow.
++- **Working UI language selection/localization** — currently English-only with `/language` as a redirect no-op; dead `language.html` and `welcome.html` remain. This may be intentional scope, but documentation and target-audience messaging do not align.
++- **Operational capabilities:** CI pipeline, database migrations, rate limiting, centralized security headers, error monitoring/alerting, and browser E2E tests.
++- **Full learning catalog:** `/learn` is an implemented short guided path, not a complete course/catalog; docs are internally inconsistent about this scope.
++
++---
++
++## 5. UI/UX Evaluation
++
++### Strengths
++- Clear guest sign-in gate and strong safety messaging before troubleshooting begins (`templates/home.html:43`).
++- Focused chat-style interview with theme persistence, sidebar history management, and device/brand/model selection.
++- Skip link, semantic landmarks, ARIA labels/live regions, password show/hide accessibility, and keyboard-friendly interactions are present in templates and React shell.
++- Phone-oriented step wizard exists as progressive enhancement for the intake form.
++- Dark/light theme state is synchronized across CSS, localStorage, cookie, and meta theme color.
++
++### Weaknesses
++- **Language inconsistency:** target context and some docs imply multilingual UI, but fixed English UI is intentional (`routes/home.py:88-90,120-124`); translation data and dead templates remain. User impact depends on whether English-only is truly the product decision.
++- **False feedback promise:** reviews claim public welcome-page display that no active template renders.
++- **Dead onboarding/UI paths:** `welcome.html`, `language.html`, `placeholder.html`, and many empty legacy templates create confusion about intended flows.
++- **CSS/JS sprawl:** 17 global stylesheets plus page-specific/conditional CSS increase cascade risk and payload; legacy handlers target DOM that no longer exists.
++- **External CDN dependency:** fonts, SweetAlert2, and Chart.js depend on third-party availability; fallback behavior is only partially documented/tested.
++- **NOT VERIFIED:** actual visual hierarchy, responsive breakpoints, touch ergonomics, contrast ratios, screen-reader output, keyboard focus order, reduced-motion behavior, and browser console cleanliness.
++
++---
++
++## 6. AI Quality Evaluation
++
++### What is well designed
++- **Safe division of responsibility:** AI classifies/explains; curated decision trees exclusively determine repair steps.
++- **Safety-first ordering:** hazard checks run before AI; referral paths bypass AI calls.
++- **Prompt hardening:** user text and retrieved context are treated as untrusted data; output is constrained to JSON fields.
++- **Resilience:** timeout boundaries, admin kill switch, 300-second circuit breaker, keyword fallback, and graceful handling when AI credentials are absent.
++- **Test evidence for fallback:** frozen keyword golden set scored 126/126 (100%).
++- **Abuse limits:** screenshot AI analyses and AI lessons are capped per visit/session; vision output never blocks the typed-problem flow.
++
++### Gaps and risks
++- **Live AI quality is NOT VERIFIED:** no real-provider calls were made; model accuracy, JSON compliance, latency, multilingual quality, and adversarial prompt-injection resistance remain unmeasured.
++- **Precedence can frustrate AI value:** explicit keyword matches can overwrite the model’s category and confidence (`services/ai_service.py:362-366`). This is safety-conservative but should be validated against real cases.
++- **Quota weakness:** caps are per-session/browser-session rather than account/IP quotas and can reset with a new session.
++- **Operational coupling:** breaker state is per-process; synchronous 30–45s calls block limited server threads; no caching or streaming.
++- **Retrieval corpus is small and curated:** 18 RAG documents plus tree steps; coverage/ranking quality was not benchmarked against diverse real-world problems.
++- **No live monitoring** for AI fallback rate, parse failures, refusal/safety rates, or token/cost usage.
++
++---
++
++## 7. Recommended Improvements (P1–P4)
++
++### P1 — Before any public deployment
++1. Add rate limiting and lockout/backoff to login, register, forgot/reset password, screenshot analysis, and AI-related POSTs; add breached-password/common-password checks and email-verification or invite-only flow for local accounts.
++2. Set `LOCAL_LOGIN_ENABLED=0` in `render.yaml` and make enabling the fallback a deliberate, documented temporary override.
++3. Implement global security headers (CSP, HSTS, `X-Content-Type-Options`, frame protection, Referrer-Policy, Permissions-Policy); add SRI or self-host CDN assets and tighten CSP around inline scripts/styles.
++4. Fix the three stale tests, add missing regression tests for current English UI behavior, and establish CI running pytest, golden fallback, frontend build, and dependency/security scans.
++5. Pin Python dependencies and run the Docker image as a non-root user.
++6. Resolve the feedback/testimonial contradiction: either implement consented, moderated display or remove the public-display promise and unused testimonial path.
++7. Establish Alembic/Flask-Migrate migrations and a backup/restore runbook before any schema change.
++
++### P2 — Near-term hardening and validation
++1. Run a staging verification pass with real PostgreSQL/MySQL, Google OAuth, SMTP, live AI/vision provider, Docker build/run, and Playwright/Cypress browser E2E tests.
++2. Add pagination to history list/search and define a retention/cleanup policy; evaluate object storage vs database blobs for attachments.
++3. Add account-level/IP quotas for AI analysis and lessons; move circuit-breaker/rate-limit state to a shared store before scaling workers; consider caching common classifications.
++4. Add self-service account deletion/data export and update the privacy notice with retention, subprocessors, and feedback/testimonial usage.
++5. Add structured error logging, monitoring/alerting, and health/readiness differentiation.
++6. Synchronize README, `PROJECT_CONTEXT.md`, and `DEPLOY_FREE.md`: fix old repository name, deployment-config statement, onboarding/language descriptions, and `/learn` scope.
++
++### P3 — Quality and maintainability
++1. Decide the localization strategy: either implement a real UI language preference or remove dead language/onboarding templates and update docs to English-only.
++2. Remove or archive dead zero-byte files, unused templates, legacy JS handlers, and orphaned CSS; consolidate stylesheets to reduce cascade risk and payload.
++3. Conduct accessibility and responsiveness audits (axe, Lighthouse, keyboard-only, screen-reader, real mobile devices) and add automated checks where practical.
++4. Move password-reset email delivery to a background job or short non-blocking queue.
++5. Review database indexes/constraints, uniqueness assumptions, soft-delete/retention behavior, and attachment storage limits.
++
++### P4 — Future enhancements
++- Admin dashboards for usage, AI fallback rate, feedback moderation, and audit-log export.
++- Expanded curated learning catalog and localized knowledge content if multilingual scope is confirmed.
++- Streaming or asynchronous AI responses to reduce perceived latency.
++- Configurable feature flags and content-review workflow for knowledge-base changes.
++
++---
++
++## 8. Production Readiness
++
++**Verdict: Conditionally ready for a controlled, single-instance pilot only after P1 fixes. Not ready for public or scaled production.**
++
++**Ready now:** core troubleshooting architecture, curated safety-guided content, ownership enforcement, CSRF/parameterized-query baseline, optional AI fallback, broad unit/service tests, and basic Render/Docker packaging.
++
++**Not ready yet:** authentication abuse protection, centralized headers, green CI gate, pinned dependencies/non-root runtime, migration discipline, live staging proof, privacy/feedback alignment, and scalability/quotas.
++
++**Unverified before launch:** browser/mobile behavior, accessibility, real database initialization, Google OAuth callback flow, SMTP password-reset delivery, live AI/vision output quality, and actual Render deployment behavior.
++
++---
++
++## 9. Development Roadmap
++
++| Phase | Timing | Focus | Exit Criteria |
++|---|---|---|---|
++| Phase 0 — Stabilize & harden | 0–1 week | Fix stale tests; add CI; pin Python deps; non-root container; global security headers; rate limiting; password policy; disable fallback login in blueprint; fix feedback copy/privacy conflict | CI green; security checklist passes; no misleading testimonial promise |
++| Phase 1 — Production validation | 1–2 weeks | Staging deploy; PostgreSQL/MySQL verification; Alembic baseline; Google OAuth + SMTP tests; live AI/vision evaluation; browser E2E smoke tests; logging/monitoring | Staging E2E passes against real services; rollback/backup documented |
++| Phase 2 — Scale & data governance | 2–4 weeks | History pagination; retention/cleanup; attachment storage decision; AI quotas; shared rate-limit/circuit state; account deletion/export; privacy update | Load test at expected concurrency; documented retention and account lifecycle |
++| Phase 3 — Quality & product polish | 1–2 months | Accessibility/responsive audit; CSS/JS consolidation; dead-code removal; localization decision; feedback moderation or removal; docs synchronization | Zero known high-priority defects; accessibility baseline met; docs match product |
++
++---
++
++## 10. Final Verdict
++
++### Five Key Questions
++
++1. **Does the core product work?**
++   **Partially verified — likely yes at route/service level.** Broad tests pass and the golden fallback is 126/126, but live browser/DB/OAuth/SMTP/AI flows are **NOT VERIFIED**, and three stale tests fail.
++
++2. **Is the application secure?**
++   **Reasonable baseline, not yet production-hardened.** No critical exploit was found, but rate limiting, security headers, password policy, dependency pinning, and fallback-login controls are required before public launch.
++
++3. **Is the AI implementation safe and reliable?**
++   **Architecturally safe, operationally unproven.** Rule-tree authority, safety gating, fallback, prompt hardening, and kill switch are strengths; live model quality, quotas, shared breaker state, and cost controls are gaps.
++
++4. **Is the codebase maintainable and extensible?**
++   **Moderately yes, with cleanup required.** The separation of routes/services/knowledge is sound, but dead files, layered CSS/JS, stale tests/docs, and missing migrations create avoidable friction.
++
++5. **Is it production-ready?**
++   **Not yet.** It is a credible pilot candidate after the P1 fixes and a real staging validation pass; it is not ready for an unmonitored public deployment or multi-instance scaling.
++
++### Top 5 Improvements, Ranked
++1. **Add authentication/endpoint rate limiting, stronger password policy, and disable the temporary local-login fallback in deployment config.**
++2. **Add global security headers plus pinned dependencies and a non-root container.**
++3. **Fix the three stale tests and enforce pytest, golden-symptom, and frontend-build checks in CI.**
++4. **Introduce database migrations and validate the full stack in staging with real database, OAuth, SMTP, AI, and browser E2E tests.**
++5. **Resolve the feedback/testimonial/privacy contradiction and clean up dead language/onboarding/template paths, CSS, and docs.**

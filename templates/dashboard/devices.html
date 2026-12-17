@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% block title %}My devices · alalAI{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
-{% block content %}{% from "_icons.html" import icon %}{% from "_theme_toggle.html" import theme_toggle %}
+{% block content %}{% from "_icons.html" import icon %}
 <section class="wrap dash">
   <div class="page-head">
     <div><p class="eyebrow">Saved devices</p><h1>My devices</h1><p class="lead">Keep the details you use often so alalAI can add them to future troubleshooting reports.</p></div>
-    <div class="page-head-actions">{{ theme_toggle() }}<a class="btn btn-primary" href="{{ url_for('devices.add') }}">+ Add device</a></div>
+    <div class="page-head-actions"><a class="btn btn-primary" href="{{ url_for('devices.add') }}">+ Add device</a></div>
   </div>
 
   {% if devices %}

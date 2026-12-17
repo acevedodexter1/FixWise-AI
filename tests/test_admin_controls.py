@@ -261,7 +261,7 @@ def test_controls_write_an_audit_trail(client):
     client.post(f"/admin/sessions/{session_id}/delete")
 
     html = page(client, "/admin/audit")
-    assert "role_change" in html and "session_delete" in html
+    assert "User role changed" in html and "Session deleted" in html
     with client.application.app_context():
         actions = sorted(row.action for row in AdminAudit.query.all())
     assert actions == ["role_change", "session_delete"]

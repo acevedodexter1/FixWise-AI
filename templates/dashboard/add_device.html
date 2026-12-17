@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% block title %}{% if device %}Edit device{% else %}Add a device{% endif %} · alalAI{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
-{% block content %}{% from "_icons.html" import icon %}{% from "_theme_toggle.html" import theme_toggle %}
+{% block content %}{% from "_icons.html" import icon %}
 <section class="auth wrap device-form-page">
-  <div class="subpage-topbar"><a class="back-link" href="{{ url_for('devices.list_devices') }}">{{ icon('arrow-left') }} My devices</a>{{ theme_toggle() }}</div>
+  <div class="subpage-topbar"><a class="back-link" href="{{ url_for('devices.list_devices') }}">{{ icon('arrow-left') }} My devices</a></div>
   <div class="auth-header"><div class="eyebrow">Device details</div><h1>{% if device %}Edit device{% else %}Add a device{% endif %}</h1><p class="lead">Only add what you know. You can update these details later.</p></div>
   <form method="post" class="auth-form" novalidate>
     {{ form.hidden_tag() }}

@@ -1,8 +1,7 @@
 {% extends "base.html" %}
 {% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css', v='admin-2') }}">{% endblock %}
-{% block content %}{% from "_theme_toggle.html" import theme_toggle %}
+{% block content %}
 <section class="wrap admin">
-  <div class="subpage-topbar admin-topbar">{{ theme_toggle() }}</div>
   <div class="admin-header"><div class="eyebrow">System management</div><p class="lead">Monitor usage, troubleshooting sessions, knowledge content, and AI status.</p></div>
   <div class="admin-main">{% block admin %}{% endblock %}</div>
 </section>

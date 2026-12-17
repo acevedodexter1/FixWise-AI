@@ -239,14 +239,15 @@
    the shell untouched. */
 body.admin-login {
   padding-left: 0 !important; /* cancels the sidebar offset from body.has-sidebar */
+  padding-top: 0 !important; /* no app header on the standalone admin sign-in */
   padding-bottom: 0 !important;
 }
 
 /* Mobile troubleshooting should read like a short conversation. */
 @media (max-width: 760px) {
   html body.chat-mode { height: auto; overflow-x: hidden; overflow-y: auto; padding-bottom: 0; }
-  html body.chat-mode main { height: auto; min-height: calc(100dvh - 52px); overflow: visible; }
-  html body.chat-mode .studio-chat.chat.wrap { height: auto; min-height: calc(100dvh - 52px); overflow: visible; padding: .35rem .65rem 1rem; }
+  html body.chat-mode main { height: auto; min-height: calc(100dvh - var(--app-header-height, 56px)); overflow: visible; }
+  html body.chat-mode .studio-chat.chat.wrap { height: auto; min-height: calc(100dvh - var(--app-header-height, 56px)); overflow: visible; padding: .35rem .65rem 1rem; }
   html body.chat-mode .studio-chat .chat-title > div > p { display: none; }
   html body.chat-mode .studio-chat .chat-context { display: flex; max-height: none; overflow: visible; }
   html body.chat-mode .studio-chat .chat-context .understood { display: none; }
@@ -283,7 +284,7 @@ body.admin-login {
 body.admin-login .react-shell-root,
 body.admin-login .site-header,
 body.admin-login .tabbar,
-body.admin-login .app-mobilebar {
+body.admin-login .app-header {
   display: none !important;
 }
 

@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 {% block title %}History · alalAI{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
-{% block content %}{% from "_icons.html" import icon %}{% from "_theme_toggle.html" import theme_toggle %}
+{% block content %}{% from "_icons.html" import icon %}
 <section class="wrap dash">
-  <div class="page-head"><div><p class="eyebrow">Saved sessions</p><h1>My troubleshooting history</h1><p class="lead">Pick up unfinished sessions or review what alalAI suggested before.</p></div><div class="page-head-actions">{{ theme_toggle() }}<a class="btn btn-primary" href="{{ url_for('home.home') }}">New troubleshooting</a></div></div>
+  <div class="page-head"><div><p class="eyebrow">Saved sessions</p><h1>My troubleshooting history</h1><p class="lead">Pick up unfinished sessions or review what alalAI suggested before.</p></div><div class="page-head-actions"><a class="btn btn-primary" href="{{ url_for('home.home') }}">New troubleshooting</a></div></div>
   {% if rows %}
   <div class="session-list">
     {% for r in rows %}
     <article class="session-item">
-      <div class="session-main"><span class="session-category">{{ category_labels.get(r.category, r.category) }}</span><a class="session-problem" href="{{ url_for('history.detail', session_id=r.id) }}">{{ conversation_title(r.title, r.problem_description, r.category) }}</a><span class="session-meta">{{ r.created_at.strftime('%b %d, %Y, %I:%M %p') }}</span></div>
+      <div class="session-main"><span class="session-category">{{ category_labels.get(r.category, r.category) }}</span><a class="session-problem" href="{{ url_for('history.detail', session_id=r.id) }}">{{ conversation_title(r.title, r.problem_description, r.category) }}</a><span class="session-meta">{{ r.created_at|local_datetime('%b %d, %Y, %I:%M %p') }}</span></div>
       <div class="session-side"><span class="badge badge-{{ r.status|lower }}">{{ status_labels[r.status] }}</span>{% if r.status in ('ACTIVE', 'UNRESOLVED') %}<a class="btn btn-ghost btn-sm" href="{{ url_for('history.resume', session_id=r.id) }}">Continue</a>{% else %}<a class="btn btn-ghost btn-sm" href="{{ url_for('history.detail', session_id=r.id) }}">View</a>{% endif %}</div>
     </article>
     {% endfor %}

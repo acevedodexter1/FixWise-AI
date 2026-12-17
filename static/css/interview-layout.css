@@ -8,7 +8,7 @@ html body.chat-mode {
 
 html body.chat-mode #main-content,
 html body.chat-mode main {
-  height: 100dvh;
+  height: calc(100dvh - var(--app-header-height, 56px));
   min-height: 0;
   overflow: hidden;
   background: #ffffff;
@@ -17,7 +17,7 @@ html body.chat-mode main {
 html body.chat-mode .studio-chat.chat.wrap {
   width: min(100% - 24px, 1120px);
   max-width: 1120px;
-  height: calc(100dvh - 24px);
+  height: calc(100dvh - var(--app-header-height, 56px));
   min-height: 0;
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr) auto;
@@ -615,22 +615,23 @@ html body.chat-mode .studio-chat .chat-dock {
 }
 
 @media (max-width: 760px) {
-  /* Keep one scroll area: the thread. Dock stays visible; page does not scroll. */
-  html body.chat-mode { height: 100dvh; overflow: hidden; }
+  /* Let the whole page scroll on small screens so the keyboard never clips the
+     answer choices or the reply form inside a height-capped dock. */
+  html body.chat-mode { height: auto; min-height: 100dvh; overflow-x: hidden; overflow-y: auto; }
   html body.chat-mode #main-content,
   html body.chat-mode main {
-    height: calc(100dvh - var(--header-h, 64px) - env(safe-area-inset-top, 0px));
-    min-height: 0;
-    overflow: hidden;
+    height: auto;
+    min-height: calc(100dvh - var(--header-h, 64px) - env(safe-area-inset-top, 0px));
+    overflow: visible;
   }
   html body.chat-mode .studio-chat.chat.wrap {
     width: 100%;
     max-width: 100%;
-    height: 100%;
-    min-height: 0;
+    height: auto;
+    min-height: calc(100dvh - var(--header-h, 64px) - env(safe-area-inset-top, 0px));
     padding: 4px 10px calc(8px + env(safe-area-inset-bottom, 0px));
     gap: 6px;
-    overflow: hidden;
+    overflow: visible;
   }
   html body.chat-mode .studio-chat .chat-head { min-height: 48px; height: auto; padding: 4px 0; gap: .5rem; flex-wrap: nowrap; }
   html body.chat-mode .studio-chat .chat-title { min-width: 0; flex: 1 1 auto; }
@@ -642,12 +643,10 @@ html body.chat-mode .studio-chat .chat-dock {
   html body.chat-mode .studio-chat .chat-thread {
     min-height: 0;
     max-height: none;
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     gap: 10px;
     padding: 6px 0 8px;
-    overflow-x: hidden;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
+    overflow: visible;
   }
   html body.chat-mode .studio-chat .question-bubble h2,
   html body.chat-mode .studio-chat .step-msg h2 { font-size: 1.08rem; line-height: 1.45; }
@@ -662,10 +661,9 @@ html body.chat-mode .studio-chat .chat-dock {
   html body.chat-mode .studio-chat .chat-dock {
     position: static;
     flex: 0 0 auto;
-    max-height: min(44dvh, 360px);
+    max-height: none;
     padding: 8px;
-    overflow-x: hidden;
-    overflow-y: auto;
+    overflow: visible;
   }
   html body.chat-mode .studio-chat .chat-suggestions { max-height: none; overflow: visible; }
   html body.chat-mode .studio-chat .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }

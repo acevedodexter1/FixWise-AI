@@ -110,21 +110,35 @@ def test_password_reset_is_generic_expires_and_is_invalidated_after_use(anonymou
         assert User.query.filter_by(email="account@example.com").one().check_password("resetpassword789")
 
 
-def test_feedback_is_only_available_after_a_resolved_result_and_becomes_a_testimonial(client):
+def test_feedback_is_only_available_after_a_resolved_result_and_is_not_public(client):
     # A current step has no feedback form.
     start(client, "my laptop will not charge")
     assert "How did this fix go?" not in page(client)
     client.post("/troubleshoot/answer", data={"choice": "0"})
     client.post("/troubleshoot/answer", data={"choice": "fixed"})
-    assert "How did this fix go?" in page(client)
+    form_page = page(client)
+    assert "How did this fix go?" in form_page
+    assert "Optional. Your feedback helps us improve alalAI and is not shown publicly." in form_page
+    assert "will appear on the welcome page" not in form_page
 
-    client.post("/troubleshoot/feedback", data={"rating": "5", "comment": "Clear steps and a quick fix."})
-    assert "Thanks for your review" in page(client)
+    response = client.post(
+        "/troubleshoot/feedback",
+        data={"rating": "5", "comment": "Clear steps and a quick fix."},
+        follow_redirects=True,
+    )
+    result_page = response.get_data(as_text=True)
+    assert "Thanks for your review" in result_page
+    assert "Your feedback helps us improve alalAI." in result_page
+    assert "helps other people decide" not in result_page
     with client.application.app_context():
         review = Feedback.query.one()
         assert review.rating == 5 and review.comment == "Clear steps and a quick fix."
     dashboard = client.get("/").get_data(as_text=True)
     assert 'id="chat-welcome"' in dashboard
+    visitor = client.application.test_client()
+    public_home = visitor.get("/").get_data(as_text=True)
+    assert "Clear steps and a quick fix." not in public_home
+    assert "What users say" not in public_home
 
 
 def test_feedback_endpoint_rejects_non_resolved_sessions(client):

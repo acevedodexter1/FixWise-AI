@@ -5,7 +5,7 @@
 {% block footer %}{% if node.type not in ('question', 'step') %}{{ super() }}{% endif %}{% endblock %}
 
 {% block content %}
-{% from "_icons.html" import icon %}{% from "_theme_toggle.html" import theme_toggle %}
+{% from "_icons.html" import icon %}
 
 {% macro attachment_strip(items) %}
   {% if items %}
@@ -75,7 +75,6 @@
       <span class="chat-avatar">{{ icon('wrench-adjustable-circle-fill') }}</span>
       <div><h1>{{ tc(category_label or 'Troubleshooting', conversation_language) }}</h1><p>{{ {'non_tech': 'Simple language', 'beginner': 'Guided explanations', 'professional': 'Technician detail'}.get(experience_level, 'Guided explanations') }} · {{ 'one step at a time' }}</p>{% if ts.device_info %}<small class="device-context">{{ ts.device_info.type }}{% if ts.device_info.brand %} · {{ ts.device_info.brand }}{% endif %}{% if ts.device_info.model %} {{ ts.device_info.model }}{% endif %}</small>{% endif %}</div>
     </div>
-    {{ theme_toggle('chat-head-theme') }}
     {{ restart_btn(tr('Start over'), 'btn btn-ghost btn-sm') }}
   </div>
 
@@ -214,7 +213,6 @@
 <section class="ts wrap studio-result">
   <div class="ts-top">
     <div><div class="eyebrow">{{ tr('Guided troubleshooting') }}</div><h1>{{ category_label or 'Troubleshooting' }}</h1>{% if ts.device_info %}<p class="device-context">{{ tr('Device:') }} {{ ts.device_info.type }}{% if ts.device_info.brand %} &middot; {{ ts.device_info.brand }}{% endif %}{% if ts.device_info.model %} {{ ts.device_info.model }}{% endif %}</p>{% endif %}</div>
-    {{ theme_toggle() }}
     {{ restart_btn(tr('Start over'), 'btn btn-ghost btn-sm') }}
   </div>
   {{ attachment_strip(ts.get('attachments', [])) }}
@@ -259,11 +257,11 @@
 
   {% if node.type == 'resolved' %}
     {% if feedback_saved %}
-    <section class="feedback-card card" aria-live="polite"><h2>{{ tr('Thanks for your review') }}</h2><p>{{ tr('Your rating helps other people decide whether alalAI can help.') }}</p></section>
+    <section class="feedback-card card" aria-live="polite"><h2>{{ tr('Thanks for your review') }}</h2><p>{{ tr('Your feedback helps us improve alalAI.') }}</p></section>
     {% else %}
     <section class="feedback-card card" aria-labelledby="feedback-title">
       <h2 id="feedback-title">{{ tr('How did this fix go?') }}</h2>
-      <p class="hint">{{ tr('Optional. Your feedback will appear on the welcome page to help others.') }}</p>
+      <p class="hint">{{ tr('Optional. Your feedback helps us improve alalAI and is not shown publicly.') }}</p>
       <form method="post" action="{{ url_for('troubleshoot.feedback') }}" class="feedback-form">
         {{ feedback_form.hidden_tag() }}
         <div class="field"><label for="feedback-rating">{{ tr('Star rating') }}</label><select id="feedback-rating" name="rating" required><option value="">{{ tr('Choose a rating') }}</option>{% for value, label in feedback_form.rating.choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>

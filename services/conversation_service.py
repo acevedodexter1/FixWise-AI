@@ -113,10 +113,43 @@ def _choices_for(node):
     return {}
 
 
+_GREETINGS = (
+    "hi", "hello", "hey", "hiya", "greetings", "good day", "good morning",
+    "good afternoon", "good evening", "morning", "afternoon", "evening",
+    "kumusta", "kamusta", "musta", "maayong buntag", "maayong hapon",
+    "maayong gabii", "maayong adlaw", "magandang umaga", "magandang hapon",
+    "magandang gabi", "magandang araw",
+)
+_GREETING_PARTICLES = frozenset({
+    "po", "ho", "there", "everyone", "all", "ka", "kayo", "kamo", "dira", "dito",
+    "na", "sir", "maam", "ma'am", "friend", "friends",
+})
+
+
 def _normalize(text):
     text = (text or "").casefold().replace("’", "'")
     text = re.sub(r"(?<=\w)'(?=\w)", " ", text)
     return re.sub(r"\s+", " ", re.sub(r"[\W_]+", " ", text)).strip()
+
+
+def is_greeting_only(text):
+    """True for a message that is only a greeting, such as "hi" or "hello po"."""
+    text = re.sub(r"\bma['’]am\b", "maam", text or "", flags=re.IGNORECASE)
+    words = [word for word in _normalize(text).split() if word not in _GREETING_PARTICLES]
+    remaining = " ".join(words)
+    if not remaining:
+        return False
+    ordered = sorted(_GREETINGS, key=len, reverse=True)
+    while remaining:
+        for greeting in ordered:
+            if remaining == greeting:
+                return True
+            if remaining.startswith(greeting + " "):
+                remaining = remaining[len(greeting) + 1:].strip()
+                break
+        else:
+            return False
+    return True
 
 
 def _contains_any(text, phrases):

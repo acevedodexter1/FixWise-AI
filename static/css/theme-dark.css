@@ -867,8 +867,7 @@ html[data-theme="dark"] .app-account-profile.is-open {
   background: #1d293a;
 }
 
-html[data-theme="dark"] .app-avatar,
-html[data-theme="dark"] .app-mobile-user {
+html[data-theme="dark"] .app-avatar {
   background: #22345c;
   color: #cfe0ff;
 }
@@ -913,9 +912,10 @@ html[data-theme="dark"] .app-logout:hover .bi {
   color: #ffaaaa;
 }
 
-html[data-theme="dark"] .app-mobilebar {
+html[data-theme="dark"] .app-header {
   border-bottom-color: #263244;
   background: rgba(17, 24, 34, .96);
+  color: var(--ink);
 }
 
 html[data-theme="dark"] .app-menu-button {

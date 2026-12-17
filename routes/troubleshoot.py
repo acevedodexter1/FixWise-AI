@@ -2,7 +2,7 @@ import secrets
 from io import BytesIO
 
 from flask import (
-    Blueprint, abort, current_app, flash, redirect, render_template, request,
+    Blueprint, abort, current_app, flash, jsonify, redirect, render_template, request,
     send_file, session, url_for,
 )
 from flask_login import current_user, login_required
@@ -209,6 +209,16 @@ def start():
             return _back_home()
         if len(problem) > MAX_PROBLEM_LENGTH:
             flash(f"Please keep the problem description to {MAX_PROBLEM_LENGTH} characters or fewer.", "error")
+            return _back_home()
+        if conversation_service.is_greeting_only(problem) and not any(
+            upload and upload.filename for upload in request.files.getlist("attachments")
+        ):
+            greeting = "Hi! Tell me what's happening with your device, and I'll help you troubleshoot it."
+            if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+                # The React composer submits in the background; reply inline so the
+                # greeting is visible instead of being consumed by the fetch redirect.
+                return jsonify({"greeting": greeting, "redirect": url_for("home.home")})
+            flash(greeting, "ok")
             return _back_home()
         conversation_mode = request.form.get("intake_version", "") == "conversation-v1"
         if conversation_mode and any(term in problem.lower() for term in _UNSUPPORTED_CONVERSATION_TERMS):

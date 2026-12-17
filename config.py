@@ -73,6 +73,8 @@ class Config:
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = env_flag("SESSION_COOKIE_SECURE", default=bool(os.getenv("RENDER")))
     MAX_CONTENT_LENGTH = 5 * 1024 * 1024  # 5 MB upload limit (for screenshots later)
+    # User-facing timestamps (history, reports) are shown in this timezone.
+    APP_TIMEZONE = os.getenv("APP_TIMEZONE", "Asia/Manila")
 
     # AI (any OpenAI-compatible provider). Leave AI_API_KEY empty to use keyword matching only.
     AI_API_KEY = os.getenv("AI_API_KEY") or os.getenv("OPENAI_API_KEY", "")

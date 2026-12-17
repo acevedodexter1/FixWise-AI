@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% block title %}{{ tr('Learn with alalAI') }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css', v='learning-1') }}">{% endblock %}
-{% block content %}{% from "_icons.html" import icon %}{% from "_theme_toggle.html" import theme_toggle %}
+{% block content %}{% from "_icons.html" import icon %}
 <section class="wrap dash learning-hub">
   <header class="learning-intro">
-    <div class="subpage-topbar"><p class="eyebrow">{{ tr('Learn') }}</p>{{ theme_toggle() }}</div>
+    <p class="eyebrow">{{ tr('Learn') }}</p>
     <h1>{{ tr('Understand what happened, one fix at a time.') }}</h1>
     <p class="lead">{{ tr('alalAI teaches through real troubleshooting: follow safe steps, then review why they helped.') }}</p>
     <div class="learning-actions">
