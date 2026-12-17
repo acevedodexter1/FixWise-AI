@@ -253,7 +253,7 @@ def test_every_logged_in_page_uses_the_shared_header(client):
         db.session.commit()
     client.post("/login", data={"email": "admin-theme@example.com", "password": "password123"})
     admin_pages = [
-        "/admin", "/admin/users", "/admin/sessions", "/admin/knowledge",
+        "/admin", "/admin/users", "/admin/sessions", "/admin/feedback", "/admin/knowledge",
         "/admin/knowledge/network", "/admin/error-cases", "/admin/knowledge/files",
         "/admin/ai", "/admin/audit",
     ]

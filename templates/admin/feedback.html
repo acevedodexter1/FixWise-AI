@@ -1,0 +1,40 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Feedback · Admin · alalAI{% endblock %}
+{% block admin %}
+<h1>User feedback</h1>
+<p class="lead">Private ratings and comments submitted after resolved troubleshooting sessions. This content is not public.</p>
+
+<dl class="stats feedback-stats">
+  <div><dt>Reviews</dt><dd>{{ summary.total }}</dd><span class="note">ratings submitted</span></div>
+  <div><dt>Average rating</dt><dd>{% if summary.average is none %}n/a{% else %}{{ '%.1f'|format(summary.average) }}{% endif %}</dd><span class="note">out of 5 stars</span></div>
+  <div><dt>Written comments</dt><dd>{{ summary.comments }}</dd><span class="note">comments submitted</span></div>
+</dl>
+
+<section class="feedback-distribution" aria-labelledby="feedback-distribution-title">
+  <h2 id="feedback-distribution-title">Rating distribution</h2>
+  {% for rating, count in summary.rating_counts.items() %}
+  <div class="feedback-rating-row">
+    <span>{{ rating }} star{{ '' if rating == 1 else 's' }}</span>
+    <div class="feedback-rating-track" aria-hidden="true"><div class="feedback-rating-fill" style="width: {{ (count / summary.total * 100)|round(1) if summary.total else 0 }}%"></div></div>
+    <span class="feedback-rating-count">{{ count }}</span>
+  </div>
+  {% endfor %}
+</section>
+
+<h2>Recent feedback</h2>
+<div class="feedback-list">
+  {% for item in pagination.items %}
+  <article class="feedback-entry">
+    <div class="feedback-meta">
+      <strong>{{ item.rating }} / 5 stars</strong>
+      <time datetime="{{ item.created_at.isoformat() }}">{{ item.created_at.strftime('%b %d, %Y, %I:%M %p') }}</time>
+    </div>
+    {% if item.comment %}<p class="feedback-comment">{{ item.comment }}</p>{% else %}<p class="note">No written comment.</p>{% endif %}
+  </article>
+  {% else %}
+  <p class="empty">No feedback has been submitted yet.</p>
+  {% endfor %}
+</div>
+{% include "admin/_pager.html" %}
+<p class="note">Comments can contain personal details. Keep them within authorized admin access and do not share them publicly.</p>
+{% endblock %}

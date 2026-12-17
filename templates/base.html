@@ -61,6 +61,7 @@
     <a href="{{ url_for('admin.dashboard') }}">Admin overview</a>
     <a href="{{ url_for('admin.users') }}">Users</a>
     <a href="{{ url_for('admin.sessions') }}">Sessions</a>
+    <a href="{{ url_for('admin.feedback_page') }}">Feedback</a>
     <a href="{{ url_for('admin.knowledge') }}">Knowledge base</a>
     <a href="{{ url_for('admin.knowledge_files') }}">Edit files</a>
     <a href="{{ url_for('admin.ai_settings') }}">AI settings</a>
@@ -98,6 +99,7 @@
     "learn": url_for("home.learn"), "admin": url_for("admin.dashboard"), "password": url_for("auth.change_password"),
     "profile": url_for("auth.profile"), "settings": url_for("auth.settings"), "help": url_for("auth.help_page"),
     "adminUsers": url_for("admin.users"), "adminSessions": url_for("admin.sessions"),
+    "adminFeedback": url_for("admin.feedback_page"),
     "adminKnowledge": url_for("admin.knowledge"), "adminFiles": url_for("admin.knowledge_files"),
     "adminAi": url_for("admin.ai_settings"), "adminAudit": url_for("admin.audit"),
     "login": url_for("auth.login"), "register": url_for("auth.register"),
@@ -112,6 +114,7 @@
     "admin": tr("Admin") if current_user.is_authenticated and current_user.is_admin else "",
     "adminConsole": "Admin console", "adminSection": "Administration",
     "adminOverview": "Overview", "adminUsers": "Users", "adminSessions": "Sessions",
+    "adminFeedback": "Feedback",
     "adminKnowledge": "Knowledge base", "adminFiles": "Edit files",
     "adminAi": "AI settings", "adminAudit": "Audit log",
     "viewUserSite": "View user site", "adminAccount": "Administrator",
@@ -139,7 +142,7 @@
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js" defer></script>
   <script src="{{ url_for('static', filename='js/theme.js', v='theme-2') }}" defer></script>
   <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
-  <script type="module" src="{{ url_for('static', filename='react/app.js', v='shell-stage-9') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='react/app.js', v='shell-stage-10') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

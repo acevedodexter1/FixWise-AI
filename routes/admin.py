@@ -102,6 +102,15 @@ def sessions():
     ))
 
 
+@admin_bp.route("/feedback")
+@admin_required
+def feedback_page():
+    pagination, summary = admin_service.feedback_page(_page_number())
+    return _private(render_template(
+        "admin/feedback.html", pagination=pagination, summary=summary,
+    ))
+
+
 @admin_bp.route("/sessions/<int:session_id>/close", methods=["POST"])
 @admin_required
 def close_session(session_id):

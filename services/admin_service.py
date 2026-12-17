@@ -6,7 +6,7 @@ from flask import current_app
 from sqlalchemy import func, or_
 
 from extensions import db
-from models import AIAnalysis, AILesson, Device, TroubleshootingSession, User
+from models import AIAnalysis, AILesson, Device, Feedback, TroubleshootingSession, User
 from services import ai_service, decision_tree_service as tree
 from services import knowledge_service
 
@@ -111,6 +111,29 @@ def sessions_page(page, status=None, category=None):
     return query.order_by(TroubleshootingSession.created_at.desc(), TroubleshootingSession.id.desc()).paginate(
         page=page, per_page=PAGE_SIZE, error_out=False
     )
+
+
+def feedback_page(page):
+    """Private, paginated feedback and aggregate ratings for authorized admins."""
+    total, average = db.session.query(
+        func.count(Feedback.id), func.avg(Feedback.rating),
+    ).one()
+    comments = _count(
+        db.session.query(func.count(Feedback.id)).filter(Feedback.comment != "")
+    )
+    rating_counts = {rating: 0 for rating in range(1, 6)}
+    for rating, count in db.session.query(Feedback.rating, func.count(Feedback.id)).group_by(Feedback.rating):
+        if rating in rating_counts:
+            rating_counts[rating] = count
+    pagination = Feedback.query.order_by(Feedback.created_at.desc(), Feedback.id.desc()).paginate(
+        page=page, per_page=PAGE_SIZE, error_out=False
+    )
+    return pagination, {
+        "total": total,
+        "average": round(float(average), 1) if average is not None else None,
+        "comments": comments,
+        "rating_counts": rating_counts,
+    }
 
 
 # ---------- knowledge base (read-only) ----------

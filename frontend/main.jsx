@@ -112,6 +112,7 @@ function AppShell() {
     { label: labels.adminOverview || "Overview", href: urls.admin || "/admin", icon: "bi-speedometer2", active: endpoint === "admin.dashboard" },
     { label: labels.adminUsers || "Users", href: urls.adminUsers || "/admin/users", icon: "bi-people", active: endpoint === "admin.users" },
     { label: labels.adminSessions || "Sessions", href: urls.adminSessions || "/admin/sessions", icon: "bi-chat-square-text", active: endpoint === "admin.sessions" },
+    { label: labels.adminFeedback || "Feedback", href: urls.adminFeedback || "/admin/feedback", icon: "bi-chat-square-heart", active: endpoint === "admin.feedback_page" },
     { label: labels.adminKnowledge || "Knowledge base", href: urls.adminKnowledge || "/admin/knowledge", icon: "bi-journal-bookmark", active: ["admin.knowledge", "admin.decision_tree", "admin.error_cases"].includes(endpoint) },
     { label: labels.adminFiles || "Edit files", href: urls.adminFiles || "/admin/knowledge/files", icon: "bi-file-earmark-code", active: ["admin.knowledge_files", "admin.knowledge_editor"].includes(endpoint) },
     { label: labels.adminAi || "AI settings", href: urls.adminAi || "/admin/ai", icon: "bi-cpu", active: endpoint === "admin.ai_settings" },

@@ -61,6 +61,7 @@
 
 <h2>AI use</h2>
 <p>{{ stats.ai_analyses }} problem{{ '' if stats.ai_analyses == 1 else 's' }} understood by the AI, {{ stats.keyword_analyses }} by keyword matching, {{ stats.lessons }} Teach Me lesson{{ '' if stats.lessons == 1 else 's' }} saved. <a href="{{ url_for('admin.ai_settings') }}">AI settings</a></p>
+<p><a href="{{ url_for('admin.feedback_page') }}">Review user feedback</a></p>
 {% endblock %}
 {% block scripts %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>

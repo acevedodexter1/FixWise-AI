@@ -5,12 +5,12 @@ import pytest
 import make_admin
 from conftest import page
 from extensions import db
-from models import AIAnalysis, Device, TroubleshootingSession, User
+from models import AIAnalysis, Device, Feedback, TroubleshootingSession, User
 from services import admin_service
 from services import decision_tree_service as tree
 
-ADMIN_PAGES = ["/admin", "/admin/users", "/admin/sessions", "/admin/knowledge", "/admin/error-cases",
-               "/admin/ai", "/admin/knowledge/network"]
+ADMIN_PAGES = ["/admin", "/admin/users", "/admin/sessions", "/admin/feedback", "/admin/knowledge",
+               "/admin/error-cases", "/admin/ai", "/admin/knowledge/network"]
 
 
 def _user(client, email, role="USER", name="Test"):
@@ -102,6 +102,33 @@ def test_overview_with_no_data_does_not_divide_by_zero(client):
     _login(client, "admin@example.com", role="ADMIN")
     html = page(client, "/admin")
     assert "n/a" in html and "No sessions saved yet" in html
+
+
+def test_feedback_page_shows_private_summary_and_paginates_comments(client):
+    _login(client, "admin@example.com", role="ADMIN")
+    assert "No feedback has been submitted yet." in page(client, "/admin/feedback")
+    with client.application.app_context():
+        now = datetime.now()
+        db.session.add_all(
+            Feedback(
+                session_key=f"private-feedback-key-{number}",
+                rating=(number % 5) + 1,
+                comment="" if number == 0 else f"Comment {number}",
+                created_at=now + timedelta(seconds=number),
+            )
+            for number in range(admin_service.PAGE_SIZE + 2)
+        )
+        db.session.commit()
+
+    first_page = page(client, "/admin/feedback")
+    assert "27" in first_page and "2.9" in first_page and "26" in first_page
+    assert ">Comment 26</p>" in first_page and ">Comment 1</p>" not in first_page
+    assert "private-feedback-key-" not in first_page
+    assert "Page 1 of 2" in first_page
+
+    second_page = page(client, "/admin/feedback?page=2")
+    assert "Page 2 of 2" in second_page
+    assert ">Comment 1</p>" in second_page and ">Comment 26</p>" not in second_page
 
 
 # ---------- lists ----------

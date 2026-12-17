@@ -225,4 +225,5 @@ def test_admin_knowledge_tables_and_json_editor_have_mobile_sizing():
     assert "class=\"admin-table error-cases-table\"" in error_cases
     assert ".admin-table.knowledge-table tbody tr" in admin_css
     assert ".admin-table.error-cases-table tbody tr" in admin_css
+    assert ".page-admin .admin-table.knowledge-table { table-layout: fixed; }" in admin_css
     assert ".file-editor textarea.json-editor { height: 60vh;" in admin_css
